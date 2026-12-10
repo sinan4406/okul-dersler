@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U4 S6 · Duyarlılık ve Medya Sorguları</title>
+<style>
+:root{
+  --bg:#f4f5ff;--panel:#ffffff;--panel2:#eceefb;--text:#0e1230;--muted:#434a6d;--line:#c9cfea;
+  --accent:#5b36f2;--accent2:#00a3c4;--pink:#e8337f;--ok:#0b8a45;--bad:#d63a3f;--warn:#c76a00;
+  --grad:linear-gradient(135deg,#5b36f2 0%,#9a3cf0 55%,#f0407f 100%);
+  --code-bg:#ffffff;--c-tag:#c2185b;--c-attr:#1550d0;--c-str:#0a7a3e;--c-com:#6b7390;--c-css:#a35a00;--c-text:#0e1230;
+}
+:root[data-theme="dark"]{
+  --bg:#090c1c;--panel:#141935;--panel2:#1d2348;--text:#ffffff;--muted:#c3c9ea;--line:#38417a;
+  --accent:#a592ff;--accent2:#3cd8f5;--pink:#ff7ab0;--ok:#55e08f;--bad:#ff8085;--warn:#ffc04d;
+  --grad:linear-gradient(135deg,#7a5cff 0%,#b05cff 55%,#ff6fae 100%);
+  --code-bg:#0e1229;--c-tag:#ff86bd;--c-attr:#86bcff;--c-str:#7ef0a8;--c-com:#8c96bb;--c-css:#ffbf66;--c-text:#ffffff;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(16px,min(1.6vw,2.9vh),36px)}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:"Inter","Segoe UI Variable","Segoe UI",system-ui,Arial,sans-serif;line-height:1.35}
+button{font:inherit;color:inherit;cursor:pointer}
+code,pre,textarea{font-family:"JetBrains Mono","Cascadia Code",ui-monospace,Consolas,monospace}
+
+#prog{position:fixed;top:0;left:0;height:.6vh;min-height:5px;background:var(--grad);width:0;z-index:50;transition:width .4s}
+#stage{position:fixed;inset:0 0 9vh 0}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;gap:1.3vh;padding:2.4vh 3vw 1vh;opacity:0;visibility:hidden;transform:translateX(5vw);transition:opacity .4s,transform .4s cubic-bezier(.2,.8,.2,1),visibility .4s;overflow:hidden}
+.slide.active{opacity:1;visibility:visible;transform:none}
+.slide.past{transform:translateX(-5vw)}
+@media(max-aspect-ratio:1/1){.slide{overflow-y:auto}}
+.mod{align-self:flex-start;font-size:.55rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);padding:.15em .8em;border-radius:99px}
+.h{font-size:1.75rem;font-weight:800;line-height:1.12;letter-spacing:-.01em;margin:0}
+.say{font-size:1.05rem;margin:0;font-weight:500}
+.bn{font-size:.95rem;margin:0;color:var(--muted)}
+.bn b{color:var(--pink)}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:1.4vh}
+.grad-t{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* kapak / bölüm */
+.slide.hero,.slide.sec{background:var(--grad);color:#fff;justify-content:center;align-items:flex-start;padding:6vh 6vw;gap:2.5vh}
+.slide.hero .h,.slide.sec .h{font-size:2.6rem;color:#fff}
+.slide.hero .say,.slide.sec .say{font-size:1.3rem;color:#ffffffe6}
+.slide.sec .big{font-size:5rem;line-height:1}
+.slide.hero .mod,.slide.sec .mod{background:#ffffff30;color:#fff}
+
+/* kod + sonuç */
+.cr{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+.cr.one{grid-template-columns:1fr}.cr.one .pane pre{font-size:1.1rem}
+@media(max-aspect-ratio:1/1){.cr{grid-template-columns:1fr}.slide{overflow-y:auto}.cr{flex:none}.pane{min-height:35vh}}
+.col{display:flex;flex-direction:column;gap:1vh;min-height:0;min-width:0}
+.pane{display:flex;flex-direction:column;min-height:0;min-width:0;border:2px solid var(--line);border-radius:1rem;overflow:hidden;background:var(--code-bg);flex:1}
+.pane.code{flex:none;max-height:100%}
+.col .pane.code{flex:0 1 auto}
+.pane-h{display:flex;justify-content:space-between;align-items:center;font-size:.5rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);background:var(--panel2);padding:.25em .9em;border-bottom:2px solid var(--line)}
+.pane pre{margin:0;padding:.5em .8em;font-size:.82rem;line-height:1.5;color:var(--c-text);overflow:auto;white-space:pre;flex:1;min-height:0}
+.pane iframe{border:0;width:100%;flex:1;min-height:0;background:#fff}
+.pane textarea{flex:1;min-height:0;border:0;outline:0;resize:none;padding:.5em .8em;font-size:.82rem;line-height:1.5;background:var(--code-bg);color:var(--c-text)}
+.cp{border:2px solid var(--line);background:var(--panel);border-radius:.5em;padding:0 .6em;font-size:.5rem;text-transform:none;letter-spacing:0}
+.cp.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.t-tag{color:var(--c-tag);font-weight:800}.t-attr{color:var(--c-attr);font-weight:600}.t-str{color:var(--c-str);font-weight:600}.t-com{color:var(--c-com);font-style:italic}.t-pun{color:var(--c-com)}.t-cssp{color:var(--c-css)}
+.reg{background:rgba(245,158,11,.22);border-left:.25em solid #f59e0b;margin-left:-.8em;padding-left:.55em}
+.hot{background:#ffd43b;color:#14142b!important;border-radius:.2em;box-shadow:0 0 0 .1em #ffd43b;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 .22em #ffd43b66}}
+.balloon{align-self:flex-start;position:relative;background:#ffd43b;color:#14142b;border-radius:1rem;padding:.3em 1em;font-size:.95rem;font-weight:800;margin-top:.5em}
+.balloon::before{content:"";position:absolute;top:-.4em;left:1.4em;border:.45em solid transparent;border-top:0;border-bottom:.45em solid #ffd43b}
+.lbl{font-size:.8rem;font-weight:800;padding:.1em .8em;border-radius:99px;align-self:flex-start}
+.lbl.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.lbl.neu{background:var(--panel2);color:var(--accent)}
+.lbl.good{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+
+/* kontroller */
+.ctrls{display:flex;flex-wrap:wrap;gap:1vh 1.6vw;align-items:center;font-size:.8rem}
+.ctrls label{display:inline-flex;align-items:center;gap:.4em}
+.ctrls input[type=checkbox]{width:1em;height:1em;accent-color:var(--accent)}
+.ctrls input[type=range]{accent-color:var(--accent);width:10em}
+.ctrls input[type=text],.ctrls select{font-size:.75rem;padding:.1em .5em;border:2px solid var(--line);border-radius:.5em;background:var(--panel);color:var(--text)}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:.8em;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:.2em .9em;border-right:2px solid var(--line);font-size:.8rem}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--grad);color:#fff;font-weight:800}
+.pane-h .seg button{font-size:.55rem;padding:0 .7em;text-transform:none;letter-spacing:0}
+.btn{border:2px solid var(--line);background:var(--panel);border-radius:.8em;padding:.2em .9em;font-size:.8rem}
+.btn.pri{background:var(--grad);color:#fff;border:0;font-weight:800}
+
+/* fikir / liste / seçim kartları */
+.cards{flex:1;min-height:0;display:grid;gap:2vw;grid-template-columns:repeat(var(--n,3),1fr);align-items:stretch}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:1.2rem;padding:1.5vh 1.4vw;display:flex;flex-direction:column;justify-content:center;gap:.6vh;text-align:center}
+.card .em{font-size:5rem;line-height:1}
+.card b{font-size:1.5rem}
+.card span{font-size:1.1rem;color:var(--muted)}
+.card code{font-size:1.5rem;color:var(--c-tag);font-weight:800}
+.list{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2vh}
+.list .it{display:flex;align-items:center;gap:1.2vw;font-size:1.15rem;font-weight:600;background:var(--panel);border:2px solid var(--line);border-radius:1.2rem;padding:1.2vh 1.5vw}
+.list .it .em{font-size:2rem}
+.list.bad .it{border-left:.5rem solid var(--bad)}.list.good .it{border-left:.5rem solid var(--ok)}
+code.i{background:var(--panel2);padding:0 .3em;border-radius:.3em;border:1px solid var(--line);color:var(--c-tag);font-weight:700}
+
+/* sayfa haritası */
+.pmap{flex:1;min-height:0;display:grid;gap:.6vh;grid-template-columns:1fr 14vw;grid-template-rows:auto auto 1fr auto;grid-template-areas:"hd hd" "nv nv" "mn sd" "ft ft";padding:.8vh;background:var(--panel2);border-radius:1rem;border:2px solid var(--line)}
+.pmap .z{border:3px dashed var(--line);border-radius:.8rem;padding:.3em .8em;font-weight:800;font-size:.9rem;opacity:.15;transform:scale(.96);transition:all .5s;display:flex;align-items:center}
+.pmap .z.show{opacity:1;transform:none;border-style:solid}
+.z-hd{grid-area:hd;background:#ffe3d6;color:#7c2d12}.z-nv{grid-area:nv;background:#dbe9ff;color:#1e3a8a}.z-mn{grid-area:mn;background:#d9f5de;color:#14532d;flex-wrap:wrap;gap:.5em}.z-sd{grid-area:sd;background:#fff1bd;color:#713f12}.z-ft{grid-area:ft;background:#e7d8ff;color:#4c1d95}
+.pmap.soup .z{background:var(--panel);color:var(--text);border-color:var(--muted)}
+.pmap .z.hl{outline:4px solid var(--accent)}
+.mn-in{display:flex;gap:.5em;width:100%}
+.mn-in span{flex:1;border:3px dashed #2f855a;border-radius:.6rem;padding:0 .5em;font-size:.8rem;background:#ffffffaa;color:#14532d;opacity:.15;transition:opacity .5s}
+.pmap.soup .mn-in span{background:var(--panel);color:var(--text);border-color:var(--muted)}
+
+.tree{font-family:ui-monospace,Consolas,monospace;font-size:.8rem;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:1vh 1vw;overflow:auto;min-height:0}
+.tree div{padding:.05em .5em;border-radius:.4em;white-space:nowrap}
+.tree .f{cursor:pointer}.tree .f:hover{background:var(--panel2)}
+.tree .from{background:#ffd2bd;color:#7c2d12;font-weight:800}.tree .to{background:#bfeccf;color:#14532d;font-weight:800}
+.pathout{font-size:.9rem;padding:.5em .8em;background:var(--code-bg);border:2px solid var(--line);border-radius:1rem;overflow:auto}
+.bars{display:grid;gap:.8vh;font-size:.7rem}
+.bars .row{display:flex;align-items:center;gap:.6em}
+.bars .lab{width:11em;flex:none}
+.bars .bg{flex:1;height:.9em;background:var(--panel2);border-radius:.5em;overflow:hidden;border:1px solid var(--line)}
+.bars .fill{display:block;height:100%;background:var(--muted)}
+.bars .row.pick .fill{background:var(--ok)}.bars .row.pick .lab{font-weight:800;color:var(--ok)}
+.vp{border:3px solid var(--muted);border-radius:1rem;background:var(--panel2);padding:.4em;text-align:center;font-weight:800;font-size:.75rem;transition:width .15s;max-width:100%}
+.mediabox{flex:1;display:grid;place-items:center;background:var(--panel2);text-align:center;padding:.5em;min-height:0}
+.mediabox video,.mediabox audio{max-width:100%;max-height:100%;border-radius:.6em}
+.hintw{font-size:.6rem;color:var(--warn);font-weight:700}
+
+/* uygulama ara slaytları */
+.slide.app{background:linear-gradient(135deg,#0f766e 0%,#0891b2 55%,#2563eb 100%);color:#fff;border-top:.6vh dashed #fde047}
+.slide.app .h{color:#fff}.slide.app .mod{background:#ffffff30;color:#fff}
+.slide.app .body{flex:1;justify-content:center}
+.appbox{display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+@media(max-aspect-ratio:1/1){.appbox{grid-template-columns:1fr}}
+.appbox .c{background:#ffffff1f;border:2px solid #ffffff66;border-radius:1rem;padding:1.2vh 1.2vw;font-size:.95rem}
+.appbox h3{margin:0 0 .3em;font-size:1rem;color:#fde047}.appbox p{margin:0 0 .6em}.appbox ul{margin:0;padding-left:1.2em}.appbox code{color:#fff;font-weight:800}
+.appbtn{align-self:flex-start;background:#fde047;color:#14142b;font-weight:800;font-size:1.05rem;padding:.4em 1.4em;border-radius:1rem;text-decoration:none}
+/* alt çubuk */
+#bottom{position:fixed;inset:auto 0 0 0;height:9vh;display:flex;align-items:center;justify-content:space-between;gap:1vw;padding:0 2vw;background:var(--panel);border-top:2px solid var(--line);z-index:40}
+.nbtn{background:var(--grad);color:#fff;border:0;border-radius:1rem;padding:.25em 1.6em;font-weight:800;font-size:1rem;min-width:7em;height:75%}
+.nbtn:disabled{opacity:.3}
+.sbtn{border:2px solid var(--line);background:var(--panel2);border-radius:1rem;padding:.25em .8em;font-size:.85rem;height:75%}
+#counter{font-size:.9rem;font-weight:700;color:var(--muted);min-width:5em;text-align:center}
+.mid{display:flex;align-items:center;gap:1vw;flex:1;justify-content:center}
+.drawer{position:fixed;top:0;bottom:9vh;left:0;width:min(30rem,92vw);background:var(--panel);border-right:2px solid var(--line);z-index:60;overflow:auto;padding:1vh 1vw;transform:translateX(-105%);transition:transform .3s}
+.drawer.open{transform:none}
+.mi{display:flex;gap:.6em;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:.25em .3em;font-size:.65rem}
+.mi:hover{background:var(--panel2)}.mi.cur{background:var(--panel2);font-weight:800;color:var(--accent)}
+.mi .n{width:2em;color:var(--muted)}
+.mh{font-size:.55rem;font-weight:800;text-transform:uppercase;color:var(--muted);margin:.8em 0 .1em}
+@media(prefers-reduced-motion:reduce){.slide{transition:none}.hot{animation:none}}
+
+.try{flex:none;background:color-mix(in srgb,var(--warn) 16%,var(--panel));border:2px solid var(--warn);border-radius:1rem;padding:.35em 1em;font-size:.85rem}
+.flow{flex:1;min-height:0;position:relative;display:flex;justify-content:space-between;align-items:stretch;padding:1.5vh 2vw;background:var(--panel2);border:2px solid var(--line);border-radius:1rem}
+.fbox{width:34%;background:var(--panel);border:3px solid var(--line);border-radius:1rem;padding:.5em .8em;transition:border-color .4s,box-shadow .4s;overflow:auto}
+.fbox.act{border-color:var(--accent);box-shadow:0 0 0 .25em color-mix(in srgb,var(--accent) 25%,transparent)}
+.fbox h4{margin:0 0 .3em;font-size:.8rem;color:var(--accent)}
+.fbox .fl,.fbox .fr{font-size:.85rem}
+.fpk{position:absolute;top:50%;left:18%;transform:translate(-50%,-50%);background:#ffd43b;color:#14142b;border-radius:.8rem;padding:.25em .8em;font-weight:800;font-size:.8rem;transition:left 1s ease,opacity .4s;white-space:nowrap;box-shadow:0 3px 10px #0004;z-index:2}
+.fcap{flex:none;font-size:1rem;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em 1em}
+.addr{font-family:ui-monospace,Consolas,monospace;font-size:.85rem;padding:.5em .8em;overflow:auto;word-break:break-all}
+.addr mark{background:#ffd43b;color:#14142b;border-radius:.2em;padding:0 .2em}
+.why{font-size:.85rem;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em .9em}
+.hintbox{flex:none;font-size:.9rem;background:var(--panel);border:2px solid var(--accent);border-radius:1rem;padding:.3em 1em}
+
+/* ek bileşenler */
+:root{--u:.055rem}
+.bxd{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto;padding:1vh;background:var(--panel2)}
+.ly{transition:background .5s,border-color .5s,padding .3s,border-width .3s;box-sizing:content-box}
+.ly-m{background:#f9cc9d}
+.ly-b{background:#fddc69;border-style:solid;border-color:#c79100}
+.ly-p{background:#c1e1a6}
+.ly-c{background:#8ec5f0;color:#0b3a66;display:grid;place-items:center;font-size:.7rem;font-weight:800;text-align:center;transition:width .3s,height .3s,background .5s}
+.ly.off{background:transparent!important;border-color:transparent!important}
+.ly-c.off{color:transparent}
+.legend{font-size:.8rem;display:grid;gap:.3em;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em .9em}
+.legend i{display:inline-block;width:1.1em;height:.8em;border-radius:.2em;vertical-align:middle;border:1px solid #0003}
+.legend .tot{border-top:1px solid var(--line);padding-top:.3em}
+.anat{font-family:ui-monospace,Consolas,monospace;font-size:1.7rem;line-height:1.6;background:var(--code-bg);border:2px solid var(--line);border-radius:1rem;padding:.6em .9em}
+.ap{cursor:pointer;border-radius:.2em;padding:0 .05em;border-bottom:3px dotted var(--muted)}
+.ap:hover{background:var(--panel2)}.ap.on{background:#ffd43b;color:#14142b;border-bottom-color:transparent}
+.sbox{flex:1;min-height:0;overflow:auto;background:#fff;color:#14183a;font-family:system-ui,Arial,sans-serif;font-size:.8rem;padding:.4em .6em}
+.sbox h1{font-size:1.3rem;margin:.2em 0}.sbox nav a{margin-right:.8em}.sbox p,.sbox ul{margin:.3em 0}
+.rules{display:grid;gap:.4em;padding:.6em .8em;background:var(--panel)}
+.ru{display:flex;align-items:center;gap:.5em;padding:.25em .5em;border:2px solid var(--line);border-radius:.7em;font-size:.8rem}
+.ru small{color:var(--muted);margin-left:auto}.ru .win{display:none;background:var(--ok);color:#fff;border-radius:.5em;padding:0 .5em;font-weight:800;font-size:.65rem}
+.ru.w{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--panel))}.ru.w .win{display:inline}
+.bsb{flex:1;display:flex;flex-direction:column;justify-content:center;gap:.5em;padding:.5em .8em;background:var(--panel2);overflow:auto}
+.rul{height:calc(10 * var(--u));background:gray;border-radius:.2em;min-height:6px}
+.bxx{background:lightblue;color:#0b2a4a;font-weight:800;text-align:left}
+.bsr{font-weight:600;text-transform:none;letter-spacing:0}
+.pane textarea{resize:vertical}
+.chgmsg{flex:1;text-align:center;color:#0b8a45;font-weight:800;text-transform:none;letter-spacing:0;font-size:.5rem;padding:0 .5em}
+.chgmsg.rem{color:#d63a3f}
+.chgl{background:rgba(16,185,129,.22);border-left:.25em solid #10b981;margin-left:-.8em;padding-left:.55em;animation:chgfl 1.6s ease-out}
+@keyframes chgfl{0%{background:rgba(16,185,129,.7)}100%{background:rgba(16,185,129,.22)}}
+
+.plus{display:inline-block;font-size:.85em;font-weight:800;background:color-mix(in srgb,var(--accent2) 22%,transparent);border:1px solid var(--accent2);border-radius:99px;padding:0 .6em;margin-right:.3em}
+.rl{display:block;margin-left:-.8em;padding-left:.55em;border-left:.25em solid transparent;white-space:pre;cursor:default}
+.rl.on{background:rgba(245,158,11,.22);border-left-color:#f59e0b}
+.rl.hv{background:rgba(37,99,235,.22);border-left-color:#2563eb}
+.tree .f.tr-sel{background:#bfdbfe;color:#14142b;font-weight:800}
+.tree .f.tr-par{background:#fed7aa;color:#14142b}
+.tree .f.tr-ch{background:#bbf7d0;color:#14142b}
+.tree .f.tr-gc{background:#dcfce7;color:#14142b}
+.tree .f.tr-sib{background:#e9d5ff;color:#14142b}
+.tree .f.tr-m{outline:3px solid #f59e0b;outline-offset:-2px}
+.exl{flex:1;min-height:0;display:grid;gap:1.2vh;overflow:auto;align-content:start}
+.exr{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em 1em;font-size:.85rem}
+.exg{font-weight:800;color:var(--accent)}
+.ext{margin:.2em 0}
+.exr details{margin:.2em 0}.exr summary{cursor:pointer;font-weight:700}
+.exh{padding:.3em .8em;background:var(--panel2);border-radius:.5em}
+.exs{margin:.3em 0;padding:.5em .8em;background:var(--code-bg);border:2px solid var(--line);border-radius:.6em;font-size:.75rem;overflow:auto;color:var(--c-text)}
+.slide.app .appbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.4vw;flex:1;min-height:0;overflow:hidden}
+.slide.app .appbox .c1,.slide.app .appbox .c2{display:flex;flex-direction:column;gap:1vh;min-height:0;min-width:0}
+.slide.app .appbox .c{font-size:.72rem;line-height:1.3;padding:.7vh .9vw;overflow:auto;min-height:0}
+.slide.app .appbox .c1 .c:last-child{flex:1}
+.slide.app .appbox h3{font-size:.8rem}.slide.app .appbox p{margin:0 0 .3em}.slide.app .appbox li{margin:.1em 0}
+.appprev{flex:1;min-height:0;display:flex}
+.appprev .pane{flex:1;color:var(--text)}.appprev .pane-h{color:#14183a}
+.slide.app .h{font-size:1.35rem}
+@media(max-aspect-ratio:1/1){.slide.app .appbox{grid-template-columns:1fr;overflow:visible}.appprev{min-height:40vh}.slide.app .appbox .c{overflow:visible}}
+
+/* C2: gerçek sayfa maketleri */
+.usebar{font-size:.8rem;background:color-mix(in srgb,#f59e0b 16%,transparent);border-left:.3em solid #f59e0b;padding:.25em .8em;border-radius:.5em}
+.infobar{font-size:.75rem;color:var(--muted);min-height:1.4em}
+.infobar b{color:var(--accent)}
+.cr.site{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.cr.site .pane{min-height:0;max-height:100%}
+.mockwrap{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-start;overflow:auto;background:#eef0f7}
+.mockbox{position:relative;flex:none}
+.mockbox iframe{position:absolute;left:0;top:0;transform-origin:0 0;background:#fff;flex:none;border:0}
+.sl{display:block;margin-left:-.8em;padding-left:.55em;border-left:.25em solid transparent;cursor:default}
+.sl.on{background:rgba(245,158,11,.22);border-left-color:#f59e0b}
+.sl.hv{background:rgba(37,99,235,.22);border-left-color:#2563eb}
+.mx{border-collapse:collapse;font-size:.7rem;width:100%}
+.mx th,.mx td{border:1px solid var(--line);padding:.2em .5em;text-align:center}
+.mx th{background:var(--panel2)}.mx td:first-child{text-align:left;font-family:ui-monospace,Consolas,monospace;font-weight:800;color:var(--c-tag)}
+.mx td.y{background:color-mix(in srgb,var(--ok) 22%,transparent);font-weight:800}
+.mx td.z{color:var(--bad);font-weight:800}
+.tblwrap{flex:1;min-height:0;overflow:auto;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:1vh 1vw}
+.fnote{font-size:.7rem;color:var(--muted)}
+@media(max-aspect-ratio:1/1){.cr.site{grid-template-columns:minmax(0,1fr);flex:none}.mockwrap{min-height:45vh}.ctrls .seg{flex-wrap:wrap}.slide .body,.usebar,.infobar{min-width:0;max-width:100%}.ctrls{max-width:100%}}
+@media(min-aspect-ratio:1/1){.cr.site{grid-template-columns:minmax(0,2.3fr) minmax(0,1fr)}.cr.site.vm,.cr.site.vk{grid-template-columns:minmax(0,1fr)}}
+.slide.sitesl{gap:.8vh}.slide.sitesl .h{font-size:1.35rem}.slide.sitesl .say{font-size:.72rem;line-height:1.3}
+.usebar{font-size:.72rem}.infobar{font-size:.68rem}.cr.site .pane pre{font-size:.62rem}.slide.sitesl .ctrls{font-size:.7rem}.slide.sitesl .seg button{font-size:.7rem}
+.pane pre,.pane textarea{font-size:.8rem}
+.cr.one .pane pre{font-size:.9rem}
+.defbox{flex:1;display:flex;flex-direction:column;justify-content:center;gap:3vh}
+.defbig{font-size:1.45rem;font-weight:600;background:var(--panel);border:2px solid var(--line);border-left:.5rem solid var(--accent);border-radius:1rem;padding:.6em 1em}
+.defrow{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5vw}
+.defrow>div{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.5em .8em;font-size:1.05rem;font-weight:700}
+.dk{display:block;font-size:.75rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.defnote{font-size:.95rem;color:var(--muted)}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:.95rem;background:var(--panel);border:2px solid var(--line);border-radius:1rem;overflow:hidden;margin:auto 0}
+.tbl th,.tbl td{padding:.45em .7em;border-bottom:2px solid var(--line);text-align:left;vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl th{background:var(--panel2);color:var(--accent);font-size:1rem}
+.tbl td:first-child{font-weight:800;color:var(--muted);white-space:nowrap}
+.tbl code{color:var(--c-tag);font-weight:700}
+.okb{background:color-mix(in srgb,var(--ok) 25%,var(--panel))!important;border-color:var(--ok)!important}
+.nob{background:color-mix(in srgb,var(--bad) 22%,var(--panel))!important;border-color:var(--bad)!important}
+.qz{flex:1;display:grid;gap:2vh;align-content:center}
+.qc{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.6em 1em;display:flex;flex-direction:column;gap:.6vh}
+.qq{font-size:1.05rem;font-weight:700}
+.qo{display:grid;grid-template-columns:1fr 1fr;gap:.6vh 1vw}
+.qb{text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:.7em;padding:.25em .7em;font-size:.88rem}
+.qb b{color:var(--accent);margin-right:.3em}
+.qa{font-size:.88rem;min-height:1.3em;color:var(--muted)}
+.qz.n1 .qq{font-size:1.25rem}.qz.n1 .qb{font-size:1.05rem;padding:.6em .9em}.qz.n1 .qa{font-size:1rem}
+.ozet{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.5vw;align-items:stretch}
+.oz{background:var(--panel);border:2px solid var(--line);border-top:.5rem solid var(--accent);border-radius:1rem;padding:.7em .9em;display:flex;flex-direction:column;gap:.6em;font-size:.95rem;justify-content:center}
+.oz h4{margin:0;font-size:1.15rem;color:var(--accent)}
+.oz code{color:var(--c-tag);font-weight:800}
+.oz.o2{border-top-color:var(--accent2)}.oz.o3{border-top-color:var(--pink)}
+.sozluk{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vh 1.2vw;align-content:center}
+.sozluk>div{background:var(--panel);border:2px solid var(--line);border-radius:.8rem;padding:.35em .7em;font-size:.82rem;color:var(--muted)}
+.sozluk b{display:block;font-size:.95rem;color:var(--text)}
+.kapanis{flex:1;display:grid;grid-template-columns:1fr 1.3fr;gap:2vw;align-items:center}
+.kc{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.8em 1em;display:flex;flex-direction:column;gap:.6em;font-size:.95rem}
+.kc h4{margin:0;font-size:1.15rem;color:var(--accent)}
+.kc.nx{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
+.kc code{color:var(--c-tag);font-weight:700}
+.slide.app .appbox .c{font-size:.74rem}
+.slide.app .kn{display:flex;flex-wrap:wrap;gap:.4em}
+.slide.app .kn span{background:#ffffff26;border-radius:.5em;padding:.1em .5em}
+.slide.app .appbox .c2 .knw{flex:none}
+.slide.app .appbtn{font-size:.9rem}
+.exr{font-size:.9rem}.exs{font-size:.8rem}
+.list .it{font-size:1.05rem}
+.pane-h,.cp{font-size:.62rem}
+.pane-h .seg button{font-size:.62rem}
+.mockwrap{align-items:center}
+
+.slide.app .appbox .c{font-size:.84rem}.slide.app .appbox h3{font-size:.9rem}
+/* ===== U4 S6 · konuya özel ===== */
+.defbig code,.defnote code,.defrow code{color:var(--c-tag);font-weight:800}
+.cr .pane pre{font-size:.8rem}
+.duo{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+.duo>.col{min-height:0;gap:.8vh}
+.adno{font-size:.8rem;font-weight:800;color:var(--muted)}
+.col .pane.code pre{flex:none}
+.pane-h b{color:var(--accent)}
+/* tarayıcı penceresi (ölçekli iframe) */
+.ekr{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--panel2);border:2px solid var(--line);border-radius:1rem;padding:.5vh .5vw .6vh}
+.ekr-bar{flex:none;display:flex;justify-content:space-between;gap:1em;font-size:.65rem;font-weight:800;color:var(--muted);padding:0 .4em .4vh}
+.ekr-bar b{color:var(--accent)}
+.ekr-in{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-start}
+.ekr-box{position:relative;flex:none;background:#fff;border:3px solid #1f2937;border-radius:.5rem;overflow:hidden}
+.ekr-box iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fff}
+.ekr.kagit .ekr-box{border:1px solid #9ca3af;box-shadow:0 .4em 1.2em #0003}
+.tasma{flex:none;align-self:stretch;text-align:center;background:color-mix(in srgb,var(--bad) 16%,var(--panel));border:2px solid var(--bad);color:var(--bad);border-radius:.8rem;font-weight:800;font-size:.8rem;padding:.2em .6em}
+/* sayı doğrusu */
+.cz{flex:none;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.6vh 1.2vw .2vh}
+.cz-in{position:relative}
+.cz-row{position:relative;height:1.45em;margin:.35vh 0;font-size:.7rem}
+.cz-bar{position:absolute;top:0;bottom:0;border-radius:.4em;font-weight:800;color:#fff;display:flex;align-items:center;padding:0 .5em;white-space:nowrap;opacity:.35;transition:opacity .2s;overflow:hidden}
+.cz-bar.on{opacity:1}
+.cz-ax{position:relative;height:1.4em;font-size:.62rem;color:var(--muted);font-weight:700;border-top:2px solid var(--line);margin-top:.3vh}
+.cz-ax span{position:absolute;top:.1em;transform:translateX(-50%)}
+.cz-ax span:first-child{transform:none}.cz-ax span:last-child{transform:translateX(-100%)}
+.cz-m{position:absolute;top:-.3vh;bottom:0;width:.25em;margin-left:-.12em;background:var(--pink);border-radius:.2em;box-shadow:0 0 0 .15em color-mix(in srgb,var(--pink) 30%,transparent)}
+.big .cz-row{height:2.4em;font-size:.95rem;margin:.8vh 0}
+.big .cz-ax{font-size:.8rem}
+/* sorgu durum listesi */
+.mql{display:grid;gap:.3em}
+.mql div{display:flex;gap:.5em;align-items:baseline}
+.mql code{color:var(--c-tag);font-weight:800}
+.ok2{color:var(--ok);font-weight:800}.no2{color:var(--bad);font-weight:800}
+/* anatomi */
+.anat{font-family:ui-monospace,Consolas,monospace;font-size:1.55rem;line-height:1.7;background:var(--code-bg);border:2px solid var(--line);border-radius:1rem;padding:.5em .9em;color:var(--c-text)}
+.anat .ap{cursor:pointer;border-radius:.25em;padding:0 .1em;border-bottom:3px dotted var(--muted)}
+.anat .ap.on{background:#ffd43b;color:#14142b;border-bottom-color:transparent}
+.anat .k1{color:var(--c-tag);font-weight:800}.anat .k2{color:var(--c-css)}.anat .k3{color:var(--c-str)}
+.anatwrap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2.5vh}
+.anatwrap .hintbox{font-size:1.1rem;padding:.6em 1.1em}
+/* benzetme */
+.benz{flex:1;display:grid;grid-template-columns:1fr auto 1fr;gap:1.5vw;align-items:center}
+.benz .bk{background:var(--panel);border:2px solid var(--line);border-radius:1.2rem;padding:1em 1.2em;display:flex;flex-direction:column;gap:1.4vh}
+.benz h4{margin:0;font-size:1.25rem;color:var(--accent)}
+.benz .sr{display:flex;align-items:center;gap:.6em;font-size:1.05rem;font-weight:600}
+.benz .sr i{font-style:normal;background:var(--panel2);border-radius:.5em;padding:.1em .5em}
+.benz .ok{font-size:3rem}
+.benznot{flex:none;font-size:1.05rem;font-weight:700;text-align:center}
+/* yığın (birden çok sorgu) */
+.yg{display:flex;flex-direction:column;gap:1vh;justify-content:center}
+.yg-k{display:flex;align-items:center;gap:.7em;background:var(--panel);border:2px solid var(--line);border-radius:.9rem;padding:.35em .8em;font-family:ui-monospace,Consolas,monospace;font-size:.8rem;opacity:.4;transition:opacity .2s,box-shadow .2s}
+.yg-k i{flex:none;width:1.6em;height:1.6em;border-radius:.4em;border:1px solid #0004}
+.yg-k span{flex:1}
+.yg-k em{font-style:normal;font-family:system-ui,Arial,sans-serif;font-weight:800;font-size:.75rem;color:var(--muted)}
+.yg-k.on{opacity:1}
+.yg-k.win{border-color:var(--ok);box-shadow:0 0 0 .2em color-mix(in srgb,var(--ok) 30%,transparent)}
+.yg-k.win em{color:var(--ok)}
+/* iki boyutlu düzlem */
+.duz{position:relative;background:var(--panel);border:2px solid var(--line);border-radius:1rem;min-height:0}
+.duz .alan{position:absolute;background:color-mix(in srgb,#e76f51 30%,transparent);border:2px dashed #e76f51;border-radius:.3em}
+.duz .nok{position:absolute;width:1.2em;height:1.2em;margin:-.6em 0 0 -.6em;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 0 0 2px var(--accent)}
+.duz .ex{position:absolute;bottom:.3em;right:.6em;font-size:.65rem;font-weight:800;color:var(--muted)}
+.duz .ey{position:absolute;left:.3em;top:.6em;font-size:.65rem;font-weight:800;color:var(--muted);writing-mode:vertical-rl;transform:rotate(180deg)}
+.duz .al{position:absolute;font-size:.65rem;font-weight:800;color:#b5452b}
+.sw{display:inline-block;width:1.2em;height:1.2em;border-radius:.3em;vertical-align:middle;border:1px solid #0004}
+/* device-width */
+.dz{position:relative;background:#1f2937;border-radius:1rem;padding:1.2vh 1vw 3.5vh;min-height:0;display:flex;flex-direction:column}
+.dz-ek{flex:1;position:relative;background:#cbd5e1;border-radius:.4rem;overflow:hidden}
+.dz-pn{position:absolute;left:0;top:0;bottom:0;background:#fff;border-right:3px solid var(--pink);display:flex;flex-direction:column}
+.dz-pn b{background:#e2e8f0;color:#334155;font-size:.65rem;padding:.2em .5em;white-space:nowrap;overflow:hidden}
+.dz-pn span{flex:1;display:grid;place-items:center;font-weight:800;font-size:.85rem;color:#264653;text-align:center;padding:0 .3em}
+.dz-lab{position:absolute;bottom:.6vh;left:0;right:0;text-align:center;color:#e5e7eb;font-size:.7rem;font-weight:800}
+/* merdiven */
+.mer{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:1.4vw;align-items:end}
+.mer>div{background:var(--panel);border:2px solid var(--line);border-top:.5rem solid var(--accent);border-radius:1rem;padding:.7em .9em;display:flex;flex-direction:column;gap:.6vh;opacity:.18;transition:opacity .4s}
+.mer>div.on{opacity:1}
+.mer>div:nth-child(1){min-height:34%}.mer>div:nth-child(2){min-height:58%;border-top-color:var(--accent2)}.mer>div:nth-child(3){min-height:84%;border-top-color:var(--pink)}
+.mer h4{margin:0;font-size:1.1rem}
+.mer p{margin:0;font-size:.9rem}
+.mer code{color:var(--c-tag);font-weight:800;font-size:.85rem}
+/* frameworkler */
+.fw{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:1.2vw;align-items:stretch}
+.fw>div{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.8em .9em;display:flex;flex-direction:column;gap:.8vh;justify-content:center;text-align:center}
+.fw .lg{font-size:1.4rem;font-weight:900;border-radius:.6rem;padding:.4em .2em;color:#fff}
+.fw span{font-size:.9rem;color:var(--muted)}
+.fwalt{flex:none;display:flex;gap:1vw;justify-content:center;flex-wrap:wrap}
+.fwalt span{background:color-mix(in srgb,var(--ok) 14%,var(--panel));border:2px solid var(--ok);border-radius:99px;padding:.15em .9em;font-weight:700;font-size:.9rem}
+/* F12 cihaz modu */
+.f12{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.2fr;gap:2vw;align-items:center}
+.dtm{background:#f1f5f9;border:2px solid var(--line);border-radius:.8rem;overflow:hidden;color:#1e293b;font-family:system-ui,Arial,sans-serif}
+.dtm-b{display:flex;gap:.8em;align-items:center;background:#e2e8f0;padding:.3em .8em;font-size:.7rem;font-weight:700;flex-wrap:wrap}
+.dtm-b span{background:#fff;border:1px solid #cbd5e1;border-radius:.3em;padding:0 .4em}
+.dtm-b .ac{background:#2563eb;color:#fff;border-color:#2563eb}
+.dtm-s{display:flex;justify-content:center;padding:1.4vh 0}
+.dtm-p{width:9em;height:15em;border:3px solid #1f2937;border-radius:1em;background:#fdf6ec;display:flex;flex-direction:column;overflow:hidden}
+.dtm-p b{background:#264653;color:#fff;font-size:.7rem;padding:.4em}
+.dtm-p i{display:block;margin:.3em .4em 0;height:3.2em;border-radius:.3em;background:linear-gradient(135deg,#e9c46a,#e76f51)}
+.dtm-c{font-family:ui-monospace,Consolas,monospace;font-size:.68rem;background:#fff;border-top:1px solid #cbd5e1;padding:.4em .8em}
+.dtm-c b{color:#9d174d}
+.f12 .list{gap:1.2vh}.f12 .list .it{font-size:.95rem;padding:.8vh 1vw}
+.ozet .oz span{line-height:1.35}
+.cr.gen{grid-template-columns:1.55fr 1fr}
+
+
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<div id="stage"></div>
+<div id="menu" class="drawer"></div>
+<div id="bottom">
+  <button class="sbtn" id="bMenu" title="Slayt listesi (M)">&#9776;</button>
+  <div class="mid">
+    <button class="nbtn" id="prev">&larr; Geri</button>
+    <div id="counter"></div>
+    <button class="nbtn" id="next">İleri &rarr;</button>
+  </div>
+  <button class="sbtn" id="bTheme" title="Tema (T)">&#9680;</button>
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function escA(s){return esc(s).replace(/"/g,'&quot;')}
+const TIMERS=[];
+function clearTimers(){while(TIMERS.length)clearInterval(TIMERS.pop())}
+
+/* ---------- kod renklendirme ---------- */
+function hlCSS(css){
+  return esc(css).replace(/([^{}]+)\{([^{}]*)\}/g,(m,sel,body)=>(sel.match(/^\s*/)[0])+'<span class="t-tag">'+sel.replace(/^\s+/,'').replace(/\s+$/,'')+'</span>'+(sel.match(/\s*$/)[0])+'{'+body.replace(/([a-z-]+)(\s*:\s*)([^;]+)(;?)/g,(x,p,c,v,s)=>'<span class="t-cssp tk" data-k="c:'+p+'">'+p+'</span>'+c+'<span class="t-str">'+v+'</span>'+s)+'}').replace(/(@media)([^{<]*)/g,'<span class="t-tag">$1</span><span class="t-attr">$2</span>');
+}
+function hl2(code){
+  const parts=[];let i=0;
+  const re=/(<!--[\s\S]*?-->)|<(\/?)([a-zA-Z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;let m;
+  while((m=re.exec(code))){
+    parts.push(esc(code.slice(i,m.index)));
+    if(m[1]){parts.push('<span class="t-com">'+esc(m[1])+'</span>');i=re.lastIndex;continue}
+    let a=m[4],self='';
+    if(/\/\s*$/.test(a)){self='/';a=a.replace(/\/\s*$/,'')}
+    const nm=m[3].toLowerCase();
+    const at=a.replace(/([^\s=]+)(?:(=)("[^"]*"|'[^']*'|[^\s]+))?/g,(x,n,e,v)=>'<span class="t-attr tk" data-k="a:'+escA(n)+'">'+esc(n)+'</span>'+(v?'<span class="t-pun">'+esc(e)+'</span><span class="t-str tk" data-k="a:'+escA(n)+'">'+esc(v)+'</span>':''));
+    parts.push('<span class="t-pun">&lt;'+esc(m[2])+'</span><span class="t-tag tk" data-k="t:'+nm+'">'+m[3]+'</span>'+at+'<span class="t-pun">'+self+'&gt;</span>');
+    i=re.lastIndex;
+    if(nm==='style'&&!m[2]){const e=code.indexOf('</style>',i);if(e>-1){parts.push(hlCSS(code.slice(i,e)));i=e;re.lastIndex=e}}
+  }
+  parts.push(esc(code.slice(i)));
+  return parts.join('');
+}
+function copyText(t,btn){
+  const done=()=>{const o=btn.textContent;btn.textContent='Kopyalandı';btn.classList.add('ok');setTimeout(()=>{btn.textContent=o;btn.classList.remove('ok')},1200)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fb);else fb();
+  function fb(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done()}
+}
+
+/* ---------- sonuç penceresi ---------- */
+function pageCss(mode,fs){
+  if(mode==='bare')return '<style>body{font:'+fs+'vw/1.45 system-ui,"Segoe UI",Arial,sans-serif;color:#14183a;background:#fff;margin:.6em}</style>';
+  if(mode==='raw')return '<style>body{font:'+fs+'vw/1.45 system-ui,"Segoe UI",Arial,sans-serif;color:#14183a;background:#fff}img{max-width:100%}</style>';
+  const base=`body{font:${fs}vw/1.4 system-ui,"Segoe UI",Arial,sans-serif;margin:0;color:#14183a;background:#fff;scroll-behavior:smooth}img{max-width:100%}`+
+  `label{display:block;font-weight:700;margin:.35em 0 .1em}input,select,textarea,button{font:inherit;padding:.15em .4em;margin:.1em 0;max-width:100%}input[type=checkbox],input[type=radio]{padding:0;margin:.1em .4em .1em 0}label>input{font-weight:400}`+
+  `button{background:#6d4aff;color:#fff;border:0;border-radius:.4em;padding:.25em .9em;font-weight:700;cursor:pointer}button[type=reset]{background:#6b7390}`+
+  `fieldset{border:1px solid #aab2d6;border-radius:.5em;margin:.4em 0;padding:.2em .7em}legend{font-weight:800;color:#5b36f2;padding:0 .3em}`+
+  `a.dugme,button.dugme{display:inline-block;background:#6d4aff;color:#fff;padding:.25em .9em;border-radius:.5em;border:0;text-decoration:none;font:inherit;font-weight:700}`+
+  `:target{background:#fff3b0!important}.sol{color:#8a90ab;font-weight:400}`;
+  if(mode==='plain')return '<style>'+base+'body{margin:.5em}h2{margin:.15em 0;font-size:1.3em}p{margin:.15em 0}a{color:#5b36f2}</style>';
+  return '<style>'+base+`body{background:#f3f4fb}header,.ust{background:linear-gradient(135deg,#6d4aff,#a14bff);color:#fff;padding:.4em .8em}header h1{margin:0;font-size:1.4em;font-weight:800}header p{margin:0}nav{background:#fff;padding:.3em .8em;border-bottom:1px solid #e2e6f3}nav a{margin-right:.7em}a{color:#6d4aff;font-weight:700}main{display:block;padding:.2em .6em}section,article,details,.kart{background:#fff;border-radius:.5em;padding:.3em .7em;margin:.3em 0;box-shadow:0 1px 5px #0002}h2,h3{margin:.1em 0;font-size:1.15em}p{margin:.1em 0}aside{background:#fff4c9;margin:.3em .6em;padding:.3em .7em;border-radius:.5em}footer{background:#232846;color:#cfd4ef;padding:.4em .8em;font-size:.85em}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:.1em .5em}</style>`;
+}
+const RUN_JS='<script>(function(){'+
+ 'var t;function toast(m){var d=document.getElementById("__t");if(!d){d=document.createElement("div");d.id="__t";d.style.cssText="position:fixed;left:.4em;right:.4em;bottom:.4em;background:#232846;color:#fff;padding:.4em .7em;border-radius:.5em;font:700 12px/1.3 system-ui,Arial;z-index:9;box-shadow:0 2px 8px #0006";document.body.appendChild(d)}d.textContent=m;d.style.display="block";clearTimeout(t);t=setTimeout(function(){d.style.display="none"},3500)}'+
+ 'document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");if(!a)return;var h=a.getAttribute("href");if(h===null){toast("href yok: bu bir bağlantı değil, tıklayınca bir şey olmaz");e.preventDefault();return}if(h.charAt(0)==="#"&&h.length>1)return;e.preventDefault();'+
+ 'var m;if(/^mailto:/.test(h))m="E-posta programı açılırdı: "+h.slice(7);else if(/^tel:/.test(h))m="Telefon araması başlardı: "+h.slice(4);else if(a.hasAttribute("download"))m="Dosya indirilirdi: "+h;else m="Giderdi: "+h+(a.getAttribute("target")==="_blank"?" (YENİ sekmede)":" (aynı sekmede)");toast(m)},true);'+
+ 'document.addEventListener("submit",function(e){e.preventDefault();var f=e.target,d=new FormData(f),s=[];d.forEach(function(v,k){s.push(k+"="+(v&&v.name!==undefined?v.name:v))});var o=document.getElementById("__out");if(!o){o=document.createElement("pre");o.id="__out";o.style.cssText="background:#e8f8ee;color:#064;padding:.4em;border-radius:.4em;font:700 .85em ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:.3em .6em";f.parentNode.insertBefore(o,f.nextSibling)}o.textContent="Sunucuya giden: "+(s.join("&")||"(hiçbir şey: alanlarda name yok ya da hepsi boş)")},true);'+
+ '})()<\/script>';
+function runDoc(code,o){
+  const ol=o.outline?'<style>'+o.outline+'{outline:.2em dashed #f59e0b!important;outline-offset:-.1em;box-shadow:0 0 0 .3em #f59e0b66!important}</style>':'';
+  const sc=o.outline?'<script>try{var e=document.querySelector('+JSON.stringify(o.outline)+');if(e)e.scrollIntoView({block:"center"})}catch(x){}<\/script>':'';
+  return '<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">'+pageCss(o.css||'club',o.fs||3)+ol+'</head><body>'+prepImg(code)+RUN_JS+sc+(o.js?'<script>'+o.js+'<\/script>':'')+'</body></html>'}
+/* "Özellik yok / var" önce-sonra düğmesi */
+function ctl(html){const d=document.createElement('div');d.className='ctrls';d.innerHTML=html;return d}
+function offSeg(host,before,apply){
+  const c=ctl('<div class="seg"><button data-v="0">Özellik yok</button><button data-v="1" class="on">Özellik var</button></div>');
+  host.insertBefore(c,before||null);
+  $$('button',c).forEach(x=>x.onclick=()=>{$$('button',c).forEach(y=>y.classList.remove('on'));x.classList.add('on');apply(x.dataset.v==='1')});
+}
+
+/* ---------- kod/sonuç parçaları ---------- */
+function mkPane(code,o){
+  o=o||{};
+  const p=document.createElement('div');p.className='pane code';
+  p.innerHTML='<div class="pane-h"><span>'+esc(o.name||'Kod')+'</span><span class="chgmsg"></span><button class="cp">Kopyala</button></div>';
+  const pre=document.createElement('pre');p.appendChild(pre);
+  const msg=$('.chgmsg',p);let msgT=null;
+  const ta=document.createElement('textarea');ta.spellcheck=false;ta.style.display='none';p.appendChild(ta);
+  let cur=code,edit=false,onChange=null,first=true;
+  /* o.band: {s:'başlangıç satırı regex', e:'bitiş satırı regex (yoksa tek satır)'} ya da dizi */
+  const bands=()=>{const L=cur.split('\n'),R=[];
+    [].concat(o.band||[]).forEach(b=>{const rs=new RegExp(b.s);const a=L.findIndex(l=>rs.test(l));if(a<0)return;let z=a;
+      if(b.e){const re=new RegExp(b.e);for(let j=a;j<L.length;j++)if(re.test(L[j])){z=j;break}}
+      R.push([a,z])});
+    return R};
+  /* önceki ve yeni kod arasındaki değişen satır aralığı */
+  const diff=(a,b)=>{const A=a.split('\n'),B=b.split('\n');let s=0;while(s<A.length&&s<B.length&&A[s]===B[s])s++;let e=0;while(e<A.length-s&&e<B.length-s&&A[A.length-1-e]===B[B.length-1-e])e++;return {s:s,add:B.length-s-e,rem:A.length-s-e}};
+  const render=(prev)=>{
+    const keep=pre.scrollTop,keepL=pre.scrollLeft;
+    let h=(o.lang==='css'&&typeof hlCSS==='function')?hlCSS(cur):hl2(cur);
+    const R=bands();let D=null;
+    if(prev!=null&&prev!==cur){D=diff(prev,cur);if(!D.add&&!D.rem)D=null}
+    const isB=i=>R.some(r=>i>=r[0]&&i<=r[1]),isC=i=>D&&D.add>0&&i>=D.s&&i<D.s+D.add;
+    if(R.length||(D&&D.add>0)){const Ls=h.split('\n');h=Ls.map((l,i)=>{const c=(isB(i)?'reg ':'')+(isC(i)?'chgl':'');return c?'<span class="'+c.trim()+'" style="display:block">'+(l||' ')+'</span>':l+(i<Ls.length-1?'\n':'')}).join('')}
+    pre.innerHTML=h;(o.hl||[]).forEach(k=>$$('.tk[data-k="'+k+'"]',pre).forEach(x=>x.classList.add('hot')));
+    if(first){first=false;const r=$('.reg',pre);if(r)pre.scrollTop=Math.max(0,r.offsetTop-pre.clientHeight/3)}
+    else{pre.scrollTop=keep;pre.scrollLeft=keepL}
+    clearTimeout(msgT);
+    if(D){const t=D.add>0?'+ '+D.add+' satır eklendi (satır '+(D.s+1)+(D.add>1?'-'+(D.s+D.add):'')+', yeşil)':'− '+D.rem+' satır çıkarıldı (satır '+(D.s+1)+' civarı)';msg.textContent=t;msg.classList.toggle('rem',D.add===0);msgT=setTimeout(()=>{msg.textContent=''},7000)}
+    else msg.textContent='';
+  };
+  render();
+  $('.cp',p).onclick=e=>copyText(cur,e.target);
+  if(o.edit){
+    const b=document.createElement('button');b.className='cp';b.textContent='✎ Düzenle';$('.pane-h',p).insertBefore(b,$('.cp',p));
+    b.onclick=()=>{edit=!edit;
+      if(edit){
+        const rem=parseFloat(getComputedStyle(document.documentElement).fontSize)||16;
+        const ph=Math.max(p.getBoundingClientRect().height,13*rem);
+        p.style.minHeight=ph+'px';
+        ta.value=cur;ta.style.display='block';ta.style.flex='1 1 auto';ta.style.minHeight=(ph-2*rem)+'px';
+        const st=pre.scrollTop;pre.style.display='none';ta.scrollTop=st;b.textContent='✓ Bitti'}
+      else{const st=ta.scrollTop;cur=ta.value;ta.style.display='none';p.style.minHeight='';pre.style.display='block';b.textContent='✎ Düzenle';first=false;render();pre.scrollTop=st;onChange&&onChange(cur)}};
+    ta.addEventListener('input',()=>{cur=ta.value;onChange&&onChange(cur)});
+  }
+  return {el:p,set(c,h){const prev=cur;cur=c;if(h)o.hl=h;if(edit){const st=ta.scrollTop;ta.value=c;ta.scrollTop=st}render(prev)},get:()=>cur,onChange(f){onChange=f}};
+}
+function mkRes(code,o){
+  o=o||{};
+  const p=document.createElement('div');p.className='pane';
+  p.innerHTML='<div class="pane-h"><span>Sonuç'+(o.outline?' <small>(turuncu çerçeve = bu parça)</small>':'')+'</span></div>';
+  const fr=document.createElement('iframe');fr.setAttribute('sandbox','allow-scripts');fr.title='Sonuç';p.appendChild(fr);
+  const upd=c=>{fr.srcdoc=runDoc(c,o)};upd(code);
+  return {el:p,set:upd};
+}
+function codeRes(host,code,o){
+  o=o||{};
+  const cr=document.createElement('div');cr.className='cr'+(o.run===false?' one':'');
+  const left=document.createElement('div');left.className='col';
+  const cp=mkPane(code,o);left.appendChild(cp.el);
+  if(o.note){const b=document.createElement('div');b.className='balloon';b.innerHTML=o.note;left.appendChild(b)}
+  cr.appendChild(left);
+  let rs=null;
+  if(o.run!==false){rs=mkRes(code,o);cr.appendChild(rs.el)}
+  host.appendChild(cr);
+  if(o.edit&&rs)cp.onChange(c=>rs.set(c));
+  if(o.off&&rs){let saved=code;offSeg(host,cr,on=>{if(!on){saved=cp.get();const c=saved.replace(new RegExp(o.off,'g'),'');cp.set(c,[]);rs.set(c)}else{cp.set(saved,o.hl);rs.set(saved)}})}
+  return {set(c,h){cp.set(c,h);if(rs)rs.set(c)},cp,rs};
+}
+const IMG_DATA='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d4aff"/><stop offset="1" stop-color="#1b1b3a"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><circle cx="380" cy="70" r="32" fill="#ffd166"/><path d="M0 270 L140 160 L240 220 L340 140 L480 270Z" fill="rgba(255,255,255,.35)"/></svg>');
+function prepImg(c){return c.replace(/(src|poster)="[^"]+\.(jpg|jpeg|png|gif)"/g,'$1="'+IMG_DATA+'"').replace(/url\((['"]?)[^)'"]+\.(jpg|jpeg|png|gif)\1\)/g,'url("'+IMG_DATA+'")')}
+const APPS=[
+{
+ ad:`1. Deprem Çantası Rehberi`,
+ baslik:`Hazır Ol · Deprem Çantası Rehberi`,
+ ozet:`Senaryo: Çamlık Mahallesi Afet Gönüllüleri, komşuların deprem çantası hazırlaması için tek sayfalık bir rehber istiyor. Sayfayı insanlar çoğunlukla telefondan, mahalle WhatsApp grubundaki bağlantıya tıklayarak açacak; ama muhtarlıktaki bilgisayarda ve tablette de düzgün görünmeli. Altı malzeme grubu kart olarak sıralanacak: telefonda alt alta, orta boy ekranda iki, geniş ekranda üç sütun. Kapak fotoğrafı hiçbir ekranda taşmamalı.`,
+ haftalar:[`U4 S6: viewport etiketi ve duyarlılık`,`U4 S6: @media screen and (min-width)`,`U4 S6: mobil öncelikli sıra (küçükten büyüğe)`,`U4 S6: esnek görsel max-width: 100%`,`U4 S4: float + % sütunlar, clear, flow-root`,`U4 S3: box-sizing, padding, border-radius`],
+ adimlar:[`İçeriği yaz: üst bant (rehber adı, gönüllü grubu), "72 saat kuralı" kutusu, kapak fotoğrafı, altı malzeme kartı (başlık + üç maddelik liste), alt bilgi. <code>head</code> içine viewport etiketini koymayı unutma.`,`Önce yalnız telefonu düşün: sorgu yazmadan, kartlar tam genişlikte alt alta dursun. Bu temel CSS'tir.`,`Kapak fotoğrafının genişliği 900 px. Telefonda ekrandan taşmasın, her ekranda kutusuna sığsın.`,`Pencere en az 600 px olunca kartlar iki sütuna geçsin (S4'teki float ve % ile). Kutu kenarlıkları sütunları bozmasın.`,`Pencere en az 1000 px olunca kartlar üç sütun olsun; üst bandın başlığı büyüsün ve içerik çok geniş ekranlarda ortada, en çok 1200 px genişlikte dursun.`,`Alt bilgi kayan kartların altına insin, yanlarına sızmasın.`,`F12 cihaz modunda 375, 768 ve 1280 px genişlikte dene; her birinde sütun sayısını kontrol et.`],
+ olcut:[`head içinde viewport etiketi var`,`Telefonda (sorgusuz temel CSS) kartlar alt alta`,`600 px ve üstünde kartlar iki sütun`,`1000 px ve üstünde kartlar üç sütun, başlık büyük`,`Sorgular küçükten büyüğe sıralı (min-width)`,`Kapak fotoğrafı hiçbir genişlikte taşmıyor`,`Alt bilgi kartların altında (clear)`,`Geniş ekranda içerik en çok 1200 px ve ortada`],
+ hatalar:[`Sorguları büyükten küçüğe yazmak: 1280 px'te iki sorgu da doğrudur, sonra yazılan <code>width: 50%</code> kazanır, üç sütun hiç görünmez.`,`<code>box-sizing: border-box</code> unutmak: %50 + padding %100'ü aşar, ikinci kart alt satıra düşer.`,`viewport etiketini yazmamak: telefon kendini 980 px sanır, kartlar telefonda da iki sütun ve minicik görünür.`],
+ ekstra:{metin:`Telefon yan çevrildiğinde (yatay) kartlar iki sütun olsun. Bunun için genişlik yerine ekranın yönünü soran şartı araştır.`,link:`https://developer.mozilla.org/en-US/docs/Web/CSS/@media/orientation`,ad:`MDN: orientation`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Verdana, sans-serif;
+      background-color: #fff8e7;
+      color: #2b2118;
+    }
+    .ust {
+      background-color: #c1121f;
+      color: white;
+      padding: 16px 20px;
+    }
+    .ust h1 { margin: 0; font-size: 1.5em; }
+    .ust p { margin: 6px 0 0; }
+    .kural {
+      background-color: #fdf0d5;
+      border-left: 8px solid #f4a261;
+      margin: 14px;
+      padding: 10px 14px;
+    }
+    .kapak {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+      border-radius: 10px;
+    }
+    .kartlar {
+      display: flow-root;
+      padding: 8px;
+    }
+    .kart {
+      width: 100%;
+      padding: 8px;
+    }
+    .kart div {
+      background-color: white;
+      border-top: 6px solid #c1121f;
+      border-radius: 10px;
+      padding: 10px 14px;
+      min-height: 170px;
+    }
+    .kart h3 { margin: 0 0 6px; }
+    .kart ul { margin: 0; padding-left: 20px; }
+    .alt {
+      clear: both;
+      background-color: #3d2c1e;
+      color: #fdf0d5;
+      padding: 14px 20px;
+      font-size: 0.9em;
+    }
+    @media screen and (min-width: 600px) {
+      .kart { float: left; width: 50%; }
+      .kural { font-size: 1.1em; }
+    }
+    @media screen and (min-width: 1000px) {
+      .kart { width: 33.33%; }
+      .ust { padding: 26px 40px; }
+      .ust h1 { font-size: 2.2em; }
+      .icerik { max-width: 1200px; margin: 0 auto; }
+    }
+  </style>`,
+ govde:`<div class="ust">
+  <h1>Hazır Ol: Deprem Çantası Rehberi</h1>
+  <p>Çamlık Mahallesi Afet Gönüllüleri · Her evde bir çanta</p>
+</div>
+<div class="icerik">
+  <p class="kural"><b>72 saat kuralı:</b> Büyük bir depremden sonra yardım ekipleri her eve hemen ulaşamayabilir. Çantan seni ve aileni en az 3 gün idare etmeli.</p>
+  <img class="kapak" src="deprem-cantasi.jpg" width="900" alt="Kapı yanında hazır duran sırt çantası">
+  <div class="kartlar">
+    <div class="kart"><div><h3>💧 Su ve gıda</h3><ul><li>Kişi başı günde 2 litre su</li><li>Konserve ve kuru gıda</li><li>Konserve açacağı</li></ul></div></div>
+    <div class="kart"><div><h3>🩹 İlk yardım</h3><ul><li>İlk yardım çantası</li><li>Sürekli kullanılan ilaçlar</li><li>Maske ve eldiven</li></ul></div></div>
+    <div class="kart"><div><h3>📄 Belgeler</h3><ul><li>Kimlik ve tapu fotokopisi</li><li>Önemli telefon numaraları</li><li>Bir miktar nakit para</li></ul></div></div>
+    <div class="kart"><div><h3>🔦 Işık ve iletişim</h3><ul><li>El feneri ve yedek pil</li><li>Pilli radyo</li><li>Düdük ve powerbank</li></ul></div></div>
+    <div class="kart"><div><h3>🧥 Giysi ve battaniye</h3><ul><li>Mevsime uygun yedek giysi</li><li>Battaniye ya da uyku tulumu</li><li>Sağlam ayakkabı</li></ul></div></div>
+    <div class="kart"><div><h3>🧼 Hijyen</h3><ul><li>Islak mendil</li><li>Diş fırçası ve macun</li><li>Çöp poşeti</li></ul></div></div>
+  </div>
+</div>
+<div class="alt">Çantanı 6 ayda bir kontrol et: suyun ve gıdaların son kullanma tarihine bak, pilleri yenile. · Gönüllü toplantısı: Çamlık Muhtarlığı, her salı 18.00</div>`
+},
+{
+ ad:`2. Kayak Merkezi · Pist Durumu`,
+ baslik:`Karakar Kayak Merkezi · Pist Durumu`,
+ ozet:`Senaryo: Karakar Kayak Merkezi'nin pist durumu sayfasına kayakçılar çoğunlukla teleferik kuyruğunda, eldivenle tuttukları telefondan bakıyor. Telefonda menü büyük ve alt alta olmalı, zirve kamerasının küçük görüntüsü yüklenmeli, pist tablosunda yalnız gerekli sütunlar kalmalı. Otelin lobisindeki bilgisayarda ise menü yan yana, kamera görüntüsü geniş, pistler ile telesiyejler iki sütun hâlinde görünmeli.`,
+ haftalar:[`U4 S6: min-width ve max-width`,`U4 S6: sorgu içinde display: none / inline / block`,`U4 S6: ekrana göre farklı resim (kitap Uygulama 24)`,`U4 S6: esnek görsel`,`U4 S4: float ile iki sütun, clear`,`U3: tablo etiketleri`],
+ adimlar:[`İçeriği yaz: üst bant, beş bağlantılı menü, iki kamera görüntüsü (küçük 320 px, geniş 960 px), bugünün üç bilgisi (hava, kar, açık pist), pist tablosu (pist, zorluk, uzunluk, durum), telesiyej listesi, alt bilgi.`,`Telefonda menü bağlantıları parmakla rahat basılacak büyüklükte ve alt alta dursun; 700 px'ten itibaren yan yana dizilsin.`,`Telefonda yalnız küçük kamera görüntüsü, 700 px ve üstünde yalnız geniş görüntü görünsün. Görüntüler kutularından taşmasın.`,`Bugünün üç bilgisi her ekranda yan yana üç eşit kutu olsun.`,`Uzunluk sütunu yalnız dar ekranlarda (699 px ve altı) gizlensin; bunun için "en çok" şartını kullan.`,`1000 px ve üstünde pistler solda geniş, telesiyejler sağda dar sütunda dursun; alt bilgi ikisinin altına insin.`,`Açık ve kapalı durumları renkle ayır.`],
+ olcut:[`Menü telefonda alt alta, 700 px'ten itibaren yan yana`,`Telefonda küçük, 700 px'ten itibaren geniş kamera`,`İki görüntü hiçbir zaman birlikte görünmüyor`,`Uzunluk sütunu yalnız 699 px ve altında gizli`,`1000 px ve üstünde pistler ve telesiyejler iki sütun`,`Alt bilgi sütunların altında`,`Görüntüler hiçbir genişlikte taşmıyor`],
+ hatalar:[`<code>max-width: 700px</code> ile <code>min-width: 700px</code> kullanmak: tam 700 px'te iki sorgu birden çalışır, tablo sütunu bir görünür bir kaybolur. Birine 699 yaz.`,`Gizlemek için <code>width: 0</code> ya da <code>visibility: hidden</code> kullanmak: eleman yerini korur, boşluk kalır. <code>display: none</code> yerini de kaldırır.`,`Kamera görüntüsünü yalnız CSS ile küçültmek: telefon yine 960 px'lik büyük dosyayı indirir. Bu yüzden iki ayrı resim kullanılır.`],
+ ekstra:{metin:`Gece kayağı saatlerinde gözü yormamak için, telefonun karanlık tema ayarı açıksa sayfa koyu zemin ve açık yazıyla görünsün. Kullanıcının tema tercihini soran medya şartını araştır.`,link:`https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme`,ad:`MDN: prefers-color-scheme`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #eef4f8;
+      color: #14213d;
+    }
+    .ust {
+      background-color: #14213d;
+      color: white;
+      padding: 12px 18px;
+    }
+    .ust h1 { margin: 0; font-size: 1.4em; }
+    nav { background-color: #1d3557; }
+    nav a {
+      display: block;
+      color: white;
+      text-decoration: none;
+      padding: 12px 18px;
+      border-bottom: 1px solid #457b9d;
+    }
+    .kamera { text-align: center; padding: 10px; }
+    .kamera img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+    }
+    #buyukKamera { display: none; }
+    .bugun { display: flow-root; padding: 0 10px; }
+    .bugun div {
+      float: left;
+      width: 33.33%;
+      text-align: center;
+      padding: 8px 4px;
+    }
+    .bugun b {
+      display: block;
+      font-size: 1.4em;
+      color: #e63946;
+    }
+    .bolum {
+      background-color: white;
+      margin: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      text-align: left;
+      padding: 6px 4px;
+      border-bottom: 1px solid #d0dbe5;
+    }
+    .acik { color: #2a9d8f; font-weight: bold; }
+    .kapali { color: #e63946; font-weight: bold; }
+    .alt {
+      clear: both;
+      background-color: #14213d;
+      color: #a8dadc;
+      padding: 12px 18px;
+      font-size: 0.9em;
+    }
+    @media screen and (max-width: 699px) {
+      .uzunluk { display: none; }
+    }
+    @media screen and (min-width: 700px) {
+      nav { padding: 0 10px; }
+      nav a {
+        display: inline-block;
+        border-bottom: 0;
+        padding: 12px 14px;
+      }
+      #kucukKamera { display: none; }
+      #buyukKamera { display: inline; }
+    }
+    @media screen and (min-width: 1000px) {
+      .icerik { max-width: 1100px; margin: 0 auto; }
+      .pistler { float: left; width: 62%; }
+      .teleferik { float: left; width: 33%; }
+    }
+  </style>`,
+ govde:`<div class="ust"><h1>⛷️ Karakar Kayak Merkezi</h1></div>
+<nav><a href="#">Pist durumu</a><a href="#">Skipass fiyatları</a><a href="#">Kayak okulu</a><a href="#">Ulaşım</a><a href="#">İletişim</a></nav>
+<div class="icerik">
+  <div class="kamera">
+    <img id="kucukKamera" src="kamera-kucuk.jpg" width="320" alt="Zirve kamerası, küçük görüntü">
+    <img id="buyukKamera" src="kamera-genis.jpg" width="960" alt="Zirve kamerası, geniş görüntü">
+  </div>
+  <div class="bugun">
+    <div>Hava<b>-6 °C</b></div>
+    <div>Kar<b>120 cm</b></div>
+    <div>Açık pist<b>14 / 18</b></div>
+  </div>
+  <div class="bolum pistler">
+    <h2>Pistler · 12 Ocak Pazartesi</h2>
+    <table>
+      <tr><th>Pist</th><th>Zorluk</th><th class="uzunluk">Uzunluk</th><th>Durum</th></tr>
+      <tr><td>Kartal</td><td>🔴 Zor</td><td class="uzunluk">2.400 m</td><td class="acik">Açık</td></tr>
+      <tr><td>Çam Ormanı</td><td>🔵 Orta</td><td class="uzunluk">3.100 m</td><td class="acik">Açık</td></tr>
+      <tr><td>Okul Pisti</td><td>🟢 Kolay</td><td class="uzunluk">600 m</td><td class="acik">Açık</td></tr>
+      <tr><td>Zirve Kuloar</td><td>⚫ Çok zor</td><td class="uzunluk">1.200 m</td><td class="kapali">Kapalı (çığ riski)</td></tr>
+    </table>
+  </div>
+  <div class="bolum teleferik">
+    <h2>Telesiyejler</h2>
+    <p>🚡 Gondol: <span class="acik">Çalışıyor</span></p>
+    <p>🪑 Zirve telesiyeji: <span class="kapali">Rüzgâr nedeniyle durdu</span></p>
+    <p>🪑 Okul teleskisi: <span class="acik">Çalışıyor</span></p>
+  </div>
+</div>
+<div class="alt">Karakar Kayak Merkezi · Pist durumu her sabah 08.00'de güncellenir · Acil: 0442 555 21 21</div>`
+},
+{
+ ad:`3. Tur Programı · Ekran ve Çıktı`,
+ baslik:`Pusula Gezi · Mardin Eski Şehir Turu`,
+ ozet:`Senaryo: Pusula Gezi, Mardin eski şehir yürüyüş turunun programını yayımlıyor. Katılımcılar sayfaya telefondan bakıyor, bazıları tablette inceliyor, rehber ise bilgisayardan açıp programı kâğıda basıp otobüste dağıtıyor. Dört özet kutusu telefonda alt alta, yalnız tablet aralığında ikişerli, geniş ekranda dörtlü dizilmeli; geniş ekranda program ile harita yan yana olmalı. Yazıcıdan çıkan kâğıtta menü, harita ve düğme olmamalı; yalnız kâğıtta görünen bir not bulunmalı.`,
+ haftalar:[`U4 S6: and ile aralık (min-width + max-width)`,`U4 S6: @media print`,`U4 S6: display: none ile ekrana / çıktıya göre içerik`,`U4 S6: esnek görsel`,`U4 S4: float ile sütunlar`,`U4 S5: renk ve tipografi`],
+ adimlar:[`İçeriği yaz: üst bant, dört bağlantılı menü, dört özet kutusu (tarih, buluşma, süre, ücret), altı duraklı program, rota haritası, "Hemen kayıt ol" düğmesi, yalnız çıktıda görünecek not, alt bilgi.`,`Telefonda her şey alt alta dursun; durakların saatini vurgula.`,`Özet kutuları yalnız 600 ile 999 px arasında (tablet) ikişerli dizilsin. Bu aralık için iki şartı bağla.`,`1000 px ve üstünde özet kutuları dörtlü olsun; program solda geniş, harita ve düğme sağda dar sütunda dursun.`,`Çıktı notu ekranda hiç görünmesin.`,`Yazdırırken menü, harita ve kayıt düğmesi gizlensin; zeminler beyaz, yazılar siyah olsun; çıktı notu kesik çizgili bir kutuda görünsün.`,`Tarayıcıda Ctrl + P ile baskı önizlemesini aç ve kontrol et.`],
+ olcut:[`Telefonda özet kutuları alt alta`,`Yalnız 600–999 px arasında özet kutuları ikişerli (and ile aralık)`,`1000 px ve üstünde özet kutuları dörtlü, program ve harita yan yana`,`Çıktı notu ekranda görünmüyor`,`Baskı önizlemesinde menü, harita ve düğme yok`,`Baskı önizlemesinde zemin beyaz, yazı siyah`,`Baskı önizlemesinde çıktı notu kesik çizgili kutuda`],
+ hatalar:[`<code>@media print</code> bloğuna <code>screen and</code> eklemek: kâğıt bir ekran değildir, blok hiç çalışmaz.`,`Aralığı ters yazmak: <code>(min-width: 999px) and (max-width: 600px)</code> hiçbir genişlikte doğru olmaz.`,`Yan yana iki sütunun genişlikleriyle kenar boşluklarının toplamını %100'ün üstüne çıkarmak: sağ sütun alta düşer.`],
+ ekstra:{metin:`Aralık şartını daha kısa yazmanın yeni bir yolu var: genişliği iki sayının arasına koyan "aralık yazımı". Tablet sorgunu bu yazımla yeniden yaz ve sonucun değişmediğini gör.`,link:`https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_media_queries/Using_media_queries`,ad:`MDN: Using media queries (range syntax)`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, serif;
+      background-color: #f6efe4;
+      color: #3a2a1a;
+    }
+    .ust {
+      background-color: #9c6644;
+      color: white;
+      padding: 14px 18px;
+    }
+    .ust h1 { margin: 0; font-size: 1.4em; }
+    .ust p { margin: 4px 0 0; }
+    nav { background-color: #7f5539; padding: 6px 10px; }
+    nav a {
+      display: inline-block;
+      color: #ede0d4;
+      padding: 4px 8px;
+      text-decoration: none;
+    }
+    .ozet { display: flow-root; padding: 8px; }
+    .ozet div {
+      background-color: white;
+      border-radius: 10px;
+      margin: 6px;
+      padding: 10px;
+      text-align: center;
+    }
+    .ozet b {
+      display: block;
+      font-size: 1.2em;
+      color: #9c6644;
+    }
+    .program {
+      background-color: white;
+      margin: 14px;
+      padding: 12px 16px;
+      border-radius: 10px;
+    }
+    .durak {
+      border-left: 6px solid #ddb892;
+      padding: 4px 12px;
+      margin: 10px 0;
+    }
+    .durak span { font-weight: bold; color: #9c6644; }
+    .harita {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+      border-radius: 10px;
+    }
+    .kayit {
+      display: block;
+      text-align: center;
+      background-color: #bc4749;
+      color: white;
+      padding: 12px;
+      margin: 14px;
+      border-radius: 24px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .ciktinot { display: none; }
+    .alt {
+      clear: both;
+      background-color: #3a2a1a;
+      color: #ede0d4;
+      padding: 12px 18px;
+      font-size: 0.9em;
+    }
+    @media screen and (min-width: 600px) and (max-width: 999px) {
+      .ozet div { float: left; width: 46%; }
+    }
+    @media screen and (min-width: 1000px) {
+      .icerik { max-width: 1150px; margin: 0 auto; }
+      .ozet div { float: left; width: 23%; }
+      .program { float: left; width: 58%; }
+      .yan { float: left; width: 36%; }
+    }
+    @media print {
+      nav, .kayit, .harita { display: none; }
+      body { background-color: white; color: black; }
+      .ust {
+        background-color: white;
+        color: black;
+        border-bottom: 3px solid black;
+      }
+      .ciktinot {
+        display: block;
+        border: 2px dashed black;
+        padding: 8px;
+      }
+    }
+  </style>`,
+ govde:`<div class="ust">
+  <h1>🧭 Pusula Gezi · Mardin Eski Şehir Turu</h1>
+  <p>Günübirlik rehberli yürüyüş · Taş evler, medreseler, manastır</p>
+</div>
+<nav><a href="#">Turlar</a><a href="#">Takvim</a><a href="#">Rehberlerimiz</a><a href="#">İletişim</a></nav>
+<div class="icerik">
+  <div class="ozet">
+    <div>Tarih<b>14 Mart Cumartesi</b></div>
+    <div>Buluşma<b>08.45 Cumhuriyet Meydanı</b></div>
+    <div>Süre<b>8 saat</b></div>
+    <div>Ücret<b>1.450 ₺</b></div>
+  </div>
+  <div class="program">
+    <h2>Gün boyu program</h2>
+    <p class="ciktinot">Bu çıktıyı tura gelirken yanınızda getiriniz. Rehber: Ahmet Bey · 0532 555 47 47</p>
+    <div class="durak"><span>09.00</span> Kasımiye Medresesi: avlu ve havuz</div>
+    <div class="durak"><span>10.30</span> Zinciriye Medresesi: ovaya bakan teras</div>
+    <div class="durak"><span>12.00</span> Öğle yemeği: kaburga dolması ve irmik helvası</div>
+    <div class="durak"><span>13.30</span> Mardin Çarşısı: bakırcılar ve kahveciler</div>
+    <div class="durak"><span>15.30</span> Deyrulzafaran Manastırı</div>
+    <div class="durak"><span>17.30</span> Gün batımında dönüş</div>
+  </div>
+  <div class="yan">
+    <img class="harita" src="mardin-rota.jpg" width="600" alt="Tur rotası haritası">
+    <a class="kayit" href="#">Hemen kayıt ol</a>
+  </div>
+</div>
+<div class="alt">Pusula Gezi · Birinci Cadde No: 12, Artuklu / Mardin · 0482 555 30 30</div>`
+},
+{
+ ad:`🏁 Mini proje · Seramik Atölyesi`,
+ baslik:`Atölye Kil · Seramik Kursları`,
+ ozet:`Senaryo: Kütahya'daki Atölye Kil seramik kursu için tanıtım sitesinin ana sayfasını yapıyorsun. Sayfa her ekranda kullanışlı olmalı: telefonda tek sütun ve sade menü, tablette iki sütunlu kurs kartları, geniş ekranda üç sütun, yanda öğrenci yorumları ve altı sütunlu bir galeri. Vitrin fotoğrafı dar ekranda dikey, geniş ekranda yatay bir görsel olmalı. Kurs takvimini yazdıran biri galeri ve menüyle kâğıt harcamamalı. Bütün düzeni sen kuracaksın.`,
+ haftalar:[`U4 S6: mobil öncelikli min-width sorguları`,`U4 S6: max-width ile yalnız telefona özel kural`,`U4 S6: display ile gizle / göster, ekrana göre farklı görsel`,`U4 S6: @media print`,`U4 S4: float sütunlar, position: absolute`,`U4 S5: rgba() ve renkler`],
+ adimlar:[`İçeriği yaz: üst bant, altı bağlantılı menü (ikisi "ikincil": Eğitmenler, Basında biz), dar ve geniş iki vitrin görseli ve üstünde duyuru yazısı, üç kurs kartı, altı fotoğraflı galeri, takvim tablosu (gün, kurs, eğitmen), öğrenci yorumları, alt bilgi.`,`Telefon için temel CSS: menü alt alta, ikincil bağlantılar gizli; galeri iki sütun; yorumlar gizli; yalnız dar vitrin görünür.`,`Takvimin eğitmen sütunu yalnız telefonda (599 px ve altı) gizlensin.`,`600 px ve üstü: menü yan yana, kurs kartları iki, galeri üç sütun.`,`1000 px ve üstü: ikincil bağlantılar görünsün, geniş vitrin gelsin; kurs kartları üç, galeri altı sütun; ana içerik solda %70, yorumlar sağda %30.`,`Vitrin yazısı fotoğrafın alt kenarında, yarı saydam koyu zemin üzerinde dursun (S4, S5).`,`Yazdırırken menü, vitrin ve galeri gizlensin.`,`F12 cihaz modunda 375, 768, 1280 px'te ve baskı önizlemesinde kontrol et.`],
+ olcut:[`Mobil öncelikli: temel CSS telefon için`,`Telefonda menü alt alta, ikincil bağlantılar gizli`,`Telefonda eğitmen sütunu gizli (max-width)`,`600 px'ten itibaren kurslar 2, galeri 3 sütun; menü yan yana`,`1000 px ve üstünde kurslar 3, galeri 6 sütun; yorumlar sağda`,`Dar ekranda dar, geniş ekranda geniş vitrin görseli; ikisi birden görünmüyor`,`Vitrin yazısı rgba zeminle fotoğrafın üstünde`,`Baskı önizlemesinde menü, vitrin ve galeri yok`],
+ hatalar:[`Geniş ekranda <code>.yorum</code> için yalnız <code>float</code> ve <code>width</code> yazmak: temel CSS'teki <code>display: none</code> hâlâ geçerli olduğu için kutu görünmez; <code>display: block</code> da yazılmalı.`,`Galeri resimlerine padding verip <code>box-sizing</code> unutmak: altı resim bir satıra sığmaz.`,`Vitrin yazısına <code>position: absolute</code> verip kapsayıcıya <code>relative</code> vermemek: yazı sayfanın en altına kaçar.`],
+ ekstra:{metin:`Vitrin görselini CSS yerine HTML ile değiştir: U3'te gördüğün <code>picture</code> etiketinin <code>source</code> elemanına medya şartı yazılabilir. Böylece telefon geniş görseli hiç indirmez.`,link:`https://developer.mozilla.org/en-US/docs/Web/HTML/Element/picture`,ad:`MDN: picture`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Verdana, sans-serif;
+      background-color: #fbf7f2;
+      color: #3b2f2a;
+    }
+    .ust {
+      background-color: #1b4965;
+      color: white;
+      padding: 12px 18px;
+    }
+    .ust h1 { margin: 0; font-size: 1.4em; }
+    nav { background-color: #62b6cb; }
+    nav a {
+      display: block;
+      color: #0b2a3c;
+      font-weight: bold;
+      text-decoration: none;
+      padding: 8px 18px;
+    }
+    .ikincil { display: none; }
+    .vitrin { position: relative; }
+    .vitrin img { display: block; width: 100%; height: auto; }
+    #genisVitrin { display: none; }
+    .vitrin p {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      margin: 0;
+      padding: 10px 16px;
+      background-color: rgba(27, 73, 101, 0.75);
+      color: white;
+    }
+    h2 { color: #1b4965; margin: 18px 14px 6px; }
+    .kurslar, .galeri { display: flow-root; padding: 0 8px; }
+    .kurs { padding: 6px; }
+    .kurs div {
+      background-color: white;
+      border-radius: 12px;
+      padding: 12px;
+      border-bottom: 5px solid #cae9ff;
+    }
+    .kurs h3 { margin: 0 0 4px; color: #bc6c25; }
+    .galeri img {
+      float: left;
+      width: 50%;
+      height: auto;
+      padding: 4px;
+    }
+    table {
+      width: 94%;
+      margin: 0 3%;
+      border-collapse: collapse;
+      background-color: white;
+    }
+    th, td {
+      padding: 8px;
+      border-bottom: 1px solid #e0d6cc;
+      text-align: left;
+    }
+    .yorum { display: none; }
+    .alt {
+      clear: both;
+      background-color: #1b4965;
+      color: #cae9ff;
+      padding: 14px 18px;
+      margin-top: 18px;
+    }
+    @media screen and (max-width: 599px) {
+      .egitmen { display: none; }
+    }
+    @media screen and (min-width: 600px) {
+      nav { padding: 0 10px; }
+      nav a { display: inline-block; }
+      .kurs { float: left; width: 50%; }
+      .galeri img { width: 33.33%; }
+    }
+    @media screen and (min-width: 1000px) {
+      .icerik { max-width: 1200px; margin: 0 auto; }
+      .ikincil { display: inline-block; }
+      #darVitrin { display: none; }
+      #genisVitrin { display: block; }
+      .kurs { width: 33.33%; }
+      .galeri img { width: 16.66%; }
+      .ana { float: left; width: 70%; }
+      .yorum {
+        display: block;
+        float: left;
+        width: 30%;
+        padding: 0 14px;
+      }
+    }
+    @media print {
+      nav, .vitrin, .galeri { display: none; }
+      body { background-color: white; }
+    }
+  </style>`,
+ govde:`<div class="ust"><h1>🏺 Atölye Kil · Kütahya</h1></div>
+<nav><a href="#">Kurslar</a><a href="#">Galeri</a><a href="#">Takvim</a><a class="ikincil" href="#">Eğitmenler</a><a class="ikincil" href="#">Basında biz</a><a href="#">İletişim</a></nav>
+<div class="vitrin">
+  <img id="darVitrin" src="vitrin-dar.jpg" width="600" alt="Çark başında kil şekillendiren eller">
+  <img id="genisVitrin" src="vitrin-genis.jpg" width="1400" alt="Atölyede sıra sıra çini tabaklar">
+  <p><b>Bahar dönemi kayıtları açıldı.</b> Çark, el şekillendirme ve çini boyama kursları 15 Mart'ta başlıyor.</p>
+</div>
+<div class="icerik">
+  <div class="ana">
+    <h2>Kurslarımız</h2>
+    <div class="kurslar">
+      <div class="kurs"><div><h3>Çarkta Çömlek</h3><p>8 hafta · Cumartesi 10.00 · Kendi kupanı ve kâseni yap.</p><b>3.200 ₺</b></div></div>
+      <div class="kurs"><div><h3>El Şekillendirme</h3><p>6 hafta · Çarşamba 18.30 · Çark yok; elle vazo ve tabak.</p><b>2.400 ₺</b></div></div>
+      <div class="kurs"><div><h3>Çini Boyama</h3><p>6 hafta · Pazar 14.00 · Kütahya motifleriyle tabak süsleme.</p><b>2.600 ₺</b></div></div>
+    </div>
+    <h2>Öğrenci işleri</h2>
+    <div class="galeri">
+      <img src="kupa.jpg" alt="Mavi sırlı kupa">
+      <img src="lale-tabak.jpg" alt="Lale motifli tabak">
+      <img src="vazo.jpg" alt="Toprak renkli vazo">
+      <img src="cini-karo.jpg" alt="Çini karo">
+      <img src="kaseler.jpg" alt="İç içe kâseler">
+      <img src="surahi.jpg" alt="Kulplu sürahi">
+    </div>
+    <h2>Haftalık takvim</h2>
+    <table>
+      <tr><th>Gün</th><th>Kurs</th><th class="egitmen">Eğitmen</th></tr>
+      <tr><td>Çarşamba 18.30</td><td>El Şekillendirme</td><td class="egitmen">Selin Akça</td></tr>
+      <tr><td>Cumartesi 10.00</td><td>Çarkta Çömlek</td><td class="egitmen">Hakan Usta</td></tr>
+      <tr><td>Pazar 14.00</td><td>Çini Boyama</td><td class="egitmen">Gülsüm Erdem</td></tr>
+    </table>
+  </div>
+  <div class="yorum">
+    <h2>Öğrencilerimiz ne diyor?</h2>
+    <p>"İlk kupamı çarkta yaptığım günü hiç unutmayacağım." — Ayşe, 16</p>
+    <p>"Çini boyarken telefonuma hiç bakmadım." — Emre, 17</p>
+  </div>
+</div>
+<div class="alt">Atölye Kil · Germiyan Sokağı No: 8, Kütahya · 0274 555 64 64 · Her gün 10.00–20.00</div>`
+}
+];
+
+
+APPS.forEach(a=>{if(a.sayfalar&&!a.govde)a.govde=a.sayfalar[0].govde});
+
+
+const CKJS=`(function(){var R=[];
+function sz(){parent.postMessage({ck:1,h:Math.max(document.body.scrollHeight,document.documentElement.scrollHeight)},'*')}
+function mark(a,sel){var x=document.querySelectorAll('['+a+']');for(var i=0;i<x.length;i++)x[i].removeAttribute(a);var n=0;if(sel){try{var q=document.querySelectorAll(sel);n=q.length;for(var j=0;j<q.length;j++)q[j].setAttribute(a,'')}catch(e){}}return n}
+addEventListener('message',function(e){var d=e.data||{};if(d.rules)R=d.rules;if('hi' in d)mark('data-hl',d.hi);if('hv' in d){var n=mark('data-hv',d.hv);parent.postMessage({ck:1,n:n,k:d.k},'*')}});
+document.addEventListener('mouseover',function(e){var el=e.target,idx=[];for(var i=0;i<R.length;i++){try{if(el.matches(R[i]))idx.push(i)}catch(x){}}var c=typeof el.className==='string'&&el.className.trim()?'.'+el.className.trim().split(/\\s+/).join('.'):'';parent.postMessage({ck:1,over:idx,el:el.tagName.toLowerCase()+c},'*')});
+document.documentElement.addEventListener('mouseleave',function(){parent.postMessage({ck:1,over:[],el:''},'*')});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(a)e.preventDefault()},true);
+document.addEventListener('submit',function(e){e.preventDefault()},true);
+addEventListener('load',sz);var t=0,iv=setInterval(function(){sz();if(++t>14)clearInterval(iv)},300);
+})();`;
+function ckDoc(style,html){return '<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">'+style+'<style>[data-hl]{outline:3px dashed #f59e0b!important;outline-offset:-3px}[data-hv]{outline:3px solid #2563eb!important;outline-offset:-3px;background-image:linear-gradient(rgba(37,99,235,.2),rgba(37,99,235,.2))!important}</style></head><body>'+prepImg(html)+'<script>'+CKJS+'<\/script></body></html>'}
+const CKS=[];
+addEventListener('message',e=>{const d=e.data;if(!d||!d.ck)return;const m=CKS.find(x=>x.fr.contentWindow===e.source);if(m)m.onMsg(d)});
+function mkFrame(doc,LW,title,est){
+  const el=document.createElement('div');el.className='pane mock';
+  el.innerHTML='<div class="pane-h"><span>'+title+'</span></div><div class="mockwrap"><div class="mockbox"><iframe sandbox="allow-scripts" title="Sayfa maketi"></iframe></div></div>';
+  const wrap=$('.mockwrap',el),box=$('.mockbox',el),fr=$('iframe',el);let ch=0,got=false;est=est||Math.round(LW*.62);
+  const fit=()=>{const W=wrap.clientWidth,Hh=wrap.clientHeight;if(!W||!Hh)return;const h=ch||est;const sc=Math.min(W/LW,Hh/h,3);box.style.width=LW*sc+'px';box.style.height=h*sc+'px';fr.style.width=LW+'px';fr.style.height=h+'px';fr.style.transform='scale('+sc+')'};
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(wrap);
+  const api={el,fr,fit,send(m){try{fr.contentWindow.postMessage(m,'*')}catch(e){}},onMsg:null,ready:null};
+  api.onMsg=d=>{if(d.h&&d.h!==ch){const first=!got;got=true;ch=d.h;fit();if(first&&api.ready)api.ready()}if(api.extra)api.extra(d)};
+  fr.style.width=LW+'px';fr.style.height=est+'px';fr.style.transform='scale(.25)';box.style.width=LW*.25+'px';box.style.height=est*.25+'px';
+  CKS.push(api);fr.srcdoc=doc;return api;
+}
+
+/* ---------- ağaç yardımcıları ---------- */
+function parseBody(html){const d=new DOMParser().parseFromString('<!DOCTYPE html><html><head></head><body>'+html+'</body></html>','text/html');let n=0;const all=[d.body,...d.body.querySelectorAll('*')];all.forEach(e=>e.setAttribute('data-n',n++));return {doc:d,body:d.body,all}}
+function nodeLab(e){let t='';for(const c of e.childNodes)if(c.nodeType===3)t+=c.nodeValue;t=t.replace(/\s+/g,' ').trim();return t.length>13?t.slice(0,12)+'…':t}
+function treeHTML(root,vis){
+  const rec=e=>{const n=+e.getAttribute('data-n');if(vis&&!vis(n))return '';const kids=[...e.children].map(rec).filter(Boolean);
+    const cl=e.className?'.'+String(e.className).split(' ')[0]:'';
+    return '<li><span class="nd" data-n="'+n+'">'+e.tagName.toLowerCase()+(cl?'<i>'+esc(cl)+'</i>':'')+(nodeLab(e)?'<small>'+esc(nodeLab(e))+'</small>':'')+'</span>'+(kids.length?'<ul>'+kids.join('')+'</ul>':'')+'</li>'};
+  return '<ul>'+rec(root)+'</ul>';
+}
+function miniOf(P){const m=document.createElement('div');m.className='mini';m.innerHTML=P.body.innerHTML;return m}
+function lines(code,on){return code.split('\n').map((l,i)=>'<span class="sl'+(on&&on.includes(i)?' on':'')+'">'+(hl2(l)||' ')+'</span>').join('')}
+
+/* ---------- U4 S6 · koşan örnek: Kadraj 2027 fotoğraf yarışması ---------- */
+const KT=`*{box-sizing:border-box}
+body{margin:0;font:28px/1.35 Verdana,sans-serif;color:#1d2b36;background:#fdf6ec}
+.ust{background:#264653;color:#fff;padding:14px 20px}
+.ust h1{margin:0;font:bold 1.45em Georgia,serif}
+.ust p{margin:4px 0 0;font-size:.75em;color:#e9c46a}
+nav{background:#fff;border-bottom:3px solid #e9c46a;padding:4px 12px}
+nav a{display:inline-block;margin:4px 10px;color:#264653;font-weight:bold;text-decoration:none}
+.finalist{display:flow-root;padding:8px}
+.foto{padding:8px}
+.res{height:130px;border-radius:10px}
+.foto b{display:block;margin-top:6px;font-size:.9em}
+.foto span{font-size:.75em;color:#5b6b75}
+.r1{background:linear-gradient(160deg,#e9c46a,#f4a261 45%,#7f5539)}
+.r2{background:linear-gradient(180deg,#264653,#2a9d8f 55%,#e76f51)}
+.r3{background:linear-gradient(135deg,#f4a261,#e76f51 50%,#9c2f1d)}
+.r4{background:linear-gradient(180deg,#a8dadc,#f1faee 50%,#6b705c)}
+.r5{background:linear-gradient(120deg,#e63946,#f1c453 50%,#2a9d8f)}
+.metin{padding:4px 20px}
+.metin h2{margin:.4em 0;color:#264653}
+`;
+const KH_UST=`<div class="ust"><h1>Kadraj 2027</h1><p>Liseler arası fotoğraf yarışması · Tema: Şehrin Renkleri</p></div>
+<nav><a href="#">Ana sayfa</a><a href="#">Finalistler</a><a href="#">Jüri</a><a href="#">Katılım</a><a href="#">Oy ver</a></nav>`;
+const FOTOLAR=[['r1','Balat Merdivenleri','Elif K. · İstanbul'],['r2','Kemeraltı\'nda Akşam','Deniz T. · İzmir'],['r3','Kaleiçi Çatıları','Mert A. · Antalya'],['r4','Safranbolu Sabahı','Zeynep Y. · Karabük'],['r5','Ulus Pazarı','Can Ö. · Ankara']];
+const KH_FOTO=n=>'<div class="finalist">'+FOTOLAR.slice(0,n||5).map(f=>'<div class="foto"><div class="res '+f[0]+'"></div><b>'+f[1]+'</b><span>'+f[2]+'</span></div>').join('')+'</div>';
+const KH=KH_UST+KH_FOTO();
+/* masaüstüne göre sabit yapılmış (duyarsız) ve duyarlı sürüm */
+const K_SABIT=`.finalist{width:1270px}.foto{float:left;width:250px}`;
+const K_DUYARLI=`.foto{width:100%}
+@media screen and (min-width:600px){.foto{float:left;width:50%}}
+@media screen and (min-width:1000px){.foto{width:20%}}`;
+function kdoc(css,html){return '<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><style>'+css+'</style></head><body>'+html+'</body></html>'}
+
+/* sponsor bantları (internetsiz SVG) */
+const svgU=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+const BANT_K=svgU('<svg xmlns="http://www.w3.org/2000/svg" width="215" height="120"><rect width="215" height="120" rx="10" fill="#e9c46a"/><circle cx="36" cy="60" r="20" fill="#264653"/><circle cx="36" cy="60" r="9" fill="#e9c46a"/><text x="66" y="52" font-family="Arial" font-weight="bold" font-size="20" fill="#264653">Objektif</text><text x="66" y="76" font-family="Arial" font-size="15" fill="#264653">%20 öğrenci</text><text x="66" y="95" font-family="Arial" font-size="15" fill="#264653">indirimi</text></svg>');
+const BANT_B=svgU('<svg xmlns="http://www.w3.org/2000/svg" width="750" height="240"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#264653"/><stop offset="1" stop-color="#2a9d8f"/></linearGradient></defs><rect width="750" height="240" rx="14" fill="url(#g)"/><circle cx="120" cy="120" r="70" fill="#e9c46a"/><circle cx="120" cy="120" r="34" fill="#264653"/><text x="230" y="100" font-family="Arial" font-weight="bold" font-size="44" fill="#fff">Objektif Kamera</text><text x="230" y="145" font-family="Arial" font-size="24" fill="#e9c46a">Kadraj 2027 ana sponsoru</text><text x="230" y="185" font-family="Arial" font-size="22" fill="#fff">%20 öğrenci indirimi · 81 ilde mağaza</text></svg>');
+
+/* gerçek site maketi: uçak bileti arama */
+const GT=`*{box-sizing:border-box}
+body{margin:0;font:26px/1.35 Arial,sans-serif;background:#eef2ff;color:#1e1b4b}
+.ust{background:#3730a3;color:#fff;padding:12px 18px;display:flow-root}
+.ust b{font-size:1.2em}.tam{float:right;font-size:.8em;margin-top:6px}.ham{float:right;font-size:1.3em;line-height:1}
+.ara{display:flow-root;background:#fff;margin:12px;padding:8px;border-radius:12px}
+.alan{padding:8px 10px;font-size:.75em;color:#4f46e5}
+.alan b{display:block;font-size:1.25em;color:#1e1b4b}
+.alan.btn{background:#f97316;color:#fff;border-radius:10px;text-align:center;font-weight:bold;font-size:1em;padding:18px 10px}
+.kmp{display:flow-root;padding:0 6px}.k{padding:6px}
+.k div{background:#fff;border-radius:12px;padding:12px;border-left:6px solid #f97316}
+.k div b{display:block;color:#ea580c}
+`;
+const GH=`<div class="ust"><b>✈️ GökYolu</b><span class="tam">Uçuşlar · Oteller · Araç · Yardım</span><span class="ham">☰</span></div>
+<div class="ara"><div class="alan">Nereden<b>İzmir (ADB)</b></div><div class="alan">Nereye<b>Erzurum (ERZ)</b></div><div class="alan">Gidiş<b>20 Ocak</b></div><div class="alan">Yolcu<b>1 öğrenci</b></div><div class="alan btn">Uçuş ara</div></div>
+<div class="kmp"><div class="k"><div>❄️ Kayak rotaları<b>899 ₺'den</b></div></div><div class="k"><div>🎓 Öğrenci indirimi<b>%15</b></div></div><div class="k"><div>🧳 Ek bagaj<b>20 kg hediye</b></div></div></div>`;
+
+/* ---------- medya sorgusu yardımcıları ---------- */
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function mqBloklar(css){const L=css.split('\n'),R=[];
+  L.forEach((l,i)=>{if(/^@media/.test(l)){let k=i,t=l;while(!/\{\s*$/.test(L[k])&&k<L.length-1){k++;t+=' '+L[k].trim()}R.push({i:i,line:l,cond:t})}});return R}
+function mqTest(cond,W,H,medya,DW){medya=medya||'screen';let ok=true;
+  if(/\bprint\b/.test(cond)&&medya!=='print')ok=false;
+  if(/\bscreen\b/.test(cond)&&medya!=='screen')ok=false;
+  cond.replace(/\((min-|max-)?(device-)?(width|height)\s*:\s*(\d+)px\)/g,(m,mm,dv,wh,n)=>{n=+n;const v=wh==='width'?(dv?(DW||W):W):H;if(mm==='min-'?v<n:mm==='max-'?v>n:v!==n)ok=false});
+  return ok}
+const mqKisa=c=>c.replace(/^@media\s*/,'').replace(/\s*\{\s*$/,'').replace(/^screen and /,'');
+function mqOzet(B,on){return B.length?'<div class="mql">'+B.map((x,i)=>'<div><span class="'+(on[i]?'ok2':'no2')+'">'+(on[i]?'✓':'✗')+'</span><code>'+esc(mqKisa(x.cond))+'</code>'+(on[i]?'çalışıyor':'atlanıyor')+'</div>').join('')+'</div>':''}
+
+/* ölçekli tarayıcı penceresi: iframe mantıksal W piksel genişliğinde, kutuya sığdırılır */
+function ekran(host,o){
+  const el=document.createElement('div');el.className='ekr'+(o.cls?' '+o.cls:'');
+  el.innerHTML='<div class="ekr-bar"><span>🔒 '+(o.url||'kadraj2027.org')+'</span><b class="ekr-w"></b></div><div class="ekr-in"><div class="ekr-box"><iframe sandbox="allow-scripts" title="Önizleme"></iframe></div></div>';
+  host.appendChild(el);
+  const inn=$('.ekr-in',el),box=$('.ekr-box',el),fr=$('iframe',el);
+  let W=o.W||375;
+  const api={el:el,fr:fr,H:o.H||600,sc:1};
+  const fit=()=>{const bw=inn.clientWidth,bh=inn.clientHeight;if(!bw||!bh)return;
+    const ref=o.maxW||W;const sc=Math.min((bw-6)/ref,o.H?(bh-6)/o.H:9,o.maxSc||1.5);
+    const h=o.H||Math.floor((bh-6)/sc);
+    fr.style.width=W+'px';fr.style.height=h+'px';fr.style.transform='scale('+sc+')';
+    box.style.width=Math.floor(W*sc+6)+'px';box.style.height=Math.floor(h*sc+6)+'px';
+    $('.ekr-w',el).textContent=(o.lab?o.lab+' · ':'')+W+(o.H?' × '+o.H:'')+' px';
+    api.H=h;api.sc=sc;if(api.onfit)api.onfit()};
+  api.fit=fit;api.setW=w=>{W=w;fit()};api.setH=h=>{o.H=h;fit()};api.setDoc=d=>{fr.srcdoc=d};api.setLab=l=>{o.lab=l;fit()};
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(inn);
+  fr.srcdoc=o.doc;setTimeout(fit,0);
+  return api;
+}
+/* sayı doğrusu: her satır bir şartın doğru olduğu bölge */
+function cizgi(host,rows,max,big){
+  const el=document.createElement('div');el.className='cz'+(big?' big':'');
+  const T=[];for(let t=0;t<=max;t+=200)T.push(t);
+  el.innerHTML='<div class="cz-in">'+rows.map((r,i)=>'<div class="cz-row"><div class="cz-bar" style="background:'+r.renk+'"></div></div>').join('')+'<div class="cz-ax">'+T.map(t=>'<span style="left:'+(t/max*100)+'%">'+t+'</span>').join('')+'</div><div class="cz-m"></div></div>';
+  host.appendChild(el);
+  const bars=$$('.cz-bar',el);
+  const setRow=(i,r)=>{rows[i]=r;const a=r.min/max*100,z=(r.max==null?max:r.max)/max*100;bars[i].style.left=a+'%';bars[i].style.width=(z-a)+'%';bars[i].textContent=r.lab};
+  rows.forEach((r,i)=>setRow(i,r));
+  return {el:el,setRow:setRow,set(W,on){$('.cz-m',el).style.left=Math.min(100,W/max*100)+'%';bars.forEach((x,i)=>x.classList.toggle('on',on?!!on[i]:(W>=rows[i].min&&(rows[i].max==null||W<=rows[i].max))))}};
+}
+
+/* genişlik deneyi yapılandırmaları */
+const G_ILK={temel:KT+'.foto{float:left;width:50%}',html:KH_UST+KH_FOTO(2),w0:768,edit:true,czMax:1280,
+ css:`.ust {
+  background-color: #2a9d8f;
+}
+@media screen and (min-width: 600px) {
+  .ust {
+    background-color: #e76f51;
+  }
+}`,
+ cizgi:[{lab:'min-width: 600px →',min:600,renk:'#e76f51'}],
+ ipucu:(W,on,B)=>'Pencere <b>'+W+' px</b> → şart '+(on[0]?'<span class="ok2">doğru</span>: blok çalışıyor, bant <b>turuncu</b>.':'<span class="no2">yanlış</span>: blok atlanıyor, temel kural geçerli, bant <b>yeşil</b>.')+(W===768&&on[0]?' (Kitaptaki örnek: 768 px\'te çalışır.)':'')};
+const G_MAX={temel:KT+'.foto{float:left;width:50%}',html:KH_UST+KH_FOTO(2),w0:375,edit:true,czMax:1280,
+ css:`nav a {
+  display: inline-block;
+}
+@media screen and (max-width: 599px) {
+  nav a {
+    display: block;
+    border-bottom: 2px solid #e9c46a;
+  }
+}`,
+ cizgi:[{lab:'← max-width: 599px',min:0,max:599,renk:'#2a9d8f'}],
+ ipucu:(W,on)=>'Pencere <b>'+W+' px</b> → '+(on[0]?'en çok 599: şart <span class="ok2">doğru</span>, menü <b>alt alta</b>.':'599\'dan geniş: şart <span class="no2">yanlış</span>, menü <b>yan yana</b>.')};
+const G_GALERI={temel:KT,html:KH,w0:375,edit:true,czMax:1280,
+ css:`.foto { width: 100%; }
+@media screen and (min-width: 600px) {
+  .foto {
+    float: left;
+    width: 50%;
+  }
+}
+@media screen and (min-width: 1000px) {
+  .foto { width: 20%; }
+}`,
+ cizgi:[{lab:'min-width: 600px →',min:600,renk:'#e76f51'},{lab:'min-width: 1000px →',min:1000,renk:'#457b9d'}],
+ ipucu:(W,on,B)=>'<b>'+(on[1]?'5 sütun':on[0]?'2 sütun':'1 sütun')+'</b>'+(on[0]&&on[1]?': iki sorgu da doğru, sonra yazılan (%20) kazanıyor.':on[0]?': fotoğraflar ikişer.':': fotoğraflar alt alta.')};
+const G_KIRILMA={temel:KT,html:KH,w0:1280,czMax:1280,
+ css:`.foto {
+  float: left;
+  width: 20%;
+}
+/* henüz medya sorgusu yok */`,
+ ipucu:W=>{const k=Math.round((W-16)*0.2-16);return 'Bir kartın içi <b>'+k+' px</b>. '+(k<170?'<span class="no2">Başlıklar sıkıştı, fotoğraflar şerit gibi.</span> Düzen bozuldu: <b>burada bir kırılma noktası gerek.</b>':'<span class="ok2">Rahat.</span> Kaydırıcıyı sola çekmeye devam et.')}};
+const G_SPONSOR={temel:KT+'.sponsorAlani{text-align:center;padding:10px}.sponsorAlani img{max-width:100%;height:auto}.foto{float:left;width:50%}',
+ html:KH_UST+'<div class="sponsorAlani"><img id="kucukBant" src="'+BANT_K+'" width="215" alt="Sponsor küçük bant"><img id="buyukBant" src="'+BANT_B+'" width="750" alt="Sponsor büyük bant"></div>'+KH_FOTO(2),w0:375,edit:true,czMax:1280,
+ css:`#buyukBant { display: none; }
+@media screen and (min-width: 750px) {
+  #kucukBant { display: none; }
+  #buyukBant { display: inline; }
+}`,
+ cizgi:[{lab:'min-width: 750px →',min:750,renk:'#457b9d'}],
+ ipucu:(W,on)=>'Pencere <b>'+W+' px</b> → '+(on[0]?'<b>büyük bant</b> (750 × 240) görünüyor, küçük bant gizli.':'<b>küçük bant</b> (215 × 120) görünüyor, büyük bant gizli.')+' İkisi hiçbir zaman birlikte görünmez.'};
+const G_GOK={temel:GT,html:GH,w0:1280,url:'gokyolu.com',pre:[['📱 Telefon',375],['📟 Tablet',768],['🖥️ Bilgisayar',1280]],ad:'CSS (sitenin sorgu kısmı)',
+ css:`.ham { display: none; }
+.alan { float: left; width: 20%; }
+.k { float: left; width: 33.33%; }
+@media screen and (max-width: 999px) {
+  .alan { width: 50%; }
+}
+@media screen and (max-width: 599px) {
+  .tam { display: none; }
+  .ham { display: inline; }
+  .alan, .k { float: none; width: 100%; }
+}`,
+ ipucu:(W,on)=>(on[1]?'📱 <b>Telefon:</b> menü ☰ simgesine dönüştü, arama alanları ve kampanyalar alt alta.':on[0]?'📟 <b>Tablet:</b> arama alanları ikişerli, kampanyalar üç sütun.':'🖥️ <b>Bilgisayar:</b> arama tek satır, menü açık.')+' Bu site masaüstünden başlamış: sorgular <code>max-width</code>.'};
+
+/* ---------- slayt tanımları ---------- */
+const S=[];
+const add=o=>S.push(o);
+const MG='Giriş',MA='A. Duyarlılık',MB='B. Medya sorgusu',MC='C. En az, en çok, aralık',MD='D. Birden çok sorgu',ME='E. Ekrana göre içerik',MF='F. CSS frameworkleri',MR='G. Gerçek hayatta',MP='H. Pekiştirme',MK='Kapanış';
+const K=x=>'<code class="i">'+esc(x)+'</code>';
+const PLUS=src=>'<span class="plus">➕ Kitabın ötesinde · '+src+'</span>';
+function cr(mod,h,say,code,o){add(Object.assign({t:'cr',mod:mod,h:h,say:say,code:code},o||{}))}
+
+/* ===== GİRİŞ ===== */
+add({t:'hero',mod:'Web Tabanlı Uygulama Geliştirme · U4 · S6',h:'Her ekrana uyan sayfa:<br>duyarlılık ve medya sorguları',say:'Kitap 4.4 (s. 142–145) · Koşan örnek: Kadraj 2027 liseler arası fotoğraf yarışması sitesi'});
+add({t:'list',mod:MG,h:'🎯 Bu sunumun sonunda…',items:[
+ ['📱','<b>Duyarlı tasarımın</b> ne olduğunu ve neden gerektiğini açıklayacaksın'],
+ ['🔍','<b>@media</b> ile ekran genişliğine göre çalışan CSS yazacaksın'],
+ ['📏','<b>min-width</b>, <b>max-width</b> ve <b>and</b> ile şart kuracaksın'],
+ ['🧱','Birden çok sorguyu <b>doğru sırada</b> yazıp ekrana göre içerik gizleyeceksin'],
+ ['🧰','<b>CSS framework</b> kavramını ve popüler örneklerini tanıyacaksın']]});
+add({t:'cards',mod:MG,h:'🔗 Ön bilgi: önceki konulardan hatırla',n:3,items:[
+ ['🏷️','viewport etiketi (U3)','Telefona "genişliğin kadar göster" der'],
+ ['📐','% · display (S3)','Kapsayana göre ölçü · display: none ile gizleme'],
+ ['🧩','float sütunlar (S4)','Kutuları yan yana dizme, clear ile akışa dönüş']]});
+add({t:'demo',mod:MG,h:'❓ Sorun: bilgisayarda güzel, telefonda?',say:'Kadraj 2027 sitesi bilgisayarda hazırlandı. Aynı sayfayı bir öğrenci telefonundan açıyor.',build:'acilis'});
+
+/* ===== A. DUYARLILIK ===== */
+add({t:'demo',mod:MA,h:'Hedef: aynı içerik, ekrana göre düzen',say:'Kitaptaki örnek: 250 px\'lik beş resim bilgisayarda yan yana sığar, telefonda ancak alt alta rahat görünür. İki sürümü karşılaştır.',build:'hedef'});
+add({t:'html',mod:MA,h:'Duyarlılık (responsivity)',html:`<div class="defbox"><div class="defbig"><b>Duyarlılık</b>, tasarımın bilgisayar, tablet, akıllı telefon, akıllı TV ve akıllı saat ekranlarının çözünürlüklerine uygun olmasıdır.</div>
+<div class="defrow"><div><span class="dk">Okunuşu</span>responsive: "rispansiv"</div><div><span class="dk">Amaç</span>İçerik her ekranda rahat görüntülensin</div><div><span class="dk">Nasıl?</span>Ekran genişliği sorulur, uygun CSS devreye girer</div></div>
+<div class="defnote">Kitap: "Günümüz web sitelerinde en çok aranan özellik duyarlı tasarımdır." HTML değişmez; ekrana göre değişen CSS'tir.</div></div>`});
+add({t:'demo',mod:MA,h:'Aynı site, beş ekran',say:'Bir cihaza bas. Sayfanın HTML\'i hep aynı; ekran genişliği değişince düzen kendini ayarlıyor (kitap Görsel 4.32).',build:'cihazlar'});
+add({t:'html',mod:MA,h:'Benzetme: havaya göre giyinmek',html:`<div class="benz"><div class="bk"><h4>🧥 Sabah pencereden bakarsın</h4><div class="sr"><i>Hava 10 °C'nin altındaysa</i>→ mont giy</div><div class="sr"><i>Yağmur yağıyorsa</i>→ şemsiye al</div></div><div class="ok">⇄</div><div class="bk"><h4>🖥️ Tarayıcı ekrana bakar</h4><div class="sr"><i>Ekran en az 600 px ise</i>→ 2 sütun</div><div class="sr"><i>Ekran en az 1000 px ise</i>→ 5 sütun</div></div></div>
+<div class="benznot">Sen aynı kişisin, kıyafetin değişir. Sayfa aynı HTML'dir, CSS'i değişir.</div>`});
+add({t:'demo',mod:MA,h:'Ön koşul: viewport etiketi (U3)',say:'Etiket yoksa telefon kendini 980 px genişliğinde bir bilgisayar sanar ve sayfayı küçültür. Medya sorguları da telefonu tanımaz.',build:'viewport'});
+
+/* ===== B. MEDYA SORGUSU ===== */
+add({t:'sec',mod:MB,em:'🔍',h:'B. Medya sorgusu: @media',say:'Ekranın genişliğini soran ve cevaba göre CSS çalıştıran komut. Kitap 4.4.1 (s. 143)'});
+add({t:'demo',mod:MB,h:'Bir medya sorgusunun parçaları',say:'Medya sorgusu (media query, "midiya kuıri"): şart doğruysa içindeki CSS çalışır. İleri\'ye bas ya da bir parçaya tıkla.',build:'anatomi'});
+add({t:'demo',mod:MB,h:'İlk sorgu: Kadraj\'ın üst bandı',say:'Kaydırıcıyla pencereyi daralt, genişlet. Çalışan blok kodda turuncu bantla işaretlenir.',build:'gen',cfg:G_ILK,try:'<code>600px</code> yerine <code>900px</code> yaz. 768 px\'te bant ne renk?'});
+add({t:'quiz',mod:MB,h:'✋ Hızlı kontrol: şart doğru mu?',qs:[
+ {q:'Pencere tam <b>600 px</b>. <code>@media screen and (min-width: 600px)</code> bloğu çalışır mı?',o:['Evet: "en az 600" 600\'ü de kapsar','Hayır: en az 601 olmalı','Yalnız telefonda çalışır','Yalnız yazıcıda çalışır'],c:0,a:'min-width "en az" demektir; sınır değer dahildir.'},
+ {q:'Telefonun genişliği <b>412 px</b>. Önceki slayttaki sayfada bant ne renk görünür?',o:['Temel kuraldaki yeşil','Sorgudaki turuncu','İkisi karışık','Bant hiç görünmez'],c:0,a:'412 < 600: şart yanlış, blok atlanır; temel kural geçerli kalır.'}]});
+
+/* ===== C. EN AZ, EN ÇOK, ARALIK ===== */
+add({t:'sec',mod:MC,em:'📏',h:'C. En az, en çok, aralık',say:'min-width, max-width, yükseklik şartları ve and ile birden çok şart.'});
+add({t:'demo',mod:MC,h:'max-width: "en çok"',say:'max-width, pencere bu genişlikte ya da daha darsa çalışır. Kadraj menüsü telefonda parmakla basılacak kadar büyük ve alt alta olsun.',build:'gen',cfg:G_MAX,try:'<code>599px</code> yerine <code>899px</code> yaz. Menü hangi genişliğe kadar alt alta?'});
+add({t:'demo',mod:MC,h:'Karıştırma: min-width mi, max-width mi?',say:'İkisini de sayı doğrusunda gör. Kaydırıcıyı tam 600\'e getir.',build:'minmax'});
+add({t:'html',mod:MC,h:'Diğer şart ifadeleri',html:`<table class="tbl"><tr><th>Şart</th><th>Ne zaman doğru?</th></tr>
+<tr><td><code>screen</code></td><td>Ekranlı cihaz: bilgisayar, tablet, telefon</td></tr>
+<tr><td><code>width</code></td><td>Pencere genişliği tam bu değerse (nadiren kullanılır)</td></tr>
+<tr><td><code>min-width</code> · <code>max-width</code></td><td>Genişlik en az · en çok bu değerse</td></tr>
+<tr><td><code>height</code> · <code>min-height</code> · <code>max-height</code></td><td>Aynı şartlar, pencerenin yüksekliği için</td></tr>
+<tr><td><code>device-width</code> ailesi</td><td>Cihaz ekranının genişliği (E bölümünde)</td></tr></table>
+<div class="defnote">Kitap: genişlik ve yükseklik şartları parantez içinde yazılır: <code>(min-height: 100px)</code></div>`});
+add({t:'demo',mod:MC,h:'Yükseklik şartı: telefon yan dönünce',say:'Telefon yatay tutulunca pencerenin yüksekliği azalır. Kadraj bandı ekranın yarısını kaplamasın.',build:'yatay'});
+add({t:'demo',mod:MC,h:'and ile birden çok şart: bir aralık',say:'Kitaptaki örnek dört şartı and ile bağlar: hepsi doğruysa çalışır. Pencere bir noktadır; şartlar turuncu bir alan çizer.',build:'and2d'});
+add({t:'quiz',mod:MC,h:'✋ Hızlı kontrol: en çok ve aralık',qs:[
+ {q:'<code>(max-width: 768px)</code> hangi pencerede çalışır?',o:['500 px','900 px','1024 px','1280 px'],c:0,a:'max-width "en çok": 768 ve altı. Yalnız 500 px bu aralıkta.'},
+ {q:'Yalnız <b>600–999 px</b> arasında çalışan şart hangisi?',o:['<code>(min-width: 600px) and (max-width: 999px)</code>','<code>(min-width: 999px) and (max-width: 600px)</code>','<code>(max-width: 600px) and (max-width: 999px)</code>','<code>(min-width: 600px) and (min-width: 999px)</code>'],c:0,a:'Alt sınır min-width, üst sınır max-width; and ikisinin birden doğru olmasını ister.'}]});
+
+/* ===== D. BİRDEN ÇOK SORGU ===== */
+add({t:'sec',mod:MD,em:'🧱',h:'D. Birden çok sorgu',say:'Aynı elemana birden çok sorgu yazılınca hangisi kazanır? Kitap Uygulama 23 (s. 144)'});
+add({t:'demo',mod:MD,h:'Üç sorgu, bir zemin: hangisi kazanır?',say:'Kitabın Uygulama 23 kodu. Genişlik arttıkça doğru olan sorgular üst üste biner. Sonra sırayı ters çevir.',build:'yigin'});
+add({t:'demo',mod:MD,h:'Kırılma noktası nerede?',say:`${PLUS('web.dev: Learn Responsive Design')} Kırılma noktası (breakpoint, "breykpoynt"): düzenin değiştiği genişlik. Cihaz adına göre değil, içeriğin bozulduğu yere göre seçilir. Kaydırıcıyı sola çek.`,build:'gen',cfg:G_KIRILMA});
+add({t:'demo',mod:MD,h:'Kadraj galerisi: 1 → 2 → 5 sütun',say:'Temel CSS telefon için: fotoğraflar alt alta. Sorgular ekran büyüdükçe sütun ekliyor. Kitaptaki beş resim örneğinin çözümü.',build:'gen',cfg:G_GALERI,try:'<code>1000px</code> yerine <code>800px</code> yaz. 900 px\'te kaç sütun var?'});
+add({t:'cmp',mod:MD,h:'İki yol, aynı sonuç: hangisinden başlamalı?',say:`${PLUS('MDN: Responsive design')} Bugün çoğu ekip telefondan başlar (mobil öncelikli, mobile-first): temel CSS telefon içindir, min-width sorguları ekran büyüdükçe ekler.`,run:false,
+ a:{lbl:'Masaüstünden başla: max-width',cls:'neu',lang:'css',name:'CSS',code:`.foto { float: left; width: 20%; }
+@media screen and (max-width: 999px) {
+  .foto { width: 50%; }
+}
+@media screen and (max-width: 599px) {
+  .foto { float: none; width: 100%; }
+}`},
+ b:{lbl:'Mobil öncelikli: min-width',cls:'good',lang:'css',name:'CSS',code:`.foto { width: 100%; }
+@media screen and (min-width: 600px) {
+  .foto { float: left; width: 50%; }
+}
+@media screen and (min-width: 1000px) {
+  .foto { width: 20%; }
+}`}});
+cr(MD,'Fotoğraf kutusundan taşmasın',`${PLUS('MDN: Responsive images')} Fotoğraf 480 px, kutu 300 px: dar ekranda fotoğraf taşar. ${K('max-width: 100%')} "kutundan büyük olma" der.`,
+`<style>
+  .kutu {
+    width: 300px;
+    border: 4px solid #264653;
+  }
+  img { max-width: 100%; height: auto; }
+</style>
+<div class="kutu">
+  <img src="balat.jpg" width="480" alt="Balat">
+  <p>Balat Merdivenleri</p>
+</div>`,{css:'bare',fs:3,band:{s:'img \\{'},off:'  img \\{[^}]*\\}\\n'});
+add({t:'app',mod:MD,n:1,app:0,h:'🛠️ Uygulama 1 · Deprem Çantası Rehberi',goal:'Çamlık Mahallesi gönüllülerinin rehberi: telefonda alt alta, orta ekranda iki, geniş ekranda üç sütunlu altı malzeme kartı.',time:'25–30 dakika',
+ know:[['viewport','etiket'],['@media','min-width'],['sıra','küçükten büyüğe'],['max-width: 100%','görsel'],['float + %','S4']]});
+
+/* ===== E. EKRANA GÖRE İÇERİK ===== */
+add({t:'sec',mod:ME,em:'🙈',h:'E. Ekrana göre farklı içerik',say:'Sorgunun içinde display: none ile bir parçayı gizle, başka bir parçayı göster. Kitap Uygulama 24 (s. 145)'});
+add({t:'demo',mod:ME,h:'Sponsor bandı: küçük ekrana küçük resim',say:'Kitaptaki reklam örneği gibi: div için class, resimler için id. Kitap küçük resme ayrıca 215 px sorgusu yazar; telefondan başlayınca temel kural yeter.',build:'gen',cfg:G_SPONSOR,try:'<code>750px</code> yerine <code>1000px</code> yaz. Tablette hangi bant görünür?'});
+add({t:'demo',mod:ME,h:'Pencere mi, cihaz ekranı mı? device-width',say:'Kitap min-device-width ile de örnek verir: o, pencereye değil cihazın ekranına bakar. Pencereyi daralt ve iki şartı karşılaştır.',build:'devicew'});
+add({t:'quiz',mod:ME,h:'✋ Hızlı kontrol: gizle, göster',qs:[
+ {q:'Bant telefonda gizli, <b>750 px ve üstünde</b> görünsün. Doğru yazım?',o:['<code>#bant {display:none}</code> + <code>@media screen and (min-width:750px) {#bant {display:inline}}</code>','<code>#bant {display:inline}</code> + <code>@media screen and (min-width:750px) {#bant {display:none}}</code>','<code>#bant {width:0}</code>','<code>@media screen and (max-width:750px) {#bant {display:inline}}</code>'],c:0,a:'Temel kural telefon için (gizli); sorgu geniş ekranda gösterir.'},
+ {q:'Dizüstünün ekranı 1440 px, pencere 500 px\'e daraltılmış. <code>(min-width: 800px)</code> çalışır mı?',o:['Hayır: pencere 500 px','Evet: ekran 1440 px','Yalnız tam ekranda','Yalnız yazdırırken'],c:0,a:'min-width tarayıcı penceresine bakar. Ekrana bakan device-width ailesi eskidi.'}]});
+add({t:'app',mod:ME,n:2,app:1,h:'🛠️ Uygulama 2 · Kayak Merkezi Pist Durumu',goal:'Karakar Kayak Merkezi: telefonda büyük menü ve küçük kamera, geniş ekranda iki sütun.',time:'30–35 dakika',
+ know:[['min-width','göster'],['max-width','gizle'],['display','none · inline'],['iki resim','Uygulama 24'],['float','S4']]});
+add({t:'demo',mod:ME,h:'Kâğıt da bir medya: @media print',say:`${PLUS('MDN: Printing')} screen ekran içindir; print yazıcı içindir. Katılım koşullarını basan öğrenci menü ve düğmeyle kâğıt harcamasın.`,build:'yazdir'});
+add({t:'app',mod:ME,n:3,app:2,h:'🛠️ Uygulama 3 · Tur Programı: Ekran ve Çıktı',goal:'Pusula Gezi Mardin turu: özet kutuları yalnız tablette ikişerli; geniş ekranda program ve harita yan yana; çıktıda menü, harita, düğme yok.',time:'30–35 dakika',
+ know:[['and','aralık'],['@media print','çıktı'],['display: none','gizle'],['max-width: 100%','harita'],['float','S4']]});
+
+/* ===== F. CSS FRAMEWORKLERİ ===== */
+add({t:'sec',mod:MF,em:'🧰',h:'F. Hazır yapılar: CSS frameworkleri',say:'Her projede aynı sınıfları ve sorguları baştan yazmak yerine… Kitap 4.4.2 (s. 145)'});
+add({t:'demo',mod:MF,h:'Sınıftan frameworke üç basamak',say:'Kitap kişiselleştirilmiş yapıları üç düzeyde anlatır. Hepsi tekrar tekrar kullanılabilir. İleri\'ye bas.',build:'merdiven'});
+add({t:'html',mod:MF,h:'Popüler CSS frameworkleri',html:`<div class="fw"><div><div class="lg" style="background:#7952b3">Bootstrap</div><span>En çok tercih edilen; S7–S8'de kullanacağız</span></div><div><div class="lg" style="background:#1779ba">Foundation</div><span>Esnek ızgara, büyük kurumsal siteler</span></div><div><div class="lg" style="background:#ee6e73">Materialize</div><span>Material tasarım diline göre bileşenler</span></div><div><div class="lg" style="background:#1e87f0">UIkit</div><span>Hafif ve modüler yapı</span></div></div>
+<div class="fwalt"><span>✓ çok kullanışlı hazır sınıflar</span><span>✓ tüm cihazlara uygun tasarım</span><span>✓ çoğu açık kaynak ve ücretsiz</span></div>`});
+add({t:'app',mod:MF,n:4,app:3,h:'🏁 Mini proje · Atölye Kil Seramik Kursu',goal:'Kütahya\'daki seramik atölyesinin ana sayfası: mobil öncelikli, ekrana göre sütun ve vitrin, yazdırma görünümü.',time:'40 dakika + evde tamamlama',
+ know:[['min-width','büyüt'],['max-width','telefon'],['display','gizle/göster'],['print','çıktı'],['absolute + rgba','S4–S5']]});
+
+/* ===== G. GERÇEK HAYATTA ===== */
+add({t:'demo',mod:MR,h:'🌐 Gerçek sitede: uçak bileti arama',say:'Bilet sitelerine çoğu kişi telefondan girer. Cihaz düğmelerine bas; sağda bu düzeni kuran sorgular.',build:'gen',cfg:G_GOK});
+add({t:'html',mod:MR,h:'🔍 F12 görevi: cihaz modunu aç',html:`<div class="f12"><div class="dtm"><div class="dtm-b"><span class="ac">📱</span><span>Dimensions: Responsive ▾</span><span>375 × 667</span><span>100% ▾</span></div><div class="dtm-s"><div class="dtm-p"><b>Kadraj 2027</b><i></i><i></i></div></div><div class="dtm-c"><b>@media</b> screen and (min-width: 600px)<br>&nbsp;&nbsp;.foto { width: 50%; }</div></div>
+<div class="list"><div class="it"><span class="em">1️⃣</span><span>${PLUS('Chrome DevTools: Device Mode')}Bir sitede <b>F12</b>'ye bas</span></div><div class="it"><span class="em">2️⃣</span><span><b>Ctrl + Shift + M</b> (📱 simgesi): cihaz modu açılır</span></div><div class="it"><span class="em">3️⃣</span><span>Bir telefon seç ya da pencere kenarını sürükle</span></div><div class="it"><span class="em">4️⃣</span><span><b>Styles</b>'ta hangi <b>@media</b> kuralının çalıştığına bak</span></div></div></div>`});
+add({t:'cards',mod:MR,h:'🏢 Sektörde nasıl yapılıyor?',n:3,items:[
+ ['📱','Telefondan başlanır','Ziyaretçilerin çoğu telefondan gelir; ekip önce telefon düzenini kurar, sonra genişletir.'],
+ ['🎨','Üç çerçeve','Tasarımcı her sayfayı telefon, tablet ve masaüstü için çizer; geliştirici bunları kırılma noktalarına çevirir.'],
+ ['🧪','Gerçek cihazda test','F12 cihaz modu ilk adımdır; yayından önce gerçek telefonlarda ve farklı tarayıcılarda denenir.']]});
+
+/* ===== H. PEKİŞTİRME ===== */
+add({t:'list',mod:MP,cls:'bad',h:'⚠️ Sık hatalar (1): yazım ve sıra',items:[
+ ['❌','min-width sorgularını büyükten küçüğe yazmak: geniş ekranda hepsi doğrudur, en son yazılan küçük ekran kuralı kazanır.'],
+ ['❌','<code>and(min-width: 600px)</code>: and ile parantez arasında boşluk yoksa sorgu geçersizdir.'],
+ ['❌','Birimi unutmak: <code>(min-width: 600)</code> çalışmaz; <code>600px</code> yazılır.'],
+ ['❌','@media\'nın süslü parantezini kapatmamak: altındaki bütün kurallar sorgunun içinde kalır.']]});
+add({t:'list',mod:MP,cls:'bad',h:'⚠️ Sık hatalar (2): düzen',items:[
+ ['❌','viewport etiketini unutmak: telefon kendini 980 px sanır, telefon sorguları çalışmaz.'],
+ ['❌','Sınırları çakıştırmak: <code>max-width: 600px</code> ile <code>min-width: 600px</code> 600\'de birlikte çalışır; birine 599 yaz.'],
+ ['❌','Temel kuralda daha güçlü seçici: <code>#galeri .foto</code>, sorgudaki <code>.foto</code>\'yu yener (S1 güç sırası).'],
+ ['❌','Sabit genişlik: <code>width: 1270px</code> telefonda taşar; % ve <code>max-width</code> kullan.']]});
+add({t:'ex',mod:MP,h:'✍️ Alıştırma (1): oku ve yaz',items:[
+ {g:'1. Hangi renk?',t:'Kitabın Uygulama 23 kodu: temel <code>#a8dadc</code>, ≥600 <code>#e76f51</code>, ≥800 <code>#457b9d</code>, ≥1200 <code>#e9c46a</code> (bu sırayla). Pencere 500, 1000 ve 1400 px iken zemin ne renk?',h:'Doğru olan sorguları bul; en son yazılan kazanır.',c:'500 px → sorgu yok: #a8dadc\n1000 px → ≥600 ve ≥800 doğru: #457b9d\n1400 px → üçü de doğru: #e9c46a'},
+ {g:'2. Yan kutu',t:'<code>.yan</code> kutusu telefonda gizli olsun; pencere en az 900 px olunca sağda, %30 genişlikte görünsün.',h:'Temel kural display: none; sorguda display: block ve float.',c:'.yan { display: none; }\n@media screen and (min-width: 900px) {\n  .yan { display: block;\n         float: right; width: 30%; }\n}'}]});
+add({t:'ex',mod:MP,h:'✍️ Alıştırma (2): düzelt ve aralık kur',items:[
+ {g:'3. Üç hata',t:'<code>@media screen and(min-width: 800) { .kart { width: 50%; }</code> çalışmıyor; altındaki bütün CSS de bozuldu. Üç hatayı bul.',h:'Boşluk, birim, parantez.',c:'@media screen and (min-width: 800px) {\n  .kart { width: 50%; }\n}\n(and sonrası boşluk · px birimi · kapanan })'},
+ {g:'4. Yalnız tablet',t:'Fotoğraf kartları yalnız 600 ile 999 px arasında iki sütun (float, %50) olsun; diğer genişliklere dokunma.',h:'İki şartı and ile bağla.',c:'@media screen and (min-width: 600px)\n  and (max-width: 999px) {\n  .foto { float: left; width: 50%; }\n}'}]});
+add({t:'quiz',mod:MP,h:'📝 Kendini test et (1/3)',qs:[
+ {q:'Kitaba göre duyarlılık nedir?',o:['Tasarımın farklı cihazların ekran çözünürlüklerine uygun olması','Sayfanın hızlı açılması','Sayfanın her tarayıcıda aynı renkte görünmesi','Sayfaya fare ile tıklanabilmesi'],c:0,a:'Duyarlılık: bilgisayar, tablet, telefon, TV, saat ekranlarına uygun tasarım.'},
+ {q:'@media komutu çoğunlukla hangi şart ifadesiyle kullanılır?',o:['screen','print','speech','color'],c:0,a:'Bilgisayar, tablet ve telefon gibi ekranlı cihazlar screen ile sorgulanır.'}]});
+add({t:'quiz',mod:MP,h:'📝 Kendini test et (2/3)',qs:[
+ {q:'Uygulama 23 sırası (≥600 turuncu, ≥800 mavi, ≥1200 sarı). Pencere <b>1000 px</b>: zemin?',o:['Mavi','Turuncu','Sarı','Temel açık mavi'],c:0,a:'≥600 ve ≥800 doğru; sonra yazılan mavi kazanır.'},
+ {q:'Aynı sorgular <b>ters sırada</b> (≥1200, ≥800, ≥600). Pencere <b>1400 px</b>: zemin?',o:['Turuncu','Sarı','Mavi','Temel açık mavi'],c:0,a:'Üçü de doğru; en son yazılan ≥600 (turuncu) kazanır. Bu yüzden sıra önemlidir.'}]});
+add({t:'quiz',mod:MP,h:'📝 Kendini test et (3/3)',qs:[
+ {q:'Kitaba göre CSS framework kullanmanın yararı hangisidir?',o:['Hazır sınıflarla tasarımı kolayca tüm cihazlara uygun hâle getirmek','HTML yazma gereğini ortadan kaldırmak','Sayfayı internetsiz yayımlamak','Medya sorgularını yasaklamak'],c:0,a:'Frameworkler çok kullanışlı hazır sınıflar sunar; çoğu açık kaynak ve ücretsizdir.'}]});
+
+/* ===== KAPANIŞ ===== */
+add({t:'html',mod:MK,h:'🧭 Özet şeması',html:`<div class="ozet">
+<div class="oz o1"><h4>📱 Duyarlılık</h4><span>Aynı HTML, ekrana göre CSS</span><span>Ön koşul: viewport etiketi</span><span>Esnek ölçü: %, <code>max-width: 100%</code></span><span>Kırılma noktası: düzenin değiştiği genişlik</span></div>
+<div class="oz o2"><h4>🔍 Medya sorgusu</h4><span><code>@media screen and (min-width: 600px) { … }</code></span><span><code>min</code> = en az · <code>max</code> = en çok</span><span><code>and</code> ile aralık · height şartları</span><span><code>@media print</code> çıktı için</span></div>
+<div class="oz o3"><h4>🧱 Sıra ve içerik</h4><span>Mobil öncelikli: küçükten büyüğe min-width</span><span>Birden çok sorgu doğruysa sonuncusu kazanır</span><span><code>display: none</code> ile gizle / göster</span><span>Framework: hazır sınıflar (Bootstrap…)</span></div>
+</div>`});
+add({t:'html',mod:MK,h:'📖 Sözlük',html:`<div class="sozluk">
+<div><b>duyarlılık</b>responsive, her ekrana uygun</div>
+<div><b>medya sorgusu</b>media query, @media</div>
+<div><b>screen</b>ekranlı cihazlar</div>
+<div><b>print</b>yazıcı çıktısı</div>
+<div><b>min-width</b>genişlik en az</div>
+<div><b>max-width</b>genişlik en çok</div>
+<div><b>and</b>ve: şartları bağlar</div>
+<div><b>kırılma noktası</b>breakpoint</div>
+<div><b>mobil öncelikli</b>mobile-first</div>
+<div><b>viewport</b>görüntü alanı etiketi</div>
+<div><b>device-width</b>cihaz ekranı (eskidi)</div>
+<div><b>framework</b>hazır sınıf ve yapı seti</div></div>`});
+add({t:'html',mod:MK,h:'📚 Kaynaklar ve gelecek sunum',html:`<div class="kapanis"><div class="kc"><h4>Kaynaklar</h4><span>Ders kitabı: Web Tabanlı Uygulama Geliştirme 11, s. 142–145</span><span>MDN Web Docs: Using media queries, Responsive design, Responsive images, Printing</span><span>web.dev: Learn Responsive Design</span><span>Chrome DevTools: Device Mode</span></div>
+<div class="kc nx"><h4>Gelecek sunum: Bootstrap ile konteyner ve grid</h4><span>Kadraj'ın 1 → 2 → 5 sütunlu galerisini kendi sorgularımızla yazdık. Bootstrap bu sorguları <b>hazır sınıflar</b> olarak verir: sayfayı 12 sütuna bölen bir ızgara ve beş ekran boyutu.</span></div></div>`});
+
+/* ---------- etkileşimli bileşenler ---------- */
+function adimci(b,n,cb,ilk){
+  let i=ilk||0;
+  const c=ctl('<button class="btn" data-a="b">⟲ Baştan</button><button class="btn" data-a="p">&larr; Geri</button><button class="btn pri" data-a="n">İleri &rarr;</button><span class="adno"></span>');b.appendChild(c);
+  const draw=()=>{$('.adno',c).textContent='Adım '+(i+1)+' / '+n;cb(i)};
+  c.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const a=t.dataset.a;i=a==='b'?0:Math.max(0,Math.min(n-1,i+(a==='n'?1:-1)));draw()});
+  return {draw:draw,go:k=>{i=k;draw()}};
+}
+function segc(vals,on,cls){return '<div class="seg '+(cls||'')+'">'+vals.map((v,i)=>'<button data-i="'+i+'"'+(i===on?' class="on"':'')+'>'+v+'</button>').join('')+'</div>'}
+function segBind(c,sel,f){$$(sel+' button',c).forEach(x=>x.onclick=()=>{$$(sel+' button',c).forEach(y=>y.classList.toggle('on',y===x));f(+x.dataset.i)})}
+function codeBox(name){const d=document.createElement('div');d.className='pane code';d.innerHTML='<div class="pane-h"><span>'+name+'</span></div><pre></pre>';return {el:d,set:t=>{$('pre',d).innerHTML=hlCSS(t)}}}
+function kolon(g,lbl,cls){const c=document.createElement('div');c.className='col';c.innerHTML='<span class="lbl '+(cls||'neu')+'">'+lbl+'</span>';g.appendChild(c);return c}
+
+const DEMOS={
+ acilis(b){
+  const g=document.createElement('div');g.className='duo';g.style.gridTemplateColumns='1.7fr 1fr';b.appendChild(g);
+  const c1=kolon(g,'💻 Bilgisayar','neu'),c2=kolon(g,'📱 Telefon','bad');
+  ekran(c1,{W:1280,H:760,doc:kdoc(KT+K_SABIT,KH)});
+  ekran(c2,{W:375,H:720,doc:kdoc(KT+K_SABIT,KH)});
+  c2.insertAdjacentHTML('beforeend','<div class="tasma">↔ Sayfa 1270 px, ekran 375 px</div>');
+  b.insertAdjacentHTML('beforeend','<div class="fcap">Aynı kod, iki ekran. Fotoğraf alanı 1270 px\'e göre yapılmış: telefonda sığmıyor, öğrenci yana kaydırmak ya da yakınlaştırmak zorunda.</div>');
+ },
+ hedef(b){
+  const c=ctl(segc(['✗ Duyarsız: tek düzen','✓ Duyarlı: ekrana göre düzen'],0));b.appendChild(c);
+  const g=document.createElement('div');g.className='duo';g.style.gridTemplateColumns='1.7fr 1fr';b.appendChild(g);
+  const c1=kolon(g,'💻 1280 px','neu'),c2=kolon(g,'📱 375 px','neu');
+  const e1=ekran(c1,{W:1280,H:760,doc:''}),e2=ekran(c2,{W:375,H:720,doc:''});
+  const hb=document.createElement('div');hb.className='hintbox';b.appendChild(hb);
+  const set=i=>{const css=KT+(i?K_DUYARLI:K_SABIT);e1.setDoc(kdoc(css,KH));e2.setDoc(kdoc(css,KH));
+   hb.innerHTML=i?'<b>Duyarlı:</b> HTML hiç değişmedi. Telefonda fotoğraflar alt alta, bilgisayarda beşi yan yana.':'<b>Duyarsız:</b> bilgisayarda kusursuz; telefonda fotoğrafların çoğu ekranın dışında.'};
+  segBind(c,'.seg',set);set(0);
+ },
+ cihazlar(b){
+  const D=[['⌚ Akıllı saat',200],['📱 Telefon',375],['📟 Tablet',768],['💻 Bilgisayar',1366],['📺 Akıllı TV',1920]];
+  const c=ctl(segc(D.map(d=>d[0]),1));b.appendChild(c);
+  const w=document.createElement('div');w.className='col';w.style.flex='1';b.appendChild(w);
+  const e=ekran(w,{W:375,maxSc:1.4,doc:kdoc(KT+K_DUYARLI,KH)});
+  segBind(c,'.seg',i=>{e.setLab(D[i][0].split(' ').slice(1).join(' '));e.setW(D[i][1])});e.setLab('Telefon');
+ },
+ viewport(b){
+  const g=document.createElement('div');g.className='duo';g.style.gridTemplateColumns='1fr 1fr 1.25fr';b.appendChild(g);
+  const c1=kolon(g,'✗ viewport yok','bad'),c2=kolon(g,'✓ viewport var','good');
+  ekran(c1,{W:980,H:1882,lab:'telefon sanıyor ki',doc:kdoc(KT+K_DUYARLI,KH)});
+  ekran(c2,{W:375,H:720,doc:kdoc(KT+K_DUYARLI,KH)});
+  const c3=document.createElement('div');c3.className='col';c3.style.justifyContent='center';c3.style.gap='2vh';g.appendChild(c3);
+  const p=mkPane('<meta name="viewport"\n  content="width=device-width,\n           initial-scale=1">',{name:'head içine (U3)'});c3.appendChild(p.el);
+  c3.insertAdjacentHTML('beforeend','<div class="hintbox"><b>width=device-width:</b> sayfa genişliği = cihazın genişliği.<br><b>initial-scale=1:</b> ilk açılışta yakınlaştırma yok.<br>Soldaki telefon 980 px\'lik sayfayı küçültüp gösteriyor: yazılar minicik.</div>');
+ },
+ anatomi(b){
+  const P=[['@media','<b>@media</b> komutu: "Şu şart doğruysa aşağıdaki CSS\'i çalıştır." Kitap: şart ifadeleriyle birlikte kullanılır.'],
+   ['screen','<b>screen</b> şart ifadesi: ekranı olan cihazlar (bilgisayar, tablet, telefon). @media çoğunlukla screen ile kullanılır.'],
+   ['and','<b>and</b> (ve): şartları birbirine bağlar. Hepsi doğru olmalıdır. İki yanında boşluk bırakılır.'],
+   ['(min-width: 600px)','Genişlik şartı <b>parantez içinde</b> yazılır: "tarayıcının genişliği <b>en az</b> 600 px ise".'],
+   ['{ }','Süslü parantezin içine <b>normal CSS kuralları</b> yazılır. Şart yanlışsa tarayıcı bütün bloğu atlar.']];
+  const w=document.createElement('div');w.className='anatwrap';
+  w.innerHTML='<div class="anat"><span class="ap k1" data-k="0">@media</span> <span class="ap k2" data-k="1">screen</span> <span class="ap k2" data-k="2">and</span> <span class="ap k3" data-k="3">(min-width: 600px)</span> <span class="ap" data-k="4">{</span><br>&nbsp;&nbsp;.ust { background-color: #e76f51; }<br><span class="ap" data-k="4">}</span></div><div class="hintbox an"></div>';
+  const ad=adimci(b,P.length,i=>{$$('.ap',w).forEach(x=>x.classList.toggle('on',+x.dataset.k===i));$('.an',w).innerHTML='<b>'+(i+1)+'. '+esc(P[i][0])+'</b> · '+P[i][1]});
+  b.appendChild(w);$$('.ap',w).forEach(x=>x.onclick=()=>ad.go(+x.dataset.k));ad.draw();
+ },
+ gen(b,s){
+  const c=s.cfg;let W=c.w0||768,css=c.css;const maxW=c.max||1280;
+  const pre=c.pre||[['📱 Telefon',375],['📟 Tablet',768],['💻 Dizüstü',1024],['🖥️ Geniş',1280]];
+  const ct=ctl('<label>Pencere: <input type="range" min="'+(c.min||320)+'" max="'+maxW+'" step="10" value="'+W+'" class="rw"> <b class="vw"></b></label>'+segc(pre.map(p=>p[0]),-1));b.appendChild(ct);
+  const g=document.createElement('div');g.className='cr gen';b.appendChild(g);
+  const L=document.createElement('div');L.className='col';g.appendChild(L);
+  const R=document.createElement('div');R.className='col';R.style.justifyContent='center';g.appendChild(R);
+  const ek=ekran(L,{W:W,maxW:maxW,url:c.url,doc:kdoc(c.temel+'\n'+css,c.html)});
+  const cz=c.cizgi?cizgi(L,c.cizgi.map(x=>Object.assign({},x)),c.czMax||1280):null;
+  const po={lang:'css',name:c.ad||'CSS',band:[],edit:c.edit};
+  const p=mkPane(css,po);R.appendChild(p.el);
+  const hb=document.createElement('div');hb.className='hintbox';R.appendChild(hb);
+  if(s.try)b.insertAdjacentHTML('beforeend','<div class="try">🧪 <b>Dene:</b> '+s.try+'</div>');
+  const draw=duz=>{const B=mqBloklar(css),on=B.map(x=>mqTest(x.cond,W,ek.H));
+   po.band=B.filter((x,i)=>on[i]).map(x=>({s:'^'+reEsc(x.line)+'$',e:'^\\}\\s*$'}));if(!duz)p.set(css);
+   ek.setW(W);$('.vw',ct).textContent=W+' px';$('.rw',ct).value=W;if(cz)cz.set(W);
+   hb.innerHTML=c.ipucu?c.ipucu(W,on,B):mqOzet(B,on)};
+  $('.rw',ct).addEventListener('input',e=>{W=+e.target.value;$$('.seg button',ct).forEach(x=>x.classList.remove('on'));draw()});
+  segBind(ct,'.seg',i=>{W=pre[i][1];draw()});
+  p.onChange(v=>{css=v;ek.setDoc(kdoc(c.temel+'\n'+css,c.html));draw(true)});
+  ek.onfit=()=>{};draw();
+ },
+ minmax(b){
+  let W=600,M=600;
+  const c=ctl('<label>Pencere: <input type="range" min="200" max="1400" step="1" value="600" class="rw"> <b class="vw"></b></label>'+segc(['599','600','601'],1,'s1')+'<b>Üst sınır:</b>'+segc(['max-width: 600px','max-width: 599px'],0,'s2'));b.appendChild(c);
+  const cz=cizgi(b,[{lab:'min-width: 600px → (600 ve üstü)',min:600,renk:'#e76f51'},{lab:'← max-width: 600px',min:0,max:600,renk:'#2a9d8f'}],1400,true);
+  const g=document.createElement('div');g.className='duo';b.appendChild(g);
+  const k1=document.createElement('div');k1.className='col';const k2=document.createElement('div');k2.className='col';g.appendChild(k1);g.appendChild(k2);
+  const b1=codeBox('min-width = en az'),b2=codeBox('max-width = en çok');k1.appendChild(b1.el);k2.appendChild(b2.el);
+  const s1=document.createElement('div'),s2=document.createElement('div');s1.className=s2.className='hintbox';k1.appendChild(s1);k2.appendChild(s2);
+  const hb=document.createElement('div');hb.className='hintbox';b.appendChild(hb);
+  const draw=()=>{const a=W>=600,z=W<=M;cz.setRow(1,{lab:'← max-width: '+M+'px',min:0,max:M,renk:'#2a9d8f'});cz.set(W,[a,z]);
+   $('.vw',c).textContent=W+' px';$('.rw',c).value=W;
+   b1.set('@media screen and (min-width: 600px) {\n  nav a { display: inline-block; }\n}');b2.set('@media screen and (max-width: '+M+'px) {\n  nav a { display: block; }\n}');
+   s1.innerHTML=W+' ≥ 600 ? '+(a?'<span class="ok2">✓ çalışır</span>':'<span class="no2">✗ çalışmaz</span>');s2.innerHTML=W+' ≤ '+M+' ? '+(z?'<span class="ok2">✓ çalışır</span>':'<span class="no2">✗ çalışmaz</span>');
+   hb.innerHTML=a&&z?'⚠️ <b>Tam '+W+' px\'te ikisi birden çalışıyor:</b> menü için iki kural çakışır. Sınırları ayırmak için üst sınırı <b>599px</b> yap.':'<b>min</b> = en az: bu sayı ve üstü · <b>max</b> = en çok: bu sayı ve altı. Sınır değerin kendisi ikisine de dahildir.'};
+  $('.rw',c).addEventListener('input',e=>{W=+e.target.value;draw()});
+  segBind(c,'.s1',i=>{W=599+i;draw()});segBind(c,'.s2',i=>{M=i?599:600;draw()});draw();
+ },
+ yatay(b){
+  const css=`@media screen and (max-height: 450px) {
+  .ust p { display: none; }
+  .ust { padding: 4px 20px; }
+}`;
+  const c=ctl(segc(['📱 Dikey: 375 × 740','📱 Yatay: 740 × 375'],0));b.appendChild(c);
+  const g=document.createElement('div');g.className='cr';g.style.gridTemplateColumns='1.35fr 1fr';b.appendChild(g);
+  const L=document.createElement('div');L.className='col';g.appendChild(L);
+  const R=document.createElement('div');R.className='col';R.style.justifyContent='center';g.appendChild(R);
+  const e=ekran(L,{W:375,H:740,doc:kdoc(KT+K_DUYARLI+'\n'+css,KH)});
+  const po={lang:'css',name:'CSS',band:[]};const p=mkPane(css,po);R.appendChild(p.el);
+  const hb=document.createElement('div');hb.className='hintbox';R.appendChild(hb);
+  segBind(c,'.seg',i=>{const W=i?740:375,H=i?375:740;e.setW(W);e.setH(H);const on=H<=450;po.band=on?[{s:'^@media',e:'^\\}$'}]:[];p.set(css);
+   hb.innerHTML='Yükseklik <b>'+H+' px</b> → '+(on?'≤ 450: şart <span class="ok2">doğru</span>. Slogan gizlendi, bant inceldi; fotoğraflara yer kaldı.':'450\'den büyük: şart <span class="no2">yanlış</span>, bant normal.')});
+  $('.seg button',c).click();
+ },
+ and2d(b){
+  let W=768,H=1024;const MW=1600,MH=1200;
+  const D=[['📱 Telefon',375,740],['📱 Yatay',740,375],['📟 Tablet',768,1024],['💻 Dizüstü',1366,768],['🖥️ Masaüstü',1536,864]];
+  const c=ctl('<label>genişlik: <input type="range" min="0" max="'+MW+'" step="10" value="'+W+'" class="rw"> <b class="vw"></b></label><label>yükseklik: <input type="range" min="0" max="'+MH+'" step="10" value="'+H+'" class="rh"> <b class="vh"></b></label>'+segc(D.map(d=>d[0]),2));b.appendChild(c);
+  const g=document.createElement('div');g.className='cr';g.style.gridTemplateColumns='1.2fr 1fr';b.appendChild(g);
+  g.innerHTML='<div class="duz"><div class="alan" style="left:'+(100/MW*100)+'%;width:'+((1024-100)/MW*100)+'%;bottom:'+(100/MH*100)+'%;height:'+((800-100)/MH*100)+'%"></div><span class="al" style="left:'+(110/MW*100)+'%;bottom:'+(810/MH*100)+'%">şartların alanı</span><div class="nok"></div><span class="ex">genişlik → '+MW+'</span><span class="ey">yükseklik → '+MH+'</span></div><div class="col" style="justify-content:center"></div>';
+  const R=$('.col',g);const cb=codeBox('CSS (kitap s. 143)');R.appendChild(cb.el);
+  cb.set('@media screen\n  and (min-height: 100px)\n  and (max-height: 800px)\n  and (min-width: 100px)\n  and (max-width: 1024px) {\n  body { background-color: #e76f51; }\n}');
+  const hb=document.createElement('div');hb.className='hintbox';R.appendChild(hb);
+  const draw=()=>{const n=$('.nok',g);n.style.left=(W/MW*100)+'%';n.style.top=(100-H/MH*100)+'%';
+   $('.vw',c).textContent=W;$('.vh',c).textContent=H;$('.rw',c).value=W;$('.rh',c).value=H;
+   const T=[['min-height: 100px',H>=100],['max-height: 800px',H<=800],['min-width: 100px',W>=100],['max-width: 1024px',W<=1024]],all=T.every(x=>x[1]);
+   hb.innerHTML='<div class="mql">'+T.map(x=>'<div><span class="'+(x[1]?'ok2':'no2')+'">'+(x[1]?'✓':'✗')+'</span><code>'+x[0]+'</code></div>').join('')+'</div>'+(all?'Hepsi doğru → <span class="sw" style="background:#e76f51"></span> <b>zemin turuncu</b>':'Biri yanlış → <b>blok atlanır</b>')};
+  $('.rw',c).addEventListener('input',e=>{W=+e.target.value;draw()});$('.rh',c).addEventListener('input',e=>{H=+e.target.value;draw()});
+  segBind(c,'.seg',i=>{W=D[i][1];H=D[i][2];draw()});draw();
+ },
+ yigin(b){
+  let W=1000,T=0;
+  const R0=[['body { … } (temel)','#a8dadc',0],['@media … (min-width: 600px)','#e76f51',600],['@media … (min-width: 800px)','#457b9d',800],['@media … (min-width: 1200px)','#e9c46a',1200]];
+  const c=ctl('<label>Pencere: <input type="range" min="320" max="1280" step="10" value="1000" class="rw"> <b class="vw"></b></label>'+segc(['Küçükten büyüğe (kitaptaki)','Büyükten küçüğe (ters)'],0));b.appendChild(c);
+  const g=document.createElement('div');g.className='cr';g.style.gridTemplateColumns='1.25fr 1fr';b.appendChild(g);
+  const L=document.createElement('div');L.className='col';g.appendChild(L);
+  const R=document.createElement('div');R.className='col yg';g.appendChild(R);
+  const html='<div style="padding:30px 40px;color:white;font:bold 40px Georgia,serif">Kadraj 2027<p style="font:24px Verdana,sans-serif">Zemin rengi pencere genişliğine göre değişiyor.</p></div>';
+  const cssOf=O=>O.map(r=>r[2]?'@media screen and (min-width:'+r[2]+'px){body{background-color:'+r[1]+'}}':'body{margin:0;min-height:100vh;background-color:'+r[1]+'}').join('\n');
+  const e=ekran(L,{W:W,maxW:1280,doc:''});
+  const hb=document.createElement('div');hb.className='hintbox';
+  const draw=(yeni)=>{const O=T?[R0[0],R0[3],R0[2],R0[1]]:R0;if(yeni)e.setDoc(kdoc(cssOf(O),html));
+   const on=O.map(r=>W>=r[2]);let win=0;on.forEach((x,i)=>{if(x)win=i});
+   R.innerHTML='';O.forEach((r,i)=>R.insertAdjacentHTML('beforeend','<div class="yg-k'+(on[i]?' on':'')+(i===win?' win':'')+'"><i style="background:'+r[1]+'"></i><span>'+esc(r[0])+'</span><em>'+(i===win?'👑 kazanan':on[i]?'doğru, ezildi':'yanlış')+'</em></div>'));R.appendChild(hb);
+   e.setW(W);$('.vw',c).textContent=W+' px';
+   const n=on.filter(Boolean).length-1;
+   hb.innerHTML=(n>0?n+' sorgu birden doğru. Hepsi body\'ye renk veriyor: <b>en son yazılan kazanır</b>.':'Hiçbir sorgu doğru değil: temel kural geçerli.')+(T&&W>=800?' <span class="no2">Ters sırada küçük ekran kuralı en altta kaldı ve büyükleri eziyor!</span>':'')};
+  $('.rw',c).addEventListener('input',ev=>{W=+ev.target.value;draw()});
+  segBind(c,'.seg',i=>{T=i;draw(true)});draw(true);
+ },
+ devicew(b){
+  let P=700,M=0;
+  const c=ctl(segc(['💻 Dizüstü: ekran 1440 px','📱 Telefon: ekran 412 px'],0)+'<label class="pl">Pencere: <input type="range" min="300" max="1440" step="10" value="700" class="rw"> <b class="vw"></b></label>');b.appendChild(c);
+  const g=document.createElement('div');g.className='cr';g.style.gridTemplateColumns='1.2fr 1fr';b.appendChild(g);
+  g.innerHTML='<div class="dz"><div class="dz-ek"><div class="dz-pn"><b>🔒 kadraj2027.org</b><span class="pt"></span></div></div><div class="dz-lab"></div></div><div class="col" style="justify-content:center;gap:1.5vh"></div>';
+  const R=$('.col',g);const cb=codeBox('İki şart');R.appendChild(cb.el);
+  cb.set('@media screen and (min-width: 800px)\n@media screen and (min-device-width: 800px)');
+  const hb=document.createElement('div');hb.className='hintbox';R.appendChild(hb);
+  b.insertAdjacentHTML('beforeend','<div class="fcap"><b>Eskiden böyleydi, bugün şöyle:</b> kitap <code>min-device-width</code> da kullanır; bugün bu özellik kaldırıldı, önerilmez. Pencereye bakan <code>min-width</code> kullanılır.</div>');
+  const draw=()=>{const E=M?412:1440,Wp=M?412:P;$('.rw',c).disabled=!!M;
+   $('.dz-pn',g).style.width=(Wp/E*100)+'%';$('.pt',g).textContent='pencere '+Wp+' px';$('.dz-lab',g).textContent=(M?'📱 telefon':'💻 dizüstü')+' ekranı: '+E+' px';$('.vw',c).textContent=Wp+' px';
+   const a=Wp>=800,d=E>=800;
+   hb.innerHTML='<div class="mql"><div><span class="'+(a?'ok2':'no2')+'">'+(a?'✓':'✗')+'</span><code>min-width</code>pencere '+Wp+' px</div><div><span class="'+(d?'ok2':'no2')+'">'+(d?'✓':'✗')+'</span><code>min-device-width</code>ekran '+E+' px</div></div>'+(M?'Telefonda pencere = ekran; ikisi aynı sonucu verir (kitap: 500 px telefonda çalışmaz).':'Dizüstünde pencereyi daraltsan da ekran 1440 px kalır.')};
+  $('.rw',c).addEventListener('input',e=>{P=+e.target.value;draw()});segBind(c,'.seg',i=>{M=i;draw()});draw();
+ },
+ yazdir(b){
+  const css=`.yalnizCikti { display: none; }
+@media print {
+  nav, .sponsor, .dugme {
+    display: none;
+  }
+  .ust, .ust p {
+    background-color: white;
+    color: black;
+  }
+  .yalnizCikti { display: block; }
+}`;
+  const temel=KT+'.dugme{display:inline-block;background:#e76f51;color:#fff;padding:10px 18px;border-radius:24px;text-decoration:none;font-weight:bold}.sponsor{background:#e9c46a;margin:10px 20px;padding:12px;border-radius:10px;text-align:center}.yalnizCikti{border:2px dashed #000;padding:8px}.metin li{margin:4px 0}';
+  const html=KH_UST+'<div class="metin"><h2>Katılım koşulları</h2><p class="yalnizCikti">Okul müdürlüğüne teslim edilecek nüsha · İmza: ..................</p><ol><li>Her öğrenci en çok 3 fotoğraf gönderir.</li><li>Fotoğraflar 2026 yılında çekilmiş olmalıdır.</li><li>Montajlı ya da yapay zekâyla üretilmiş görüntü kabul edilmez.</li><li>Son başvuru: 28 Şubat 2027.</li></ol><a class="dugme" href="#">Başvuru formunu indir</a></div><div class="sponsor">📷 Ana sponsor: Objektif Kamera · %20 öğrenci indirimi</div>';
+  const c=ctl(segc(['🖥️ Ekranda','🖨️ Yazdırırken (baskı önizlemesi)'],0));b.appendChild(c);
+  const g=document.createElement('div');g.className='cr';g.style.gridTemplateColumns='1.35fr 1fr';b.appendChild(g);
+  const L=document.createElement('div');L.className='col';g.appendChild(L);
+  const R=document.createElement('div');R.className='col';R.style.justifyContent='center';g.appendChild(R);
+  const e=ekran(L,{W:1000,maxW:1000,doc:''});
+  const po={lang:'css',name:'CSS',band:[]};const p=mkPane(css,po);R.appendChild(p.el);
+  const hb=document.createElement('div');hb.className='hintbox';R.appendChild(hb);
+  segBind(c,'.seg',i=>{e.el.classList.toggle('kagit',!!i);e.setW(i?794:1000);e.setDoc(kdoc(temel+'\n'+(i?css.replace('@media print','@media all'):css),html));
+   po.band=i?[{s:'^@media print',e:'^\\}$'}]:[];p.set(css);
+   hb.innerHTML=i?'<b>Kâğıtta:</b> menü, sponsor ve düğme yok; bant beyaz, yalnız çıktıya ait imza satırı çıktı. Tarayıcıda dene: <b>Ctrl + P</b>.':'<b>Ekranda:</b> print bloğu atlanıyor; imza satırı gizli.'});
+  $('.seg button',c).click();
+ },
+ merdiven(b){
+  const w=document.createElement('div');w.className='mer';
+  w.innerHTML='<div><h4>1. Kişiselleştirilmiş sınıf</h4><code>.dugme { … }</code><p>Kendi yazdığın sınıf; sitende tekrar tekrar kullanırsın.</p></div><div><h4>2. Kütüphane</h4><code>dugme · kart · uyari</code><p>Sınıfların birleşimi; başka projelere de taşınır.</p></div><div><h4>3. Framework</h4><code>class="btn"</code><p>Daha kapsamlı yapı: sütunlar, bileşenler, duyarlılık hazır. Başka programcıların yazdığını kullanırsın.</p></div>';
+  const hb=document.createElement('div');hb.className='hintbox';
+  const H=['Kadraj\'da bir düğme sınıfı yazdın; bütün sayfalarda aynı sınıfı kullanıyorsun.','Düğme, kart ve uyarı sınıflarını bir dosyada topladın; yeni projede de bağlıyorsun.','Binlerce satırlık hazır yapı: sen yalnız sınıf adını yazarsın. Çoğu açık kaynaklı ve ücretsiz.'];
+  const ad=adimci(b,3,i=>{$$('.mer>div',w).forEach((x,k)=>x.classList.toggle('on',k<=i));hb.innerHTML=H[i]});
+  b.appendChild(w);b.appendChild(hb);ad.draw();
+ }
+};
+
+
+
+
+/* ---------- slaytları oluştur ---------- */
+const stage=$('#stage');
+S.forEach((s,idx)=>{
+  const el=document.createElement('section');el.className='slide '+(s.t==='hero'?'hero':s.t==='sec'?'sec':s.t==='app'?'app':'')+(s.t==='csite'||s.t==='app'?' sitesl':'')+' t-'+s.t;
+  el.dataset.title=(s.h||'').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');el.dataset.mod=s.mod;
+  let h='<span class="mod">'+esc(s.mod)+'</span>';
+  if(s.t==='sec')h+='<div class="big">'+s.em+'</div>';
+  h+='<h2 class="h">'+s.h+'</h2>';
+  if(s.say)h+='<p class="say">'+s.say+'</p>';
+  if(s.bn)h+='<p class="bn">'+s.bn+'</p>';
+  el.innerHTML=h;
+  const body=document.createElement('div');body.className='body';
+  el.appendChild(body);if(s.t==='hero'||s.t==='sec')body.style.display='none';
+  s.el=el;s.body=body;s.built=false;
+  stage.appendChild(el);
+});
+const EKFILE='ek-uygulamalar.html';
+function buildSlide(s){
+  if(s.built)return;s.built=true;const b=s.body;
+  if(s.t==='cards'){b.innerHTML='<div class="cards" style="--n:'+Math.min(s.n,3)+'">'+s.items.map(i=>'<div class="card"><div class="em">'+i[0]+'</div><b>'+i[1]+'</b><span>'+i[2]+'</span></div>').join('')+'</div>'}
+  else if(s.t==='list'){b.innerHTML='<div class="list '+(s.cls||'')+'">'+s.items.map(i=>'<div class="it"><span class="em">'+i[0]+'</span><span>'+i[1]+'</span></div>').join('')+'</div>'}
+  else if(s.t==='html'){b.innerHTML=s.html}
+  else if(s.t==='cr'){
+    codeRes(b,s.code,{hl:s.hl,note:s.note,css:s.css||'raw',run:s.run,fs:s.fs||3,band:s.band,edit:s.edit,off:s.off});
+    if(s.try)b.insertAdjacentHTML('beforeend','<div class="try">🧪 <b>Dene:</b> '+s.try+'</div>');
+  }
+  else if(s.t==='quiz'){
+    b.innerHTML='<div class="qz n'+s.qs.length+'">'+s.qs.map((q,k)=>'<div class="qc" data-q="'+k+'"><div class="qq">'+q.q+'</div><div class="qo">'+q.o.map((o,j)=>'<button class="qb" data-j="'+j+'"><b>'+'ABCD'[j]+'</b> '+(/<code>/.test(o)?o:esc(o))+'</button>').join('')+'</div><div class="qa"></div></div>').join('')+'</div>';
+    b.addEventListener('click',e=>{const t=e.target.closest('.qb');if(!t)return;const c=t.closest('.qc'),q=s.qs[+c.dataset.q];
+      $$('.qb',c).forEach(x=>{x.classList.remove('okb','nob');if(+x.dataset.j===q.c)x.classList.add('okb')});
+      const ok=+t.dataset.j===q.c;if(!ok)t.classList.add('nob');
+      $('.qa',c).innerHTML=(ok?'✅ Doğru. ':'❌ Doğru cevap '+'ABCD'[q.c]+'. ')+q.a});
+  }
+  else if(s.t==='app'){
+    const a=APPS[s.app];
+    b.innerHTML='<div class="appbox"><div class="c1"><div class="c"><h3>🎯 Senaryo</h3><p>'+s.goal+'</p></div><div class="c"><h3>✅ Bitti sayılması için</h3><ul>'+a.olcut.slice(0,4).map(x=>'<li>'+x+'</li>').join('')+'<li>… tamamı ('+a.olcut.length+' madde) ek dosyada</li>'+'</ul></div></div><div class="c2"><div class="c knw"><h3>🧰 Kullanacakların · ⏱️ '+s.time+'</h3><div class="kn">'+s.know.map(k=>'<span><code>'+esc(k[0])+'</code> '+k[1]+'</span>').join('')+'</div></div><div class="appprev"></div></div></div><a class="appbtn" target="_blank" rel="noopener" href="'+EKFILE+'#uygulama-'+s.n+'">Ek uygulamalar dosyasında aç &rarr; '+s.n+'. sekme</a>';
+    const mk=mkFrame(ckDoc(a.css+(a.onizCss||''),a.govde),1000,'Hedef sayfa (küçük önizleme)');
+    mk.ready=()=>{};
+    $('.appprev',b).appendChild(mk.el);mk.fit();
+  }
+  else if(s.t==='ex'){
+    b.innerHTML='<div class="exl">'+s.items.map(x=>'<div class="exr"><span class="exg">'+x.g+'</span><div class="ext">'+x.t+'</div><details><summary>💡 İpucu</summary><div class="exh">'+x.h+'</div></details><details><summary>✅ Çözümü göster</summary><pre class="exs">'+esc(x.c)+'</pre></details></div>').join('')+'</div>';
+  }
+  else if(s.t==='cmp'){
+    const g=document.createElement('div');g.className='cr';b.appendChild(g);
+    [s.a,s.b].forEach(x=>{
+      const col=document.createElement('div');col.className='col';
+      col.innerHTML='<span class="lbl '+x.cls+'">'+(x.cls==='bad'?'✗ ':x.cls==='good'?'✓ ':'')+x.lbl+'</span>';
+      col.appendChild(mkPane(x.code,{name:x.name||'Kod',lang:x.lang}).el);
+      if(s.run!==false){const r=mkRes(x.code,{css:x.css||s.css||'raw',fs:4});col.appendChild(r.el)}
+      g.appendChild(col);
+    });
+  }
+  else if(s.t==='csite')buildCSite(b,s);
+  else if(s.t==='demo'){DEMOS[s.build](b,s)}
+}
+
+/* ---------- gezinme ---------- */
+
+/* ---------- gezinme ---------- */
+let cur=0;
+const KEY='web-u4s6-son-slayt-v1';
+function buildMenu(){
+  const m=$('#menu');m.innerHTML='';let last='';
+  S.forEach((s,i)=>{if(s.mod!==last){last=s.mod;m.insertAdjacentHTML('beforeend','<div class="mh">'+esc(last)+'</div>')}
+    const b=document.createElement('button');b.className='mi'+(i===cur?' cur':'');b.innerHTML='<span class="n">'+(i+1)+'</span><span>'+esc(S[i].el.dataset.title)+'</span>';
+    b.onclick=()=>{go(i);m.classList.remove('open')};m.appendChild(b)});
+}
+function go(i){
+  i=Math.max(0,Math.min(S.length-1,i));
+  clearTimers();
+  S.forEach((s,k)=>{s.el.classList.toggle('active',k===i);s.el.classList.toggle('past',k<i)});
+  cur=i;buildSlide(S[i]);if(S[i+1])setTimeout(()=>buildSlide(S[i+1]),400);
+  $('#counter').textContent=(i+1)+' / '+S.length;
+  $('#prog').style.width=((i+1)/S.length*100)+'%';
+  $('#prev').disabled=i===0;$('#next').disabled=i===S.length-1;
+  document.title='U4 S6 · '+S[i].el.dataset.title;
+  try{localStorage.setItem(KEY,String(i))}catch(e){}
+  $$('.mi').forEach((x,k)=>x.classList.toggle('cur',k===i));
+}
+$('#next').onclick=()=>go(cur+1);$('#prev').onclick=()=>go(cur-1);
+$('#bMenu').onclick=()=>$('#menu').classList.toggle('open');
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea,select'))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ')go(cur+1);
+  else if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(S.length-1);
+  else if(e.key==='m'||e.key==='M')$('#bMenu').click();
+  else if(e.key==='t'||e.key==='T')$('#bTheme').click();
+  else if(e.key==='Escape')$('#menu').classList.remove('open');
+});
+let tx=null;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;
+  if(e.target.closest('textarea,input,iframe,pre,.mediabox,.tree,.drawer,.mockwrap'))return;if(Math.abs(dx)>70)go(cur+(dx<0?1:-1))},{passive:true});
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('web-tema',t)}catch(e){}}
+let th=null;try{th=localStorage.getItem('web-tema')}catch(e){}
+if(!th)th=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+setTheme(th);
+$('#bTheme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+buildMenu();
+let start=0;try{start=parseInt(localStorage.getItem(KEY)||'0',10)||0}catch(e){}
+go(start);
+window.__S=S;
+
+</script>
+</body>

@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U4 S4 · Yerleşim ve Konumlandırma</title>
+<style>
+:root{
+  --bg:#f4f5ff;--panel:#ffffff;--panel2:#eceefb;--text:#0e1230;--muted:#434a6d;--line:#c9cfea;
+  --accent:#5b36f2;--accent2:#00a3c4;--pink:#e8337f;--ok:#0b8a45;--bad:#d63a3f;--warn:#c76a00;
+  --grad:linear-gradient(135deg,#5b36f2 0%,#9a3cf0 55%,#f0407f 100%);
+  --code-bg:#ffffff;--c-tag:#c2185b;--c-attr:#1550d0;--c-str:#0a7a3e;--c-com:#6b7390;--c-css:#a35a00;--c-text:#0e1230;
+}
+:root[data-theme="dark"]{
+  --bg:#090c1c;--panel:#141935;--panel2:#1d2348;--text:#ffffff;--muted:#c3c9ea;--line:#38417a;
+  --accent:#a592ff;--accent2:#3cd8f5;--pink:#ff7ab0;--ok:#55e08f;--bad:#ff8085;--warn:#ffc04d;
+  --grad:linear-gradient(135deg,#7a5cff 0%,#b05cff 55%,#ff6fae 100%);
+  --code-bg:#0e1229;--c-tag:#ff86bd;--c-attr:#86bcff;--c-str:#7ef0a8;--c-com:#8c96bb;--c-css:#ffbf66;--c-text:#ffffff;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(16px,min(1.6vw,2.9vh),36px)}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:"Inter","Segoe UI Variable","Segoe UI",system-ui,Arial,sans-serif;line-height:1.35}
+button{font:inherit;color:inherit;cursor:pointer}
+code,pre,textarea{font-family:"JetBrains Mono","Cascadia Code",ui-monospace,Consolas,monospace}
+
+#prog{position:fixed;top:0;left:0;height:.6vh;min-height:5px;background:var(--grad);width:0;z-index:50;transition:width .4s}
+#stage{position:fixed;inset:0 0 9vh 0}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;gap:1.3vh;padding:2.4vh 3vw 1vh;opacity:0;visibility:hidden;transform:translateX(5vw);transition:opacity .4s,transform .4s cubic-bezier(.2,.8,.2,1),visibility .4s;overflow:hidden}
+.slide.active{opacity:1;visibility:visible;transform:none}
+.slide.past{transform:translateX(-5vw)}
+@media(max-aspect-ratio:1/1){.slide{overflow-y:auto}}
+.mod{align-self:flex-start;font-size:.55rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);padding:.15em .8em;border-radius:99px}
+.h{font-size:1.75rem;font-weight:800;line-height:1.12;letter-spacing:-.01em;margin:0}
+.say{font-size:1.05rem;margin:0;font-weight:500}
+.bn{font-size:.95rem;margin:0;color:var(--muted)}
+.bn b{color:var(--pink)}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:1.4vh}
+.grad-t{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* kapak / bölüm */
+.slide.hero,.slide.sec{background:var(--grad);color:#fff;justify-content:center;align-items:flex-start;padding:6vh 6vw;gap:2.5vh}
+.slide.hero .h,.slide.sec .h{font-size:2.6rem;color:#fff}
+.slide.hero .say,.slide.sec .say{font-size:1.3rem;color:#ffffffe6}
+.slide.sec .big{font-size:5rem;line-height:1}
+.slide.hero .mod,.slide.sec .mod{background:#ffffff30;color:#fff}
+
+/* kod + sonuç */
+.cr{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+.cr.one{grid-template-columns:1fr}.cr.one .pane pre{font-size:1.1rem}
+@media(max-aspect-ratio:1/1){.cr{grid-template-columns:1fr}.slide{overflow-y:auto}.cr{flex:none}.pane{min-height:35vh}}
+.col{display:flex;flex-direction:column;gap:1vh;min-height:0;min-width:0}
+.pane{display:flex;flex-direction:column;min-height:0;min-width:0;border:2px solid var(--line);border-radius:1rem;overflow:hidden;background:var(--code-bg);flex:1}
+.pane.code{flex:none;max-height:100%}
+.col .pane.code{flex:0 1 auto}
+.pane-h{display:flex;justify-content:space-between;align-items:center;font-size:.5rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);background:var(--panel2);padding:.25em .9em;border-bottom:2px solid var(--line)}
+.pane pre{margin:0;padding:.5em .8em;font-size:.82rem;line-height:1.5;color:var(--c-text);overflow:auto;white-space:pre;flex:1;min-height:0}
+.pane iframe{border:0;width:100%;flex:1;min-height:0;background:#fff}
+.pane textarea{flex:1;min-height:0;border:0;outline:0;resize:none;padding:.5em .8em;font-size:.82rem;line-height:1.5;background:var(--code-bg);color:var(--c-text)}
+.cp{border:2px solid var(--line);background:var(--panel);border-radius:.5em;padding:0 .6em;font-size:.5rem;text-transform:none;letter-spacing:0}
+.cp.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.t-tag{color:var(--c-tag);font-weight:800}.t-attr{color:var(--c-attr);font-weight:600}.t-str{color:var(--c-str);font-weight:600}.t-com{color:var(--c-com);font-style:italic}.t-pun{color:var(--c-com)}.t-cssp{color:var(--c-css)}
+.reg{background:rgba(245,158,11,.22);border-left:.25em solid #f59e0b;margin-left:-.8em;padding-left:.55em}
+.hot{background:#ffd43b;color:#14142b!important;border-radius:.2em;box-shadow:0 0 0 .1em #ffd43b;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 .22em #ffd43b66}}
+.balloon{align-self:flex-start;position:relative;background:#ffd43b;color:#14142b;border-radius:1rem;padding:.3em 1em;font-size:.95rem;font-weight:800;margin-top:.5em}
+.balloon::before{content:"";position:absolute;top:-.4em;left:1.4em;border:.45em solid transparent;border-top:0;border-bottom:.45em solid #ffd43b}
+.lbl{font-size:.8rem;font-weight:800;padding:.1em .8em;border-radius:99px;align-self:flex-start}
+.lbl.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.lbl.neu{background:var(--panel2);color:var(--accent)}
+.lbl.good{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+
+/* kontroller */
+.ctrls{display:flex;flex-wrap:wrap;gap:1vh 1.6vw;align-items:center;font-size:.8rem}
+.ctrls label{display:inline-flex;align-items:center;gap:.4em}
+.ctrls input[type=checkbox]{width:1em;height:1em;accent-color:var(--accent)}
+.ctrls input[type=range]{accent-color:var(--accent);width:10em}
+.ctrls input[type=text],.ctrls select{font-size:.75rem;padding:.1em .5em;border:2px solid var(--line);border-radius:.5em;background:var(--panel);color:var(--text)}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:.8em;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:.2em .9em;border-right:2px solid var(--line);font-size:.8rem}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--grad);color:#fff;font-weight:800}
+.pane-h .seg button{font-size:.55rem;padding:0 .7em;text-transform:none;letter-spacing:0}
+.btn{border:2px solid var(--line);background:var(--panel);border-radius:.8em;padding:.2em .9em;font-size:.8rem}
+.btn.pri{background:var(--grad);color:#fff;border:0;font-weight:800}
+
+/* fikir / liste / seçim kartları */
+.cards{flex:1;min-height:0;display:grid;gap:2vw;grid-template-columns:repeat(var(--n,3),1fr);align-items:stretch}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:1.2rem;padding:1.5vh 1.4vw;display:flex;flex-direction:column;justify-content:center;gap:.6vh;text-align:center}
+.card .em{font-size:5rem;line-height:1}
+.card b{font-size:1.5rem}
+.card span{font-size:1.1rem;color:var(--muted)}
+.card code{font-size:1.5rem;color:var(--c-tag);font-weight:800}
+.list{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2vh}
+.list .it{display:flex;align-items:center;gap:1.2vw;font-size:1.15rem;font-weight:600;background:var(--panel);border:2px solid var(--line);border-radius:1.2rem;padding:1.2vh 1.5vw}
+.list .it .em{font-size:2rem}
+.list.bad .it{border-left:.5rem solid var(--bad)}.list.good .it{border-left:.5rem solid var(--ok)}
+code.i{background:var(--panel2);padding:0 .3em;border-radius:.3em;border:1px solid var(--line);color:var(--c-tag);font-weight:700}
+
+/* sayfa haritası */
+.pmap{flex:1;min-height:0;display:grid;gap:.6vh;grid-template-columns:1fr 14vw;grid-template-rows:auto auto 1fr auto;grid-template-areas:"hd hd" "nv nv" "mn sd" "ft ft";padding:.8vh;background:var(--panel2);border-radius:1rem;border:2px solid var(--line)}
+.pmap .z{border:3px dashed var(--line);border-radius:.8rem;padding:.3em .8em;font-weight:800;font-size:.9rem;opacity:.15;transform:scale(.96);transition:all .5s;display:flex;align-items:center}
+.pmap .z.show{opacity:1;transform:none;border-style:solid}
+.z-hd{grid-area:hd;background:#ffe3d6;color:#7c2d12}.z-nv{grid-area:nv;background:#dbe9ff;color:#1e3a8a}.z-mn{grid-area:mn;background:#d9f5de;color:#14532d;flex-wrap:wrap;gap:.5em}.z-sd{grid-area:sd;background:#fff1bd;color:#713f12}.z-ft{grid-area:ft;background:#e7d8ff;color:#4c1d95}
+.pmap.soup .z{background:var(--panel);color:var(--text);border-color:var(--muted)}
+.pmap .z.hl{outline:4px solid var(--accent)}
+.mn-in{display:flex;gap:.5em;width:100%}
+.mn-in span{flex:1;border:3px dashed #2f855a;border-radius:.6rem;padding:0 .5em;font-size:.8rem;background:#ffffffaa;color:#14532d;opacity:.15;transition:opacity .5s}
+.pmap.soup .mn-in span{background:var(--panel);color:var(--text);border-color:var(--muted)}
+
+.tree{font-family:ui-monospace,Consolas,monospace;font-size:.8rem;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:1vh 1vw;overflow:auto;min-height:0}
+.tree div{padding:.05em .5em;border-radius:.4em;white-space:nowrap}
+.tree .f{cursor:pointer}.tree .f:hover{background:var(--panel2)}
+.tree .from{background:#ffd2bd;color:#7c2d12;font-weight:800}.tree .to{background:#bfeccf;color:#14532d;font-weight:800}
+.pathout{font-size:.9rem;padding:.5em .8em;background:var(--code-bg);border:2px solid var(--line);border-radius:1rem;overflow:auto}
+.bars{display:grid;gap:.8vh;font-size:.7rem}
+.bars .row{display:flex;align-items:center;gap:.6em}
+.bars .lab{width:11em;flex:none}
+.bars .bg{flex:1;height:.9em;background:var(--panel2);border-radius:.5em;overflow:hidden;border:1px solid var(--line)}
+.bars .fill{display:block;height:100%;background:var(--muted)}
+.bars .row.pick .fill{background:var(--ok)}.bars .row.pick .lab{font-weight:800;color:var(--ok)}
+.vp{border:3px solid var(--muted);border-radius:1rem;background:var(--panel2);padding:.4em;text-align:center;font-weight:800;font-size:.75rem;transition:width .15s;max-width:100%}
+.mediabox{flex:1;display:grid;place-items:center;background:var(--panel2);text-align:center;padding:.5em;min-height:0}
+.mediabox video,.mediabox audio{max-width:100%;max-height:100%;border-radius:.6em}
+.hintw{font-size:.6rem;color:var(--warn);font-weight:700}
+
+/* uygulama ara slaytları */
+.slide.app{background:linear-gradient(135deg,#0f766e 0%,#0891b2 55%,#2563eb 100%);color:#fff;border-top:.6vh dashed #fde047}
+.slide.app .h{color:#fff}.slide.app .mod{background:#ffffff30;color:#fff}
+.slide.app .body{flex:1;justify-content:center}
+.appbox{display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+@media(max-aspect-ratio:1/1){.appbox{grid-template-columns:1fr}}
+.appbox .c{background:#ffffff1f;border:2px solid #ffffff66;border-radius:1rem;padding:1.2vh 1.2vw;font-size:.95rem}
+.appbox h3{margin:0 0 .3em;font-size:1rem;color:#fde047}.appbox p{margin:0 0 .6em}.appbox ul{margin:0;padding-left:1.2em}.appbox code{color:#fff;font-weight:800}
+.appbtn{align-self:flex-start;background:#fde047;color:#14142b;font-weight:800;font-size:1.05rem;padding:.4em 1.4em;border-radius:1rem;text-decoration:none}
+/* alt çubuk */
+#bottom{position:fixed;inset:auto 0 0 0;height:9vh;display:flex;align-items:center;justify-content:space-between;gap:1vw;padding:0 2vw;background:var(--panel);border-top:2px solid var(--line);z-index:40}
+.nbtn{background:var(--grad);color:#fff;border:0;border-radius:1rem;padding:.25em 1.6em;font-weight:800;font-size:1rem;min-width:7em;height:75%}
+.nbtn:disabled{opacity:.3}
+.sbtn{border:2px solid var(--line);background:var(--panel2);border-radius:1rem;padding:.25em .8em;font-size:.85rem;height:75%}
+#counter{font-size:.9rem;font-weight:700;color:var(--muted);min-width:5em;text-align:center}
+.mid{display:flex;align-items:center;gap:1vw;flex:1;justify-content:center}
+.drawer{position:fixed;top:0;bottom:9vh;left:0;width:min(30rem,92vw);background:var(--panel);border-right:2px solid var(--line);z-index:60;overflow:auto;padding:1vh 1vw;transform:translateX(-105%);transition:transform .3s}
+.drawer.open{transform:none}
+.mi{display:flex;gap:.6em;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:.25em .3em;font-size:.65rem}
+.mi:hover{background:var(--panel2)}.mi.cur{background:var(--panel2);font-weight:800;color:var(--accent)}
+.mi .n{width:2em;color:var(--muted)}
+.mh{font-size:.55rem;font-weight:800;text-transform:uppercase;color:var(--muted);margin:.8em 0 .1em}
+@media(prefers-reduced-motion:reduce){.slide{transition:none}.hot{animation:none}}
+
+.try{flex:none;background:color-mix(in srgb,var(--warn) 16%,var(--panel));border:2px solid var(--warn);border-radius:1rem;padding:.35em 1em;font-size:.85rem}
+.flow{flex:1;min-height:0;position:relative;display:flex;justify-content:space-between;align-items:stretch;padding:1.5vh 2vw;background:var(--panel2);border:2px solid var(--line);border-radius:1rem}
+.fbox{width:34%;background:var(--panel);border:3px solid var(--line);border-radius:1rem;padding:.5em .8em;transition:border-color .4s,box-shadow .4s;overflow:auto}
+.fbox.act{border-color:var(--accent);box-shadow:0 0 0 .25em color-mix(in srgb,var(--accent) 25%,transparent)}
+.fbox h4{margin:0 0 .3em;font-size:.8rem;color:var(--accent)}
+.fbox .fl,.fbox .fr{font-size:.85rem}
+.fpk{position:absolute;top:50%;left:18%;transform:translate(-50%,-50%);background:#ffd43b;color:#14142b;border-radius:.8rem;padding:.25em .8em;font-weight:800;font-size:.8rem;transition:left 1s ease,opacity .4s;white-space:nowrap;box-shadow:0 3px 10px #0004;z-index:2}
+.fcap{flex:none;font-size:1rem;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em 1em}
+.addr{font-family:ui-monospace,Consolas,monospace;font-size:.85rem;padding:.5em .8em;overflow:auto;word-break:break-all}
+.addr mark{background:#ffd43b;color:#14142b;border-radius:.2em;padding:0 .2em}
+.why{font-size:.85rem;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em .9em}
+.hintbox{flex:none;font-size:.9rem;background:var(--panel);border:2px solid var(--accent);border-radius:1rem;padding:.3em 1em}
+
+/* ek bileşenler */
+:root{--u:.055rem}
+.bxd{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto;padding:1vh;background:var(--panel2)}
+.ly{transition:background .5s,border-color .5s,padding .3s,border-width .3s;box-sizing:content-box}
+.ly-m{background:#f9cc9d}
+.ly-b{background:#fddc69;border-style:solid;border-color:#c79100}
+.ly-p{background:#c1e1a6}
+.ly-c{background:#8ec5f0;color:#0b3a66;display:grid;place-items:center;font-size:.7rem;font-weight:800;text-align:center;transition:width .3s,height .3s,background .5s}
+.ly.off{background:transparent!important;border-color:transparent!important}
+.ly-c.off{color:transparent}
+.legend{font-size:.8rem;display:grid;gap:.3em;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em .9em}
+.legend i{display:inline-block;width:1.1em;height:.8em;border-radius:.2em;vertical-align:middle;border:1px solid #0003}
+.legend .tot{border-top:1px solid var(--line);padding-top:.3em}
+.anat{font-family:ui-monospace,Consolas,monospace;font-size:1.7rem;line-height:1.6;background:var(--code-bg);border:2px solid var(--line);border-radius:1rem;padding:.6em .9em}
+.ap{cursor:pointer;border-radius:.2em;padding:0 .05em;border-bottom:3px dotted var(--muted)}
+.ap:hover{background:var(--panel2)}.ap.on{background:#ffd43b;color:#14142b;border-bottom-color:transparent}
+.sbox{flex:1;min-height:0;overflow:auto;background:#fff;color:#14183a;font-family:system-ui,Arial,sans-serif;font-size:.8rem;padding:.4em .6em}
+.sbox h1{font-size:1.3rem;margin:.2em 0}.sbox nav a{margin-right:.8em}.sbox p,.sbox ul{margin:.3em 0}
+.rules{display:grid;gap:.4em;padding:.6em .8em;background:var(--panel)}
+.ru{display:flex;align-items:center;gap:.5em;padding:.25em .5em;border:2px solid var(--line);border-radius:.7em;font-size:.8rem}
+.ru small{color:var(--muted);margin-left:auto}.ru .win{display:none;background:var(--ok);color:#fff;border-radius:.5em;padding:0 .5em;font-weight:800;font-size:.65rem}
+.ru.w{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--panel))}.ru.w .win{display:inline}
+.bsb{flex:1;display:flex;flex-direction:column;justify-content:center;gap:.5em;padding:.5em .8em;background:var(--panel2);overflow:auto}
+.rul{height:calc(10 * var(--u));background:gray;border-radius:.2em;min-height:6px}
+.bxx{background:lightblue;color:#0b2a4a;font-weight:800;text-align:left}
+.bsr{font-weight:600;text-transform:none;letter-spacing:0}
+.pane textarea{resize:vertical}
+.chgmsg{flex:1;text-align:center;color:#0b8a45;font-weight:800;text-transform:none;letter-spacing:0;font-size:.5rem;padding:0 .5em}
+.chgmsg.rem{color:#d63a3f}
+.chgl{background:rgba(16,185,129,.22);border-left:.25em solid #10b981;margin-left:-.8em;padding-left:.55em;animation:chgfl 1.6s ease-out}
+@keyframes chgfl{0%{background:rgba(16,185,129,.7)}100%{background:rgba(16,185,129,.22)}}
+
+.plus{display:inline-block;font-size:.85em;font-weight:800;background:color-mix(in srgb,var(--accent2) 22%,transparent);border:1px solid var(--accent2);border-radius:99px;padding:0 .6em;margin-right:.3em}
+.rl{display:block;margin-left:-.8em;padding-left:.55em;border-left:.25em solid transparent;white-space:pre;cursor:default}
+.rl.on{background:rgba(245,158,11,.22);border-left-color:#f59e0b}
+.rl.hv{background:rgba(37,99,235,.22);border-left-color:#2563eb}
+.tree .f.tr-sel{background:#bfdbfe;color:#14142b;font-weight:800}
+.tree .f.tr-par{background:#fed7aa;color:#14142b}
+.tree .f.tr-ch{background:#bbf7d0;color:#14142b}
+.tree .f.tr-gc{background:#dcfce7;color:#14142b}
+.tree .f.tr-sib{background:#e9d5ff;color:#14142b}
+.tree .f.tr-m{outline:3px solid #f59e0b;outline-offset:-2px}
+.exl{flex:1;min-height:0;display:grid;gap:1.2vh;overflow:auto;align-content:start}
+.exr{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em 1em;font-size:.85rem}
+.exg{font-weight:800;color:var(--accent)}
+.ext{margin:.2em 0}
+.exr details{margin:.2em 0}.exr summary{cursor:pointer;font-weight:700}
+.exh{padding:.3em .8em;background:var(--panel2);border-radius:.5em}
+.exs{margin:.3em 0;padding:.5em .8em;background:var(--code-bg);border:2px solid var(--line);border-radius:.6em;font-size:.75rem;overflow:auto;color:var(--c-text)}
+.slide.app .appbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.4vw;flex:1;min-height:0;overflow:hidden}
+.slide.app .appbox .c1,.slide.app .appbox .c2{display:flex;flex-direction:column;gap:1vh;min-height:0;min-width:0}
+.slide.app .appbox .c{font-size:.72rem;line-height:1.3;padding:.7vh .9vw;overflow:auto;min-height:0}
+.slide.app .appbox .c1 .c:last-child{flex:1}
+.slide.app .appbox h3{font-size:.8rem}.slide.app .appbox p{margin:0 0 .3em}.slide.app .appbox li{margin:.1em 0}
+.appprev{flex:1;min-height:0;display:flex}
+.appprev .pane{flex:1;color:var(--text)}.appprev .pane-h{color:#14183a}
+.slide.app .h{font-size:1.35rem}
+@media(max-aspect-ratio:1/1){.slide.app .appbox{grid-template-columns:1fr;overflow:visible}.appprev{min-height:40vh}.slide.app .appbox .c{overflow:visible}}
+
+/* C2: gerçek sayfa maketleri */
+.usebar{font-size:.8rem;background:color-mix(in srgb,#f59e0b 16%,transparent);border-left:.3em solid #f59e0b;padding:.25em .8em;border-radius:.5em}
+.infobar{font-size:.75rem;color:var(--muted);min-height:1.4em}
+.infobar b{color:var(--accent)}
+.cr.site{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.cr.site .pane{min-height:0;max-height:100%}
+.mockwrap{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-start;overflow:auto;background:#eef0f7}
+.mockbox{position:relative;flex:none}
+.mockbox iframe{position:absolute;left:0;top:0;transform-origin:0 0;background:#fff;flex:none;border:0}
+.sl{display:block;margin-left:-.8em;padding-left:.55em;border-left:.25em solid transparent;cursor:default}
+.sl.on{background:rgba(245,158,11,.22);border-left-color:#f59e0b}
+.sl.hv{background:rgba(37,99,235,.22);border-left-color:#2563eb}
+.mx{border-collapse:collapse;font-size:.7rem;width:100%}
+.mx th,.mx td{border:1px solid var(--line);padding:.2em .5em;text-align:center}
+.mx th{background:var(--panel2)}.mx td:first-child{text-align:left;font-family:ui-monospace,Consolas,monospace;font-weight:800;color:var(--c-tag)}
+.mx td.y{background:color-mix(in srgb,var(--ok) 22%,transparent);font-weight:800}
+.mx td.z{color:var(--bad);font-weight:800}
+.tblwrap{flex:1;min-height:0;overflow:auto;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:1vh 1vw}
+.fnote{font-size:.7rem;color:var(--muted)}
+@media(max-aspect-ratio:1/1){.cr.site{grid-template-columns:minmax(0,1fr);flex:none}.mockwrap{min-height:45vh}.ctrls .seg{flex-wrap:wrap}.slide .body,.usebar,.infobar{min-width:0;max-width:100%}.ctrls{max-width:100%}}
+@media(min-aspect-ratio:1/1){.cr.site{grid-template-columns:minmax(0,2.3fr) minmax(0,1fr)}.cr.site.vm,.cr.site.vk{grid-template-columns:minmax(0,1fr)}}
+.slide.sitesl{gap:.8vh}.slide.sitesl .h{font-size:1.35rem}.slide.sitesl .say{font-size:.72rem;line-height:1.3}
+.usebar{font-size:.72rem}.infobar{font-size:.68rem}.cr.site .pane pre{font-size:.62rem}.slide.sitesl .ctrls{font-size:.7rem}.slide.sitesl .seg button{font-size:.7rem}
+.pane pre,.pane textarea{font-size:.8rem}
+.cr.one .pane pre{font-size:.9rem}
+.defbox{flex:1;display:flex;flex-direction:column;justify-content:center;gap:3vh}
+.defbig{font-size:1.45rem;font-weight:600;background:var(--panel);border:2px solid var(--line);border-left:.5rem solid var(--accent);border-radius:1rem;padding:.6em 1em}
+.defrow{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5vw}
+.defrow>div{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.5em .8em;font-size:1.05rem;font-weight:700}
+.dk{display:block;font-size:.75rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.defnote{font-size:.95rem;color:var(--muted)}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:.95rem;background:var(--panel);border:2px solid var(--line);border-radius:1rem;overflow:hidden;margin:auto 0}
+.tbl th,.tbl td{padding:.45em .7em;border-bottom:2px solid var(--line);text-align:left;vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl th{background:var(--panel2);color:var(--accent);font-size:1rem}
+.tbl td:first-child{font-weight:800;color:var(--muted);white-space:nowrap}
+.tbl code{color:var(--c-tag);font-weight:700}
+.okb{background:color-mix(in srgb,var(--ok) 25%,var(--panel))!important;border-color:var(--ok)!important}
+.nob{background:color-mix(in srgb,var(--bad) 22%,var(--panel))!important;border-color:var(--bad)!important}
+.qz{flex:1;display:grid;gap:2vh;align-content:center}
+.qc{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.6em 1em;display:flex;flex-direction:column;gap:.6vh}
+.qq{font-size:1.05rem;font-weight:700}
+.qo{display:grid;grid-template-columns:1fr 1fr;gap:.6vh 1vw}
+.qb{text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:.7em;padding:.25em .7em;font-size:.88rem}
+.qb b{color:var(--accent);margin-right:.3em}
+.qa{font-size:.88rem;min-height:1.3em;color:var(--muted)}
+.qz.n1 .qq{font-size:1.25rem}.qz.n1 .qb{font-size:1.05rem;padding:.6em .9em}.qz.n1 .qa{font-size:1rem}
+.ozet{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.5vw;align-items:stretch}
+.oz{background:var(--panel);border:2px solid var(--line);border-top:.5rem solid var(--accent);border-radius:1rem;padding:.7em .9em;display:flex;flex-direction:column;gap:.6em;font-size:.95rem;justify-content:center}
+.oz h4{margin:0;font-size:1.15rem;color:var(--accent)}
+.oz code{color:var(--c-tag);font-weight:800}
+.oz.o2{border-top-color:var(--accent2)}.oz.o3{border-top-color:var(--pink)}
+.sozluk{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vh 1.2vw;align-content:center}
+.sozluk>div{background:var(--panel);border:2px solid var(--line);border-radius:.8rem;padding:.35em .7em;font-size:.82rem;color:var(--muted)}
+.sozluk b{display:block;font-size:.95rem;color:var(--text)}
+.kapanis{flex:1;display:grid;grid-template-columns:1fr 1.3fr;gap:2vw;align-items:center}
+.kc{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.8em 1em;display:flex;flex-direction:column;gap:.6em;font-size:.95rem}
+.kc h4{margin:0;font-size:1.15rem;color:var(--accent)}
+.kc.nx{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
+.kc code{color:var(--c-tag);font-weight:700}
+.slide.app .appbox .c{font-size:.74rem}
+.slide.app .kn{display:flex;flex-wrap:wrap;gap:.4em}
+.slide.app .kn span{background:#ffffff26;border-radius:.5em;padding:.1em .5em}
+.slide.app .appbox .c2 .knw{flex:none}
+.slide.app .appbtn{font-size:.9rem}
+.exr{font-size:.9rem}.exs{font-size:.8rem}
+.list .it{font-size:1.05rem}
+.pane-h,.cp{font-size:.62rem}
+.pane-h .seg button{font-size:.62rem}
+.mockwrap{align-items:center}
+
+.slide.app .appbox .c{font-size:.84rem}.slide.app .appbox h3{font-size:.9rem}
+/* ===== U4 S4 · konuya özel ===== */
+.defbig code,.defnote code,.defrow code{color:var(--c-tag);font-weight:800}
+.cr .pane pre{font-size:.8rem}
+.duo{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+.duo .col{min-height:0}.duo .pane{flex:1}
+.hesap{font-size:1.05rem;font-weight:700;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.45em 1em;line-height:1.45}
+.hesap b{color:var(--pink)}.hesap code{color:var(--c-tag)}
+.adno{font-size:.8rem;font-weight:800;color:var(--muted)}
+/* demo sahnesi (beyaz sayfa) */
+.stg{position:relative;background:#fff;color:#14183a;border:2px solid var(--line);border-radius:1rem;padding:1.2vh 1.2vw;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:.95rem;line-height:1.45;min-height:0;min-width:0}
+.stg small{font-size:.8em}
+/* akış */
+.akw h3{margin:.2em 0;font-size:1.3rem}.akw p{margin:.3em 0}
+.ak{visibility:hidden;outline:3px solid transparent;outline-offset:2px;border-radius:.2em;position:relative}
+.ak.gor{visibility:visible}
+h3.ak.gor,p.ak.gor,div.ak.gor{outline-color:#93c5fd;background:#eff6ff}
+b.ak.gor,span.ak.gor{outline-color:#fdba74;background:#fff7ed}
+.ak.su{outline-width:5px;outline-color:#2563eb!important}
+b.ak.su,span.ak.su{outline-color:#ea580c!important}
+.akw div.ak{padding:.2em .3em;margin-top:.3em}
+/* float / clear */
+.fimg{width:8em;height:4.6em;background:linear-gradient(135deg,#2f855a,#1e3a5f);color:#fff;font-weight:800;border-radius:.5em;padding:.3em .5em;box-sizing:border-box;margin:.2em 1em .3em 0}
+.fimg.uzun{float:left;height:7.4em}
+.fp{margin:0}
+.fkut{float:right;width:7em;height:3.2em;background:#fde68a;color:#713f12;font-weight:800;border-radius:.5em;padding:.3em .5em;box-sizing:border-box;margin:.2em 0 .3em 1em}
+.kp{margin:.2em 0}
+.fh{margin:.3em 0;padding:.15em .5em;background:#e0e7ff;border:3px solid #4f46e5;border-radius:.4em;color:#312e81}
+/* iskelet */
+.isk{display:block;padding:1vh 1vw}
+.isk>div{box-sizing:border-box;padding:.25em .5em;font-weight:800;font-size:.85rem;border:2px solid #0003}
+.i-u{background:#fca5a5}.i-s,.i-g{background:#99f6e4}.i-o{background:#fff}.i-a{background:#cbd5e1}
+.isc .sl{display:block;padding-left:.55em}.isc .sl.sil{opacity:.3}
+/* taşma */
+.tsw{display:block}
+.ts{float:left;height:3.6em;background:#99f6e4;border:2px solid #0f766e;font-weight:800;font-size:.85rem;outline:0}
+.ts.to{background:#fef3c7;border-color:#b45309}
+.ta{clear:both;background:#cbd5e1;padding:.2em .5em;font-weight:800;font-size:.85rem}
+/* koordinatlar */
+.koordw{flex:1;min-height:0;display:grid;grid-template-columns:1.2fr 1fr;gap:2vw;align-items:center}
+.koord{position:relative;height:100%;max-height:55vh;background:#fff;border:3px solid var(--muted);border-radius:.6rem;color:#14183a}
+.k0{position:absolute;left:.3em;top:.2em;font-size:.8rem;font-weight:800;color:#b91c1c}
+.k0::before{content:"";position:absolute;left:-.55em;top:-.45em;width:.7em;height:.7em;background:#b91c1c;border-radius:50%}
+.kbx{position:absolute;left:32%;top:34%;width:36%;height:32%;background:#fde68a;border:3px solid #b45309;display:grid;place-items:center;font-weight:800;font-size:1.1rem}
+.koord .ka{position:absolute;font-style:normal;font-weight:800;font-size:.85rem;color:#1d4ed8}
+.koord .kt{left:50%;top:0;height:34%;border-left:3px dashed #1d4ed8;padding:.4em .3em}
+.koord .kl{top:50%;left:0;width:32%;border-top:3px dashed #1d4ed8;padding:.1em .4em}
+.koord .kr{top:58%;right:0;width:32%;border-top:3px dashed #1d4ed8;padding:.1em .4em;text-align:right}
+.koord .kb{left:58%;bottom:0;height:34%;border-left:3px dashed #1d4ed8;padding:.4em .3em;display:flex;align-items:flex-end}
+/* position oyun alanı */
+.pos{padding:3.2em 1em 1em;overflow:visible}
+.p0{position:absolute;left:.4em;top:.3em;font-size:.8rem;font-weight:800;color:#b91c1c}
+.pk{display:inline-block;width:4.4em;height:4.4em;margin:.2em;background:lightskyblue;border:2px solid #000;font-weight:800;font-size:.9rem;padding:.2em;box-sizing:border-box;vertical-align:top}
+.pk.k3{background:#fbbf24;z-index:2}
+.pgh{position:absolute;border:3px dashed #b45309;border-radius:.2em;pointer-events:none}
+.pmk{position:absolute;border-top:3px dashed #dc2626;border-right:3px dashed #dc2626;pointer-events:none;box-sizing:border-box}
+.pmk::before{content:"";position:absolute;left:-.4em;top:-.45em;width:.7em;height:.7em;background:#dc2626;border-radius:50%}
+/* absolute referansı */
+.abp{padding:1em}
+.abp.ref{outline:4px dashed #dc2626;outline-offset:-6px}
+.abk{width:60%;margin:2.6em auto 0;background:#f0fdf4;border:3px solid #15803d;border-radius:.6em;padding:.5em;font-size:.95rem}
+.abk.ref{outline:4px dashed #dc2626;outline-offset:4px}
+.abf{height:5em;background:linear-gradient(135deg,#2f855a,#1e3a5f);color:#fff;font-weight:800;border-radius:.4em;padding:.3em .5em;margin-bottom:.3em}
+.abr{position:absolute;top:8px;right:8px;background:crimson;color:#fff;font-weight:800;padding:.1em .6em;border-radius:.6em;font-size:.85rem}
+/* kaydırma maketi */
+.tar{display:flex;flex-direction:column;border:3px solid var(--muted);border-radius:.8rem;min-height:0;background:#fff}
+.tbar{border-radius:.6rem .6rem 0 0;display:flex;align-items:center;gap:.4em;background:#e2e8f0;padding:.25em .6em;color:#334155;font-size:.8rem;font-weight:700}
+.tbar i{width:.7em;height:.7em;border-radius:50%;background:#94a3b8}
+.tbar span{margin-left:.6em;background:#fff;border-radius:.6em;padding:0 .8em}
+.vpt{position:relative;flex:1;min-height:0;clip-path:inset(0);color:#14183a;font-family:system-ui,Arial,sans-serif}
+.kr0{position:absolute;left:0;right:0;display:flex;align-items:center;overflow:clip;padding:0 1em;font-size:.85rem;box-sizing:border-box}
+.vpt .kh{background:#14532d;color:#fde68a;font-weight:800;font-size:1.1rem}
+.vpt .km{background:#1f2937;color:#fff;font-weight:700}
+.vpt .kt{background:#fff}
+.vpt .kc{left:1em;right:35%;background:linear-gradient(135deg,#2f855a,#1e3a5f);color:#fff;font-weight:800;border-radius:.5em}
+.vpt .kmap{background:#bbf7d0;color:#14532d}
+.vpt .kf{background:#1f2937;color:#e5e7eb}
+.krz{position:absolute;top:.4em;right:.4em;background:crimson;color:#fff;font-size:.75rem;padding:0 .5em;border-radius:.5em}
+.krez{position:absolute;right:.8em;display:flex;align-items:center;padding:0 1em;background:#ea580c;color:#fff;font-weight:800;border-radius:1em;font-size:.85rem;box-shadow:2px 3px 6px #0005;z-index:5}
+/* z-index */
+.zs{perspective:900px;padding:0}
+.zin{position:absolute;inset:0;z-index:0;background:#f1f5f9;border-radius:1rem;transition:transform .5s;transform-style:preserve-3d}
+.zin.d3{transform:rotateY(38deg) rotateX(12deg) scale(.85)}
+.zc{position:absolute;padding:.5em .7em;border:3px solid #0006;border-radius:.6em;font-weight:800;font-size:1rem;transition:transform .5s;box-shadow:0 3px 10px #0003}
+.zc small{display:block;font-weight:700;font-size:.8rem}
+.zh{left:6%;top:12%;width:46%;height:58%;background:#86efac}
+.zr{left:36%;top:38%;width:34%;height:30%;background:#fda4af}
+.zd{left:50%;top:18%;width:42%;height:34%;background:#fde68a}
+/* overflow */
+.ovw{display:flex;flex-direction:column;gap:.6em}
+.ovt{font-size:1rem}
+.ovb{position:relative;height:7em;width:80%;border:3px solid #15803d;border-radius:.5em;background:#f0fdf4;flex:none}
+.ovb.kes{clip-path:inset(0 round .5em)}
+.ovi{position:absolute;left:0;right:0;top:0;padding:.2em .5em}
+.ovi p{margin:.3em 0;background:#fff;border:1px solid #bbf7d0;border-radius:.4em;padding:.15em .5em}
+.ovs{position:absolute;right:.2em;top:.2em;bottom:.2em;width:.7em;background:#e2e8f0;border-radius:.4em}
+.ovs i{position:absolute;left:0;right:0;background:#64748b;border-radius:.4em}
+.ova{margin-top:auto;background:#1f2937;color:#e5e7eb;padding:.3em .7em;border-radius:.4em;font-size:.9rem}
+/* F12 */
+.f12{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.15fr;gap:2vw;align-items:center}
+.dtp{background:#fff;color:#1e293b;border:2px solid var(--line);border-radius:.8rem;font-family:ui-monospace,Consolas,monospace;font-size:.85rem;overflow:hidden}
+.dth{background:#e2e8f0;padding:.3em .8em;font-weight:800;font-family:system-ui,Arial,sans-serif}
+.dtr{padding:.5em .8em;border-bottom:1px solid #e2e8f0}
+.dtr b{color:#9d174d}
+.dtr label{display:block;padding-left:1.2em}
+.dtr label.off{color:#64748b}
+.f12 .list{gap:1.4vh}.f12 .list .it{font-size:.95rem;padding:.8vh 1vw}
+.ozet .oz span{line-height:1.35}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<div id="stage"></div>
+<div id="menu" class="drawer"></div>
+<div id="bottom">
+  <button class="sbtn" id="bMenu" title="Slayt listesi (M)">&#9776;</button>
+  <div class="mid">
+    <button class="nbtn" id="prev">&larr; Geri</button>
+    <div id="counter"></div>
+    <button class="nbtn" id="next">İleri &rarr;</button>
+  </div>
+  <button class="sbtn" id="bTheme" title="Tema (T)">&#9680;</button>
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function escA(s){return esc(s).replace(/"/g,'&quot;')}
+const TIMERS=[];
+function clearTimers(){while(TIMERS.length)clearInterval(TIMERS.pop())}
+
+/* ---------- kod renklendirme ---------- */
+function hlCSS(css){
+  return esc(css).replace(/([^{}]+)\{([^{}]*)\}/g,(m,sel,body)=>(sel.match(/^\s*/)[0])+'<span class="t-tag">'+sel.replace(/^\s+/,'').replace(/\s+$/,'')+'</span>'+(sel.match(/\s*$/)[0])+'{'+body.replace(/([a-z-]+)(\s*:\s*)([^;]+)(;?)/g,(x,p,c,v,s)=>'<span class="t-cssp tk" data-k="c:'+p+'">'+p+'</span>'+c+'<span class="t-str">'+v+'</span>'+s)+'}');
+}
+function hl2(code){
+  const parts=[];let i=0;
+  const re=/(<!--[\s\S]*?-->)|<(\/?)([a-zA-Z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;let m;
+  while((m=re.exec(code))){
+    parts.push(esc(code.slice(i,m.index)));
+    if(m[1]){parts.push('<span class="t-com">'+esc(m[1])+'</span>');i=re.lastIndex;continue}
+    let a=m[4],self='';
+    if(/\/\s*$/.test(a)){self='/';a=a.replace(/\/\s*$/,'')}
+    const nm=m[3].toLowerCase();
+    const at=a.replace(/([^\s=]+)(?:(=)("[^"]*"|'[^']*'|[^\s]+))?/g,(x,n,e,v)=>'<span class="t-attr tk" data-k="a:'+escA(n)+'">'+esc(n)+'</span>'+(v?'<span class="t-pun">'+esc(e)+'</span><span class="t-str tk" data-k="a:'+escA(n)+'">'+esc(v)+'</span>':''));
+    parts.push('<span class="t-pun">&lt;'+esc(m[2])+'</span><span class="t-tag tk" data-k="t:'+nm+'">'+m[3]+'</span>'+at+'<span class="t-pun">'+self+'&gt;</span>');
+    i=re.lastIndex;
+    if(nm==='style'&&!m[2]){const e=code.indexOf('</style>',i);if(e>-1){parts.push(hlCSS(code.slice(i,e)));i=e;re.lastIndex=e}}
+  }
+  parts.push(esc(code.slice(i)));
+  return parts.join('');
+}
+function copyText(t,btn){
+  const done=()=>{const o=btn.textContent;btn.textContent='Kopyalandı';btn.classList.add('ok');setTimeout(()=>{btn.textContent=o;btn.classList.remove('ok')},1200)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fb);else fb();
+  function fb(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done()}
+}
+
+/* ---------- sonuç penceresi ---------- */
+function pageCss(mode,fs){
+  if(mode==='raw')return '<style>body{font:'+fs+'vw/1.45 system-ui,"Segoe UI",Arial,sans-serif;color:#14183a;background:#fff}img{max-width:100%}</style>';
+  const base=`body{font:${fs}vw/1.4 system-ui,"Segoe UI",Arial,sans-serif;margin:0;color:#14183a;background:#fff;scroll-behavior:smooth}img{max-width:100%}`+
+  `label{display:block;font-weight:700;margin:.35em 0 .1em}input,select,textarea,button{font:inherit;padding:.15em .4em;margin:.1em 0;max-width:100%}input[type=checkbox],input[type=radio]{padding:0;margin:.1em .4em .1em 0}label>input{font-weight:400}`+
+  `button{background:#6d4aff;color:#fff;border:0;border-radius:.4em;padding:.25em .9em;font-weight:700;cursor:pointer}button[type=reset]{background:#6b7390}`+
+  `fieldset{border:1px solid #aab2d6;border-radius:.5em;margin:.4em 0;padding:.2em .7em}legend{font-weight:800;color:#5b36f2;padding:0 .3em}`+
+  `a.dugme,button.dugme{display:inline-block;background:#6d4aff;color:#fff;padding:.25em .9em;border-radius:.5em;border:0;text-decoration:none;font:inherit;font-weight:700}`+
+  `:target{background:#fff3b0!important}.sol{color:#8a90ab;font-weight:400}`;
+  if(mode==='plain')return '<style>'+base+'body{margin:.5em}h2{margin:.15em 0;font-size:1.3em}p{margin:.15em 0}a{color:#5b36f2}</style>';
+  return '<style>'+base+`body{background:#f3f4fb}header,.ust{background:linear-gradient(135deg,#6d4aff,#a14bff);color:#fff;padding:.4em .8em}header h1{margin:0;font-size:1.4em;font-weight:800}header p{margin:0}nav{background:#fff;padding:.3em .8em;border-bottom:1px solid #e2e6f3}nav a{margin-right:.7em}a{color:#6d4aff;font-weight:700}main{display:block;padding:.2em .6em}section,article,details,.kart{background:#fff;border-radius:.5em;padding:.3em .7em;margin:.3em 0;box-shadow:0 1px 5px #0002}h2,h3{margin:.1em 0;font-size:1.15em}p{margin:.1em 0}aside{background:#fff4c9;margin:.3em .6em;padding:.3em .7em;border-radius:.5em}footer{background:#232846;color:#cfd4ef;padding:.4em .8em;font-size:.85em}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:.1em .5em}</style>`;
+}
+const RUN_JS='<script>(function(){'+
+ 'var t;function toast(m){var d=document.getElementById("__t");if(!d){d=document.createElement("div");d.id="__t";d.style.cssText="position:fixed;left:.4em;right:.4em;bottom:.4em;background:#232846;color:#fff;padding:.4em .7em;border-radius:.5em;font:700 12px/1.3 system-ui,Arial;z-index:9;box-shadow:0 2px 8px #0006";document.body.appendChild(d)}d.textContent=m;d.style.display="block";clearTimeout(t);t=setTimeout(function(){d.style.display="none"},3500)}'+
+ 'document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");if(!a)return;var h=a.getAttribute("href");if(h===null){toast("href yok: bu bir bağlantı değil, tıklayınca bir şey olmaz");e.preventDefault();return}if(h.charAt(0)==="#"&&h.length>1)return;e.preventDefault();'+
+ 'var m;if(/^mailto:/.test(h))m="E-posta programı açılırdı: "+h.slice(7);else if(/^tel:/.test(h))m="Telefon araması başlardı: "+h.slice(4);else if(a.hasAttribute("download"))m="Dosya indirilirdi: "+h;else m="Giderdi: "+h+(a.getAttribute("target")==="_blank"?" (YENİ sekmede)":" (aynı sekmede)");toast(m)},true);'+
+ 'document.addEventListener("submit",function(e){e.preventDefault();var f=e.target,d=new FormData(f),s=[];d.forEach(function(v,k){s.push(k+"="+(v&&v.name!==undefined?v.name:v))});var o=document.getElementById("__out");if(!o){o=document.createElement("pre");o.id="__out";o.style.cssText="background:#e8f8ee;color:#064;padding:.4em;border-radius:.4em;font:700 .85em ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:.3em .6em";f.parentNode.insertBefore(o,f.nextSibling)}o.textContent="Sunucuya giden: "+(s.join("&")||"(hiçbir şey: alanlarda name yok ya da hepsi boş)")},true);'+
+ '})()<\/script>';
+function runDoc(code,o){
+  const ol=o.outline?'<style>'+o.outline+'{outline:.2em dashed #f59e0b!important;outline-offset:-.1em;box-shadow:0 0 0 .3em #f59e0b66!important}</style>':'';
+  const sc=o.outline?'<script>try{var e=document.querySelector('+JSON.stringify(o.outline)+');if(e)e.scrollIntoView({block:"center"})}catch(x){}<\/script>':'';
+  return '<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">'+pageCss(o.css||'club',o.fs||3)+ol+'</head><body>'+prepImg(code)+RUN_JS+sc+(o.js?'<script>'+o.js+'<\/script>':'')+'</body></html>'}
+/* "Özellik yok / var" önce-sonra düğmesi */
+function ctl(html){const d=document.createElement('div');d.className='ctrls';d.innerHTML=html;return d}
+function offSeg(host,before,apply){
+  const c=ctl('<div class="seg"><button data-v="0">Özellik yok</button><button data-v="1" class="on">Özellik var</button></div>');
+  host.insertBefore(c,before||null);
+  $$('button',c).forEach(x=>x.onclick=()=>{$$('button',c).forEach(y=>y.classList.remove('on'));x.classList.add('on');apply(x.dataset.v==='1')});
+}
+
+/* ---------- kod/sonuç parçaları ---------- */
+function mkPane(code,o){
+  o=o||{};
+  const p=document.createElement('div');p.className='pane code';
+  p.innerHTML='<div class="pane-h"><span>'+esc(o.name||'Kod')+'</span><span class="chgmsg"></span><button class="cp">Kopyala</button></div>';
+  const pre=document.createElement('pre');p.appendChild(pre);
+  const msg=$('.chgmsg',p);let msgT=null;
+  const ta=document.createElement('textarea');ta.spellcheck=false;ta.style.display='none';p.appendChild(ta);
+  let cur=code,edit=false,onChange=null,first=true;
+  /* o.band: {s:'başlangıç satırı regex', e:'bitiş satırı regex (yoksa tek satır)'} ya da dizi */
+  const bands=()=>{const L=cur.split('\n'),R=[];
+    [].concat(o.band||[]).forEach(b=>{const rs=new RegExp(b.s);const a=L.findIndex(l=>rs.test(l));if(a<0)return;let z=a;
+      if(b.e){const re=new RegExp(b.e);for(let j=a;j<L.length;j++)if(re.test(L[j])){z=j;break}}
+      R.push([a,z])});
+    return R};
+  /* önceki ve yeni kod arasındaki değişen satır aralığı */
+  const diff=(a,b)=>{const A=a.split('\n'),B=b.split('\n');let s=0;while(s<A.length&&s<B.length&&A[s]===B[s])s++;let e=0;while(e<A.length-s&&e<B.length-s&&A[A.length-1-e]===B[B.length-1-e])e++;return {s:s,add:B.length-s-e,rem:A.length-s-e}};
+  const render=(prev)=>{
+    const keep=pre.scrollTop,keepL=pre.scrollLeft;
+    let h=(o.lang==='css'&&typeof hlCSS==='function')?hlCSS(cur):hl2(cur);
+    const R=bands();let D=null;
+    if(prev!=null&&prev!==cur){D=diff(prev,cur);if(!D.add&&!D.rem)D=null}
+    const isB=i=>R.some(r=>i>=r[0]&&i<=r[1]),isC=i=>D&&D.add>0&&i>=D.s&&i<D.s+D.add;
+    if(R.length||(D&&D.add>0)){const Ls=h.split('\n');h=Ls.map((l,i)=>{const c=(isB(i)?'reg ':'')+(isC(i)?'chgl':'');return c?'<span class="'+c.trim()+'" style="display:block">'+(l||' ')+'</span>':l+(i<Ls.length-1?'\n':'')}).join('')}
+    pre.innerHTML=h;(o.hl||[]).forEach(k=>$$('.tk[data-k="'+k+'"]',pre).forEach(x=>x.classList.add('hot')));
+    if(first){first=false;const r=$('.reg',pre);if(r)pre.scrollTop=Math.max(0,r.offsetTop-pre.clientHeight/3)}
+    else{pre.scrollTop=keep;pre.scrollLeft=keepL}
+    clearTimeout(msgT);
+    if(D){const t=D.add>0?'+ '+D.add+' satır eklendi (satır '+(D.s+1)+(D.add>1?'-'+(D.s+D.add):'')+', yeşil)':'− '+D.rem+' satır çıkarıldı (satır '+(D.s+1)+' civarı)';msg.textContent=t;msg.classList.toggle('rem',D.add===0);msgT=setTimeout(()=>{msg.textContent=''},7000)}
+    else msg.textContent='';
+  };
+  render();
+  $('.cp',p).onclick=e=>copyText(cur,e.target);
+  if(o.edit){
+    const b=document.createElement('button');b.className='cp';b.textContent='✎ Düzenle';$('.pane-h',p).insertBefore(b,$('.cp',p));
+    b.onclick=()=>{edit=!edit;
+      if(edit){
+        const rem=parseFloat(getComputedStyle(document.documentElement).fontSize)||16;
+        const ph=Math.max(p.getBoundingClientRect().height,13*rem);
+        p.style.minHeight=ph+'px';
+        ta.value=cur;ta.style.display='block';ta.style.flex='1 1 auto';ta.style.minHeight=(ph-2*rem)+'px';
+        const st=pre.scrollTop;pre.style.display='none';ta.scrollTop=st;b.textContent='✓ Bitti'}
+      else{const st=ta.scrollTop;cur=ta.value;ta.style.display='none';p.style.minHeight='';pre.style.display='block';b.textContent='✎ Düzenle';first=false;render();pre.scrollTop=st;onChange&&onChange(cur)}};
+    ta.addEventListener('input',()=>{cur=ta.value;onChange&&onChange(cur)});
+  }
+  return {el:p,set(c,h){const prev=cur;cur=c;if(h)o.hl=h;if(edit){const st=ta.scrollTop;ta.value=c;ta.scrollTop=st}render(prev)},get:()=>cur,onChange(f){onChange=f}};
+}
+function mkRes(code,o){
+  o=o||{};
+  const p=document.createElement('div');p.className='pane';
+  p.innerHTML='<div class="pane-h"><span>Sonuç'+(o.outline?' <small>(turuncu çerçeve = bu parça)</small>':'')+'</span></div>';
+  const fr=document.createElement('iframe');fr.setAttribute('sandbox','allow-scripts');fr.title='Sonuç';p.appendChild(fr);
+  const upd=c=>{fr.srcdoc=runDoc(c,o)};upd(code);
+  return {el:p,set:upd};
+}
+function codeRes(host,code,o){
+  o=o||{};
+  const cr=document.createElement('div');cr.className='cr'+(o.run===false?' one':'');
+  const left=document.createElement('div');left.className='col';
+  const cp=mkPane(code,o);left.appendChild(cp.el);
+  if(o.note){const b=document.createElement('div');b.className='balloon';b.innerHTML=o.note;left.appendChild(b)}
+  cr.appendChild(left);
+  let rs=null;
+  if(o.run!==false){rs=mkRes(code,o);cr.appendChild(rs.el)}
+  host.appendChild(cr);
+  if(o.edit&&rs)cp.onChange(c=>rs.set(c));
+  if(o.off&&rs){let saved=code;offSeg(host,cr,on=>{if(!on){saved=cp.get();const c=saved.replace(new RegExp(o.off,'g'),'');cp.set(c,[]);rs.set(c)}else{cp.set(saved,o.hl);rs.set(saved)}})}
+  return {set(c,h){cp.set(c,h);if(rs)rs.set(c)},cp,rs};
+}
+const IMG_DATA='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d4aff"/><stop offset="1" stop-color="#1b1b3a"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><circle cx="380" cy="70" r="32" fill="#ffd166"/><path d="M0 270 L140 160 L240 220 L340 140 L480 270Z" fill="rgba(255,255,255,.35)"/></svg>');
+function prepImg(c){return c.replace(/(src|poster)="[^"]+\.(jpg|jpeg|png|gif)"/g,'$1="'+IMG_DATA+'"').replace(/url\((['"]?)[^)'"]+\.(jpg|jpeg|png|gif)\1\)/g,'url("'+IMG_DATA+'")')}
+const APPS=[
+{
+ ad:`1. Müze · Haftanın Eseri`,
+ baslik:`Ege Arkeoloji Müzesi · Haftanın Eseri`,
+ ozet:`Senaryo: Ege Arkeoloji Müzesi her hafta bir eseri web sitesinde tanıtıyor. Bu haftanın eseri Ulucak Höyük'te bulunan bir heykelcik. Eser fotoğrafı yazının solunda, künye kutusu sağında durmalı; yazı ikisinin arasından akmalı. Her bölüm başlığı yeni bir satırda başlamalı ve sayfanın altında ziyaret bilgileri üç sütun hâlinde yer almalı.`,
+ haftalar:[`U4 S4: float: left / right ve sardırma`,`U4 S4: clear: both`,`U4 S4: float ile % sütunlar`,`U4 S4: kapsayıcı çökmesi, display: flow-root ➕`,`U4 S3: margin, padding, max-width, box-sizing`],
+ adimlar:[`İçeriği yaz: üst bant (müze adı, hafta), yazı kutusu içinde eser başlığı, eser fotoğrafı, künye kutusu, üç paragraf, "Nasıl bulundu?" bölümü (küçük kazı fotoğrafı + paragraf), "Ziyaret bilgisi" bölümü (üç küçük kutu).`,`Yazı kutusu sayfanın ortasında, sınırlı genişlikte dursun (S3).`,`Eser fotoğrafı sola yaslansın, yazı sağından aksın; fotoğraf ile yazı arasında nefes payı olsun.`,`Künye kutusu sağa yaslansın; yazı ondan da uzak dursun.`,`Bölüm başlıkları üstteki fotoğrafların yanına sıkışmasın: her biri kendi satırında başlasın.`,`Ziyaret bilgisini üç eşit sütuna böl. Sütunlara iç boşluk verince yan yana kalmalarını sağla.`,`Sütunların kapsayıcısına arka plan rengi ver. Renk görünmüyorsa kutu çökmüştür: düzelt.`],
+ olcut:[`Eser fotoğrafı float: left, yazı sağından akıyor`,`Künye kutusu float: right; iki tarafta margin var`,`Bölüm başlıkları clear: both ile yeni satırda`,`Kazı fotoğrafı küçük ve sola yaslı`,`Ziyaret bilgisi üç eşit sütun (float + %)`,`Sütunlarda padding var ama alt satıra düşmüyor (box-sizing)`,`Sütun kapsayıcısının arka planı görünüyor (çökme giderildi)`],
+ hatalar:[`Bölüm başlığına <code>clear</code> vermemek: başlık üstteki fotoğrafın yanına tırmanır.`,`Üç sütuna <code>width: 33.33%</code> + <code>padding</code> verip box-sizing'i unutmak: toplam %100'ü aşar, üçüncü sütun aşağı düşer.`,`Sütunların kapsayıcısına renk verip içinde yalnız float'lı kutular bırakmak: kapsayıcının yüksekliği 0 olur, renk görünmez.`],
+ ekstra:{metin:`Yazının fotoğrafın dikdörtgeni yerine heykelciğin çevresinden akması için <code>shape-outside</code> özelliğini araştır (ör. <code>shape-outside: circle()</code>).`,link:`https://developer.mozilla.org/en-US/docs/Web/CSS/shape-outside`,ad:`MDN: shape-outside`},
+ css:`  <style>
+    body {
+      font-family: Georgia, serif;
+      background-color: #f5efe6;
+      margin: 0;
+      color: #2b211a;
+    }
+    .ust {
+      background-color: #5a3e2b;
+      color: white;
+      padding: 14px 24px;
+    }
+    .ust h1 { margin: 0; font-size: 26px; }
+    .ust p { margin: 4px 0 0; }
+    .yazi {
+      max-width: 860px;
+      margin: 20px auto;
+      padding: 16px 28px;
+      background-color: white;
+      box-sizing: border-box;
+      line-height: 1.5;
+    }
+    .eser {
+      float: left;
+      width: 240px;
+      margin: 0 22px 10px 0;
+      border: 4px solid #c9a227;
+    }
+    .kunye {
+      float: right;
+      width: 210px;
+      margin: 0 0 10px 20px;
+      padding: 12px;
+      background-color: #f3e7c9;
+      box-sizing: border-box;
+      font-size: 15px;
+    }
+    .bolum {
+      clear: both;
+      padding-top: 8px;
+      border-bottom: 2px solid #c9a227;
+    }
+    .yakin {
+      float: left;
+      width: 150px;
+      margin: 4px 16px 6px 0;
+    }
+    .ziyaret {
+      display: flow-root;
+      background-color: #efe3c8;
+      border-radius: 8px;
+    }
+    .sutun {
+      float: left;
+      width: 33.33%;
+      padding: 10px 16px;
+      box-sizing: border-box;
+    }
+    .sutun h3 { margin: 0 0 4px; font-size: 18px; }
+  </style>`,
+ govde:`<div class="ust">
+  <h1>Ege Arkeoloji Müzesi</h1>
+  <p>Haftanın Eseri · 7–13 Aralık</p>
+</div>
+<div class="yazi">
+  <h2>Bereket Heykelciği</h2>
+  <img class="eser" src="heykelcik.jpg" alt="Pişmiş topraktan oturan kadın heykelciği">
+  <div class="kunye">
+    <b>Künye</b><br>
+    Malzeme: Pişmiş toprak<br>
+    Dönem: Neolitik, MÖ 6000<br>
+    Yükseklik: 16 cm<br>
+    Buluntu yeri: Ulucak Höyük
+  </div>
+  <p>Avuç içine sığacak kadar küçük bu heykelcik, Ege'nin ilk köylerinden birinde yaşayan insanların inançlarını anlatıyor. Oturan bir kadını gösteren eser, bolluğun ve bereketin simgesi olarak evlerin içinde saklanıyordu.</p>
+  <p>Heykelciğin yüzü yalnızca birkaç çizgiyle verilmiş; ustanın asıl özen gösterdiği yer gövde ve eller. Üzerindeki kırmızı boya izleri, eserin bir zamanlar renkli olduğunu düşündürüyor.</p>
+  <p>Eser, 2026 yılı boyunca müzemizin Neolitik salonunda, ikinci vitrinde sergileniyor.</p>
+  <h2 class="bolum">Nasıl bulundu?</h2>
+  <img class="yakin" src="kazi.jpg" alt="Ulucak Höyük kazı alanı">
+  <p>Heykelcik, Kemalpaşa yakınlarındaki Ulucak Höyük'te yürütülen kazıda, yanmış bir evin tabanında ocak kenarında bulundu. Kazı ekibi eseri 40 parçadan birleştirerek bugünkü hâline getirdi.</p>
+  <h2 class="bolum">Ziyaret bilgisi</h2>
+  <div class="ziyaret">
+    <div class="sutun"><h3>Saatler</h3>Salı–Pazar 09.00–17.30<br>Pazartesi kapalı</div>
+    <div class="sutun"><h3>Bilet</h3>Tam 120 ₺<br>Öğrenci ücretsiz</div>
+    <div class="sutun"><h3>Ulaşım</h3>Metro: Konak durağı<br>5 dakika yürüme</div>
+  </div>
+</div>`
+},
+{
+ ad:`2. Emlak · İlan Kartları`,
+ baslik:`Yuva Emlak · Öne Çıkan İlanlar`,
+ ozet:`Senaryo: Yuva Emlak ofisi, sitesinin ana sayfasında öne çıkan üç ilanı kart olarak gösterecek. Her kartın fotoğrafı üzerinde ilan türü (Satılık / Kiralık) sol üst köşede, favori kalbi sağ üst köşede, fiyat sol altta durmalı. Danışmanın yuvarlak fotoğrafı, fotoğrafın alt kenarına yarı yarıya binmeli. Satılmış ilanın üstüne çapraz değil, düz bir "SATILDI" damgası en üst katmanda basılmalı.`,
+ haftalar:[`U4 S4: position: relative (kapsayıcı)`,`U4 S4: position: absolute; top, right, bottom, left`,`U4 S4: z-index ile katman sırası`,`U4 S3: display: inline-block, border-radius, padding`,`U4 S1: birden çok sınıf (ilan satildi)`],
+ adimlar:[`Başlık bandı ve üç ilan kartı yaz. Her kartta: fotoğraf alanı (resim, tür etiketi, kalp, fiyat, danışman fotoğrafı), altında başlık, konum ve oda bilgisi.`,`Kartlar yan yana dizilsin, sabit genişlikli ve yuvarlak köşeli olsun (S3).`,`Fotoğraf alanını, içindeki etiketlerin referans noktası yap.`,`Tür etiketini sol üst, kalbi sağ üst, fiyatı sol alt köşeye yerleştir. Fotoğraf alanından taşmasınlar.`,`Danışman fotoğrafı sağ altta, yarısı fotoğrafın dışında olacak şekilde dursun ve fotoğrafın önünde görünsün.`,`Danışmanın taşan yarısı alttaki yazıyı kapatmasın: yazı bölümünün üst iç boşluğunu ayarla.`,`Üçüncü ilan satıldı: "SATILDI" damgası kartın ortasında, bütün etiketlerin üstünde dursun.`],
+ olcut:[`Fotoğraf alanında position: relative var`,`Tür etiketi, kalp ve fiyat absolute ile üç köşede`,`Etiketler kartın değil fotoğraf alanının köşelerinde`,`Danışman fotoğrafı fotoğrafın alt kenarına yarı yarıya biniyor (negatif bottom)`,`Danışman fotoğrafı z-index ile önde`,`SATILDI damgası en büyük z-index ile en üstte`,`Kartlar inline-block ile yan yana`],
+ hatalar:[`Fotoğraf alanına <code>position: relative</code> vermemek: etiketler sayfanın köşesine uçar.`,`Damgaya z-index verip <code>position</code> vermemek: z-index yalnız konumlanmış elemanlarda çalışır.`,`Kalbe <code>right</code> yerine <code>left: 260px</code> yazmak: kart genişliği değişince kalp yerinden kayar.`],
+ ekstra:{metin:`Dört koordinatı tek satırda yazmak için <code>inset</code> kısa yazımını araştır ve damgayı <code>inset: 0</code> ile bütün fotoğraf alanını kaplayan yarı saydam bir katmana çevir.`,link:`https://developer.mozilla.org/en-US/docs/Web/CSS/inset`,ad:`MDN: inset`},
+ css:`  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #eef2f5;
+      margin: 0;
+      color: #1f2933;
+    }
+    .ust {
+      background-color: #0f766e;
+      color: white;
+      padding: 14px 24px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    .ilanlar { padding: 16px; text-align: center; }
+    .ilan {
+      display: inline-block;
+      vertical-align: top;
+      width: 290px;
+      margin: 10px;
+      background-color: white;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      text-align: left;
+    }
+    .foto { position: relative; height: 170px; }
+    .resim {
+      width: 100%;
+      height: 170px;
+      border-radius: 12px 12px 0 0;
+    }
+    .tur {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 3px 10px;
+      background-color: #0f766e;
+      color: white;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .kiralik { background-color: #b45309; }
+    .fav {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      color: white;
+      font-size: 26px;
+    }
+    .fiyat {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      padding: 4px 10px;
+      background-color: white;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+    .danisman {
+      position: absolute;
+      right: 14px;
+      bottom: -26px;
+      width: 52px;
+      height: 52px;
+      border: 3px solid white;
+      border-radius: 50%;
+      z-index: 2;
+    }
+    .bilgi { padding: 30px 16px 14px; }
+    .bilgi h3 { margin: 0 0 4px; font-size: 18px; }
+    .bilgi p { margin: 2px 0; color: #52606d; }
+    .damga {
+      position: absolute;
+      top: 60px;
+      left: 55px;
+      padding: 6px 18px;
+      border: 4px solid #b91c1c;
+      background-color: white;
+      color: #b91c1c;
+      font-size: 26px;
+      font-weight: bold;
+      z-index: 3;
+    }
+  </style>`,
+ govde:`<div class="ust">Yuva Emlak · Öne Çıkan İlanlar</div>
+<div class="ilanlar">
+  <div class="ilan">
+    <div class="foto">
+      <img class="resim" src="daire1.jpg" alt="Bahçeli daire">
+      <span class="tur">Satılık</span>
+      <span class="fav">♥</span>
+      <span class="fiyat">4.250.000 ₺</span>
+      <img class="danisman" src="ayse.jpg" alt="Danışman Ayşe Kaya">
+    </div>
+    <div class="bilgi">
+      <h3>Bahçe katı 3+1</h3>
+      <p>Bornova / İzmir</p>
+      <p>140 m² · 3 oda · 2 banyo</p>
+    </div>
+  </div>
+  <div class="ilan">
+    <div class="foto">
+      <img class="resim" src="daire2.jpg" alt="Deniz manzaralı daire">
+      <span class="tur kiralik">Kiralık</span>
+      <span class="fav">♥</span>
+      <span class="fiyat">28.000 ₺ / ay</span>
+      <img class="danisman" src="murat.jpg" alt="Danışman Murat Er">
+    </div>
+    <div class="bilgi">
+      <h3>Deniz manzaralı 2+1</h3>
+      <p>Karşıyaka / İzmir</p>
+      <p>95 m² · 2 oda · 1 banyo</p>
+    </div>
+  </div>
+  <div class="ilan">
+    <div class="foto">
+      <img class="resim" src="daire3.jpg" alt="Müstakil ev">
+      <span class="tur">Satılık</span>
+      <span class="fiyat">6.900.000 ₺</span>
+      <img class="danisman" src="ayse.jpg" alt="Danışman Ayşe Kaya">
+      <span class="damga">SATILDI</span>
+    </div>
+    <div class="bilgi">
+      <h3>Müstakil ev 4+1</h3>
+      <p>Urla / İzmir</p>
+      <p>210 m² · 4 oda · bahçe</p>
+    </div>
+  </div>
+</div>`
+},
+{
+ ad:`3. Sürücü Kursu Sayfası`,
+ baslik:`Direksiyon Sürücü Kursu`,
+ ozet:`Senaryo: Direksiyon Sürücü Kursu tek sayfalık bir tanıtım sitesi istiyor. Menü bandı sayfa kaydırılsa da en üstte kalmalı, "Hemen ara" düğmesi sağ alt köşede, sosyal medya düğmeleri sol kenarda hep görünmeli. Ehliyet paketleri gölgeli kartlarda gösterilmeli; kontenjanı dolan paket soluk görünmeli. Sık sorulan sorular kutusu sayfayı uzatmamalı: sabit yükseklikte durup gerektiğinde kaydırılmalı.`,
+ haftalar:[`U4 S4: position: fixed; menü, düğme, sosyal medya`,`U4 S4: box-shadow, opacity, cursor`,`U4 S4: overflow: auto`,`U4 S4: float + flow-root ile paket kartları; z-index`,`U4 S2: :hover · U4 S3: padding, border-radius, box-sizing`],
+ adimlar:[`İçeriği yaz: menü bandı, karşılama bölümü, üç paket kartı (B sınıfı, A2 motosiklet, B otomatik), sık sorulan sorular kutusu (en az 5 soru), alt bilgi, "Hemen ara" düğmesi, üç sosyal medya bağlantısı.`,`Menü ekranın en üstüne sabitlensin ve her şeyin önünde dursun. Menü sayfanın ilk satırlarını kapatmasın.`,`"Hemen ara" düğmesini sağ alt köşeye sabitle; gölge ver, üstüne gelince imleç el olsun.`,`Kitaptaki Sıra Sizde: kırmızı, siyah ve mavi sosyal medya düğmeleri sol kenara, farklı uzunluklarda sabitlensin.`,`Paket kartları yan yana yüzsün; altlarındaki kapsayıcı çökmesin. Kartlara gölge ver; üstüne gelince gölge büyüsün.`,`Kontenjanı dolan A2 paketi yarı saydam görünsün.`,`Sık sorulan sorular kutusu sabit yükseklikte olsun; sığmayan sorular için yalnız gerektiğinde kaydırma çubuğu çıksın.`],
+ olcut:[`Menü position: fixed, top: 0; z-index ile önde`,`body'ye menü yüksekliği kadar padding-top verildi`,`"Hemen ara" fixed ile sağ altta; box-shadow ve cursor: pointer`,`Üç sosyal medya düğmesi fixed, sol kenarda, farklı genişlikte`,`Paket kartları float ile yan yana; kapsayıcı çökmüyor`,`Kartlarda box-shadow; :hover ile gölge büyüyor`,`Dolu paket opacity ile soluk`,`SSS kutusu sabit yükseklikli, overflow: auto`],
+ hatalar:[`Menüyü sabitleyip body'ye üst boşluk vermemek: sayfanın başlığı menünün altında kalır.`,`Düğmeye kitaptaki gibi <code>position: absolute</code> yazmak: sayfa kayınca düğme de kayıp gider; <code>fixed</code> gerekir.`,`SSS kutusuna <code>overflow: scroll</code> yazmak: içerik sığsa da boş kaydırma çubukları görünür; <code>auto</code> yalnız gerekince gösterir.`],
+ ekstra:{metin:`Menüdeki bağlantılar sayfa içi bölümlere (<code>#paketler</code>, <code>#sss</code>) gitsin ve sayfa bu bölümlere atlamak yerine yumuşakça kaysın: Tablo 4.4'teki <code>scroll-behavior</code> özelliğini araştır.`,link:`https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-behavior`,ad:`MDN: scroll-behavior`},
+ onizCss:`<style>.sss{height:auto!important;overflow:visible!important}</style>`,
+ css:`  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding-top: 56px;
+      background-color: #f4f6fb;
+      color: #1d2440;
+    }
+    .menu {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 14px 24px;
+      background-color: #1f2a44;
+      color: white;
+      box-sizing: border-box;
+      z-index: 10;
+    }
+    .menu b { color: #ffd166; margin-right: 24px; }
+    .menu a { color: white; margin-right: 16px; }
+    .giris { padding: 24px 90px; }
+    .giris h1 { margin: 0 0 6px; }
+    .paketler { display: flow-root; padding: 0 80px; }
+    .paket {
+      float: left;
+      width: 31.33%;
+      margin: 1%;
+      padding: 16px;
+      background-color: white;
+      border-radius: 12px;
+      box-sizing: border-box;
+      box-shadow: 0 4px 10px silver;
+      cursor: pointer;
+    }
+    .paket:hover { box-shadow: 0 8px 22px gray; }
+    .paket h3 { margin: 0 0 6px; }
+    .fiyat { font-size: 22px; font-weight: bold; color: #c2410c; }
+    .dolu { opacity: 0.45; }
+    .sss {
+      height: 150px;
+      overflow: auto;
+      margin: 16px 90px;
+      padding: 8px 16px;
+      background-color: white;
+      border: 2px solid #c9cfea;
+      border-radius: 10px;
+    }
+    .sss p { margin: 6px 0; }
+    .ara {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      padding: 12px 20px;
+      background-color: #16a34a;
+      color: white;
+      border-radius: 30px;
+      font-weight: bold;
+      box-shadow: 2px 4px 8px gray;
+      cursor: pointer;
+    }
+    .sosyal a {
+      position: fixed;
+      left: 0;
+      padding: 8px;
+      color: white;
+      text-decoration: none;
+    }
+    .ig { top: 120px; width: 70px; background-color: red; }
+    .x { top: 160px; width: 50px; background-color: black; }
+    .fb { top: 200px; width: 60px; background-color: blue; }
+    .alt { padding: 14px 90px; color: #52606d; }
+  </style>`,
+ govde:`<div class="menu"><b>Direksiyon Sürücü Kursu</b>
+  <a href="#paketler">Paketler</a> <a href="#sss">Sorular</a> <a href="#iletisim">İletişim</a>
+</div>
+<div class="giris">
+  <h1>Ehliyetini güvenle al</h1>
+  <p>MEB onaylı kurs · Simülatörlü eğitim · Hafta sonu grupları</p>
+</div>
+<div class="paketler" id="paketler">
+  <div class="paket"><h3>B Sınıfı (manuel)</h3><p>Otomobil · 16 saat direksiyon</p><span class="fiyat">22.500 ₺</span></div>
+  <div class="paket dolu"><h3>A2 Motosiklet</h3><p>Kontenjan doldu · Ocak grubu</p><span class="fiyat">14.000 ₺</span></div>
+  <div class="paket"><h3>B Sınıfı (otomatik)</h3><p>Otomobil · 16 saat direksiyon</p><span class="fiyat">24.000 ₺</span></div>
+</div>
+<div class="sss" id="sss">
+  <p><b>Kaç yaşında başvurabilirim?</b> B sınıfı için 18 yaşını doldurmuş olmalısın.</p>
+  <p><b>Kurs ne kadar sürer?</b> Teorik ve direksiyon dersleriyle yaklaşık 6 hafta.</p>
+  <p><b>Taksit var mı?</b> Kredi kartına 6 taksit yapılabilir.</p>
+  <p><b>Sınavlar nerede?</b> E-sınav ilçe sınav merkezinde, direksiyon sınavı pistte yapılır.</p>
+  <p><b>Sağlık raporu gerekir mi?</b> Evet, aile hekiminden alınan sürücü raporu gerekir.</p>
+</div>
+<div class="alt" id="iletisim">Atatürk Cad. No: 58, Çankaya / Ankara · 0312 555 40 40</div>
+<div class="ara">📞 Hemen ara</div>
+<div class="sosyal">
+  <a class="ig" href="#">Insta</a>
+  <a class="x" href="#">X</a>
+  <a class="fb" href="#">Face</a>
+</div>`
+},
+{
+ ad:`4. Mini proje · Kitap Kafe`,
+ baslik:`Sayfa Kitap Kafe`,
+ ozet:`Senaryo: Eskişehir'de yeni açılan "Sayfa Kitap Kafe" için tanıtım sayfası. Karşılamada kafe fotoğrafının yanından tanıtım yazısı akmalı. Sayfa üç sütunlu olmalı: menü, bu haftanın etkinlikleri, çalışma saatleri. Menüdeki yeni ürünlerin köşesinde "Yeni" rozeti, tükenen ürün soluk olmalı. Kitap takası duyurusu etkinlik kartının köşesine binen bir etiketle verilmeli. "Masa ayırt" düğmesi ekranda sabit kalmalı; okur yorumları kutusu sabit yükseklikte durmalı.`,
+ haftalar:[`U4 S4: float, clear, flow-root, % sütunlar`,`U4 S4: relative + absolute rozet ve etiket`,`U4 S4: fixed düğme, z-index`,`U4 S4: box-shadow, opacity, cursor, overflow`,`U4 S3: kutu modeli, box-sizing · U4 S2: :hover`],
+ adimlar:[`Planı kâğıda çiz: üst bant, karşılama (fotoğraf + yazı), üç sütun, okur yorumları, alt bilgi, sabit düğme. Her parçaya hangi yerleşim özelliğini vereceğini yanına yaz.`,`Karşılama fotoğrafı sağa yaslansın, yazı solundan aksın.`,`Üç sütun: menü (%40), etkinlikler (%35), saatler (%25). Sütunlara iç boşluk ver; kapsayıcı çökmesin, alt bilgi sütunların altında kalsın.`,`Menüdeki her ürün bir satır kutusu olsun; yeni ürünlerin sağ üst köşesine rozet koy. Tükenen ürün soluk görünsün.`,`Etkinlik kartının sol üst köşesine, kartın dışına taşan "Kitap takası" etiketi bindir; kartın önünde dursun.`,`"Masa ayırt" düğmesi sağ altta sabit dursun; gölgeli olsun, imleç el olsun.`,`Okur yorumları kutusu sabit yükseklikte olsun, sığmayan yorumlar kutunun içinde kaydırılsın.`,`F12 ile rozetin <code>position</code> değerini kapatıp aç: rozet nereye gidiyor? Sebebini yorum satırı olarak yaz.`],
+ olcut:[`Karşılama fotoğrafı float: right, yazı sarıyor`,`Üç sütun float + %, toplam %100; padding taşırmıyor`,`Sütun kapsayıcısı çökmüyor; alt bilgi clear ile altta`,`"Yeni" rozetleri absolute, ürün kutusu relative`,`Tükenen ürün opacity ile soluk`,`"Kitap takası" etiketi kartın dışına taşıyor ve z-index ile önde`,`"Masa ayırt" fixed, box-shadow, cursor: pointer`,`Yorumlar kutusu sabit yükseklikli, overflow: auto`],
+ hatalar:[`Rozeti absolute yapıp ürün kutusunu relative yapmamak: bütün rozetler aynı köşede üst üste biner.`,`Alt bilgiye clear vermemek: alt bilgi sütunların yanına, en kısa sütunun altına tırmanır.`,`Sabit düğmenin son satırları kapatması: sayfanın altına düğme yüksekliği kadar boşluk bırakılmalı.`],
+ ekstra:{metin:`Tükenen ürünü yalnız soluk değil, gri tonlu yapmak için Tablo 4.4'teki <code>filter</code> özelliğini araştır (<code>filter: grayscale(100%)</code>). Üst bandı <code>position: sticky</code> ile kaydırınca yapışan hâle getir.`,link:`https://developer.mozilla.org/en-US/docs/Web/CSS/filter`,ad:`MDN: filter`},
+ onizCss:`<style>.yorumlar{height:auto!important;overflow:visible!important}</style>`,
+ css:`  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding-bottom: 70px;
+      background-color: #faf5ef;
+      color: #2d2219;
+    }
+    .ust {
+      background-color: #7c2d12;
+      color: white;
+      padding: 14px 24px;
+    }
+    .ust h1 { margin: 0; font-size: 26px; }
+    .karsilama { padding: 16px 24px; line-height: 1.5; }
+    .kafe {
+      float: right;
+      width: 280px;
+      margin: 0 0 10px 20px;
+      border-radius: 10px;
+    }
+    .duzen { display: flow-root; padding: 0 14px; clear: both; }
+    .sutun {
+      float: left;
+      padding: 10px 12px;
+      box-sizing: border-box;
+    }
+    .menu { width: 40%; }
+    .etkinlik { width: 35%; }
+    .saat { width: 25%; }
+    .urun {
+      position: relative;
+      margin: 8px 0;
+      padding: 10px 12px;
+      background-color: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px silver;
+      cursor: pointer;
+    }
+    .urun:hover { box-shadow: 0 4px 14px gray; }
+    .yeni {
+      position: absolute;
+      top: -8px;
+      right: -6px;
+      padding: 2px 8px;
+      background-color: #16a34a;
+      color: white;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    .tukendi { opacity: 0.4; }
+    .kart {
+      position: relative;
+      margin: 18px 0 10px;
+      padding: 22px 12px 12px;
+      background-color: #fde7c7;
+      border-radius: 8px;
+    }
+    .takas {
+      position: absolute;
+      top: -12px;
+      left: -8px;
+      padding: 3px 10px;
+      background-color: #7c2d12;
+      color: white;
+      font-weight: bold;
+      z-index: 2;
+    }
+    .yorumlar {
+      height: 120px;
+      overflow: auto;
+      margin: 10px 24px;
+      padding: 6px 14px;
+      background-color: white;
+      border: 2px solid #e7d3bd;
+      border-radius: 8px;
+    }
+    .alt { clear: both; padding: 12px 24px; color: #6b5b4d; }
+    .masa {
+      position: fixed;
+      right: 20px;
+      bottom: 16px;
+      padding: 12px 22px;
+      background-color: #c2410c;
+      color: white;
+      border-radius: 30px;
+      font-weight: bold;
+      box-shadow: 2px 4px 10px gray;
+      cursor: pointer;
+      z-index: 5;
+    }
+  </style>`,
+ govde:`<div class="ust"><h1>Sayfa Kitap Kafe</h1>Kitap oku, kahveni iç, yeni insanlarla tanış</div>
+<div class="karsilama">
+  <img class="kafe" src="kafe.jpg" alt="Raflarla çevrili kafe salonu">
+  <h2>Hoş geldin!</h2>
+  <p>Sayfa, Porsuk Çayı kıyısında 3.000 kitaplık raflarıyla bir kafe ve kütüphane. Raftan bir kitap seç, istediğin kadar otur; bitiremezsen ödünç alıp bir hafta içinde geri getir.</p>
+  <p>Her hafta okur buluşmaları, kitap takası ve sessiz çalışma saatleri düzenliyoruz.</p>
+</div>
+<div class="duzen">
+  <div class="sutun menu">
+    <h3>Menü</h3>
+    <div class="urun">Filtre kahve · 70 ₺</div>
+    <div class="urun">Ballı ıhlamur · 60 ₺ <span class="yeni">Yeni</span></div>
+    <div class="urun tukendi">Haşhaşlı çörek · 55 ₺ (tükendi)</div>
+    <div class="urun">Elmalı kurabiye · 45 ₺ <span class="yeni">Yeni</span></div>
+  </div>
+  <div class="sutun etkinlik">
+    <h3>Bu hafta</h3>
+    <div class="kart"><span class="takas">Kitap takası</span>Cumartesi 14.00 · Okuduğun bir kitabı getir, yenisiyle dön.</div>
+    <div class="kart">Perşembe 19.00 · Okur buluşması: "Kuyucaklı Yusuf"</div>
+  </div>
+  <div class="sutun saat">
+    <h3>Saatler</h3>
+    <p>Hafta içi 09.00–22.00</p>
+    <p>Hafta sonu 10.00–23.00</p>
+    <p>Sessiz saat: 09.00–12.00</p>
+  </div>
+</div>
+<div class="yorumlar">
+  <p><b>Elif:</b> Ders çalışmak için şehrin en sakin yeri.</p>
+  <p><b>Can:</b> Kitap takasında aradığım romanı buldum.</p>
+  <p><b>Zeynep:</b> Ihlamuru çok güzel, raflar çok zengin.</p>
+  <p><b>Burak:</b> Okur buluşmaları samimi ve keyifli.</p>
+</div>
+<div class="alt">Sayfa Kitap Kafe · Adalar Cad. No: 9, Odunpazarı / Eskişehir · 0222 555 12 12</div>
+<div class="masa">Masa ayırt</div>`
+}
+];
+APPS.forEach(a=>{if(a.sayfalar&&!a.govde)a.govde=a.sayfalar[0].govde});
+
+
+const CKJS=`(function(){var R=[];
+function sz(){parent.postMessage({ck:1,h:Math.max(document.body.scrollHeight,document.documentElement.scrollHeight)},'*')}
+function mark(a,sel){var x=document.querySelectorAll('['+a+']');for(var i=0;i<x.length;i++)x[i].removeAttribute(a);var n=0;if(sel){try{var q=document.querySelectorAll(sel);n=q.length;for(var j=0;j<q.length;j++)q[j].setAttribute(a,'')}catch(e){}}return n}
+addEventListener('message',function(e){var d=e.data||{};if(d.rules)R=d.rules;if('hi' in d)mark('data-hl',d.hi);if('hv' in d){var n=mark('data-hv',d.hv);parent.postMessage({ck:1,n:n,k:d.k},'*')}});
+document.addEventListener('mouseover',function(e){var el=e.target,idx=[];for(var i=0;i<R.length;i++){try{if(el.matches(R[i]))idx.push(i)}catch(x){}}var c=typeof el.className==='string'&&el.className.trim()?'.'+el.className.trim().split(/\\s+/).join('.'):'';parent.postMessage({ck:1,over:idx,el:el.tagName.toLowerCase()+c},'*')});
+document.documentElement.addEventListener('mouseleave',function(){parent.postMessage({ck:1,over:[],el:''},'*')});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(a)e.preventDefault()},true);
+document.addEventListener('submit',function(e){e.preventDefault()},true);
+addEventListener('load',sz);var t=0,iv=setInterval(function(){sz();if(++t>14)clearInterval(iv)},300);
+})();`;
+function ckDoc(style,html){return '<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">'+style+'<style>[data-hl]{outline:3px dashed #f59e0b!important;outline-offset:-3px}[data-hv]{outline:3px solid #2563eb!important;outline-offset:-3px;background-image:linear-gradient(rgba(37,99,235,.2),rgba(37,99,235,.2))!important}</style></head><body>'+prepImg(html)+'<script>'+CKJS+'<\/script></body></html>'}
+const CKS=[];
+addEventListener('message',e=>{const d=e.data;if(!d||!d.ck)return;const m=CKS.find(x=>x.fr.contentWindow===e.source);if(m)m.onMsg(d)});
+function mkFrame(doc,LW,title,est){
+  const el=document.createElement('div');el.className='pane mock';
+  el.innerHTML='<div class="pane-h"><span>'+title+'</span></div><div class="mockwrap"><div class="mockbox"><iframe sandbox="allow-scripts" title="Sayfa maketi"></iframe></div></div>';
+  const wrap=$('.mockwrap',el),box=$('.mockbox',el),fr=$('iframe',el);let ch=0,got=false;est=est||Math.round(LW*.62);
+  const fit=()=>{const W=wrap.clientWidth,Hh=wrap.clientHeight;if(!W||!Hh)return;const h=ch||est;const sc=Math.min(W/LW,Hh/h,3);box.style.width=LW*sc+'px';box.style.height=h*sc+'px';fr.style.width=LW+'px';fr.style.height=h+'px';fr.style.transform='scale('+sc+')'};
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(wrap);
+  const api={el,fr,fit,send(m){try{fr.contentWindow.postMessage(m,'*')}catch(e){}},onMsg:null,ready:null};
+  api.onMsg=d=>{if(d.h&&d.h!==ch){const first=!got;got=true;ch=d.h;fit();if(first&&api.ready)api.ready()}if(api.extra)api.extra(d)};
+  fr.style.width=LW+'px';fr.style.height=est+'px';fr.style.transform='scale(.25)';box.style.width=LW*.25+'px';box.style.height=est*.25+'px';
+  CKS.push(api);fr.srcdoc=doc;return api;
+}
+
+/* ---------- ağaç yardımcıları ---------- */
+function parseBody(html){const d=new DOMParser().parseFromString('<!DOCTYPE html><html><head></head><body>'+html+'</body></html>','text/html');let n=0;const all=[d.body,...d.body.querySelectorAll('*')];all.forEach(e=>e.setAttribute('data-n',n++));return {doc:d,body:d.body,all}}
+function nodeLab(e){let t='';for(const c of e.childNodes)if(c.nodeType===3)t+=c.nodeValue;t=t.replace(/\s+/g,' ').trim();return t.length>13?t.slice(0,12)+'…':t}
+function treeHTML(root,vis){
+  const rec=e=>{const n=+e.getAttribute('data-n');if(vis&&!vis(n))return '';const kids=[...e.children].map(rec).filter(Boolean);
+    const cl=e.className?'.'+String(e.className).split(' ')[0]:'';
+    return '<li><span class="nd" data-n="'+n+'">'+e.tagName.toLowerCase()+(cl?'<i>'+esc(cl)+'</i>':'')+(nodeLab(e)?'<small>'+esc(nodeLab(e))+'</small>':'')+'</span>'+(kids.length?'<ul>'+kids.join('')+'</ul>':'')+'</li>'};
+  return '<ul>'+rec(root)+'</ul>';
+}
+function miniOf(P){const m=document.createElement('div');m.className='mini';m.innerHTML=P.body.innerHTML;return m}
+function lines(code,on){return code.split('\n').map((l,i)=>'<span class="sl'+(on&&on.includes(i)?' on':'')+'">'+(hl2(l)||' ')+'</span>').join('')}
+
+/* koşan örnek: Kızılçam Kamp Alanı tanıtım sayfası */
+const KAMP_HTML=`<div class="ust"><b>Kızılçam Kamp Alanı</b> · Akyaka</div>
+<div class="tanit"><div class="foto">📷 Gökova<span class="rozet">Son 3 yer</span></div><p>Çam ormanının içinde, denize 300 metre. Duş, elektrik ve mangal alanı.</p></div>
+<div class="sutun">⛺ Olanaklar</div><div class="sutun orta">🌲 Çadır alanları</div><div class="sutun">☀️ Hava: 18°</div>
+<div class="alt">Akyaka, Muğla · 0252 555 33 44</div>
+<a class="rez" href="#">Rezervasyon yap</a>`;
+const KAMP_TASLAK=`body{margin:0;font:17px/1.4 Arial,sans-serif;background:#f2f7f1;color:#16241b}
+.ust{background:#14532d;color:white;padding:6px 12px}.ust b{color:#fde68a}
+.tanit p{margin:4px 0}.foto{width:150px;height:76px;background:#6aa889;color:white;font-weight:bold}
+.rozet{background:#e11d48;color:white;padding:0 6px}
+.sutun{background:#fef3c7;border:1px solid #d6c27a;padding:4px 8px}
+.alt{background:#1f2937;color:white;padding:4px 12px}
+.rez{background:#ea580c;color:white;padding:4px 10px;text-decoration:none}`;
+const KAMP_HEDEF=KAMP_TASLAK+`
+body{padding-bottom:44px}.tanit{display:flow-root;padding:8px 12px}
+.foto{float:left;margin-right:12px;position:relative;border-radius:6px;padding:4px}
+.rozet{position:absolute;right:-8px;top:-8px;border-radius:8px;font-size:13px}
+.sutun{float:left;width:33.33%;height:64px;box-sizing:border-box}.orta{background:#fff}
+.alt{clear:both}.rez{position:fixed;right:10px;bottom:8px;border-radius:16px;box-shadow:2px 3px 6px gray}`;
+
+/* gerçek sayfa maketleri */
+const MAKET={
+kamp:{n:'Kızılçam Kamp Alanı (bitmiş hâli)',w:760,h:400,
+ css:`body{margin:0;font:16px/1.4 Arial,sans-serif;background:#f2f7f1;color:#16241b;padding-bottom:40px}
+.ust{background:#14532d;color:white;padding:8px 16px}.ust b{font-size:20px;color:#fde68a}
+.tanit{display:flow-root;padding:10px 16px}.tanit p{margin:0}
+.foto{float:left;position:relative;width:170px;height:84px;margin-right:14px;background:#6aa889;border-radius:8px;color:white;padding:6px;box-sizing:border-box}
+.rozet{position:absolute;top:-8px;right:-10px;background:#e11d48;color:white;padding:1px 8px;border-radius:9px;font-size:13px;z-index:2}
+.sutunlar{display:flow-root;padding:0 10px}
+.sutun{float:left;width:31.33%;margin:1%;padding:8px;background:white;border-radius:8px;box-sizing:border-box;box-shadow:0 3px 8px silver;cursor:pointer}
+.dolu{opacity:.45}
+.alt{clear:both;background:#1f2937;color:white;padding:6px 16px}
+.rez{position:fixed;right:12px;bottom:8px;background:#ea580c;color:white;padding:6px 14px;border-radius:16px;text-decoration:none;box-shadow:2px 3px 6px gray}`,
+ html:`<div class="ust"><b>Kızılçam Kamp Alanı</b> · Akyaka, Muğla</div>
+<div class="tanit"><div class="foto">📷 Gökova<span class="rozet">Son 3 yer</span></div><p>Çam ormanının içinde, denize 300 metre. Duş, elektrik, mangal alanı ve küçük bir market var. Akşamları kumsalda film gösterimi.</p></div>
+<div class="sutunlar"><div class="sutun">⛺ <b>Çam altı</b><br>Gecelik 300 ₺</div><div class="sutun dolu">🌊 <b>Deniz kenarı</b><br>Doldu</div><div class="sutun">🚐 <b>Karavan</b><br>Gecelik 650 ₺</div></div>
+<div class="alt">0252 555 33 44 · Nisan–Ekim açık</div>
+<a class="rez" href="#">Rezervasyon yap</a>`,
+ rules:[
+  ['.foto','float: left;\nposition: relative;','.foto','Fotoğraf sola yüzüyor, yazı sağından akıyor; aynı zamanda rozetin referans kutusu.'],
+  ['.rozet','position: absolute;\ntop: -8px; right: -10px;\nz-index: 2;','.rozet','Rozet fotoğrafın köşesine bindi; z-index ile önde.'],
+  ['.sutun','float: left;\nwidth: 31.33%;\nbox-shadow: 0 3px 8px silver;','.sutun','Üç alan kartı yan yana; gölge ile yüzeyden kalkık.'],
+  ['.dolu','opacity: .45;','.dolu','Dolan alan soluk: tıklanamayacağını hissettirir.'],
+  ['.alt','clear: both;','.alt','Alt bilgi sütunların yanına değil, altına geçiyor.'],
+  ['.rez','position: fixed;\nright: 12px; bottom: 8px;','.rez','Rezervasyon düğmesi ekrana sabit; sayfa kaysa da orada.']]},
+mesaj:{n:'Mesajlaşma web uygulaması',w:760,h:380,
+ css:`body{margin:0;font:15px/1.35 Arial,sans-serif;background:#e5ece9;color:#1b2b26}
+.ust{background:#0b6e4f;color:white;padding:8px 14px;font-weight:bold;font-size:18px}
+.liste{float:left;width:36%;background:white;height:300px}
+.kisi{display:flow-root;padding:8px 10px;border-bottom:1px solid #e3e8e6;cursor:pointer}
+.avatar{float:left;position:relative;width:40px;height:40px;margin-right:10px;border-radius:50%;background:#9ccfb9}
+.okunmadi{position:absolute;top:-4px;right:-6px;background:#e11d48;color:white;font-size:12px;padding:0 6px;border-radius:9px;z-index:2}
+.pasif{opacity:.5}
+.sohbet{float:left;width:64%;height:300px;position:relative;background:#dfe8e3}
+.balon{margin:8px 12px;padding:6px 10px;background:white;border-radius:10px;width:55%;box-shadow:0 1px 3px silver}
+.ben{margin-left:auto;background:#d1f4cc}
+.yaz{position:absolute;left:10px;right:10px;bottom:10px;background:white;padding:8px 12px;border-radius:18px;color:#7b8a85;box-shadow:0 2px 6px silver}`,
+ html:`<div class="ust">Mesajlaş</div>
+<div class="liste"><div class="kisi"><div class="avatar"><span class="okunmadi">3</span></div><b>Kamp grubu</b><br>Ece: Çadırları kim getiriyor?</div><div class="kisi"><div class="avatar"></div><b>Annem</b><br>Akşam yemeğe gel</div><div class="kisi pasif"><div class="avatar"></div><b>Eski numara</b><br>Engellendi</div></div>
+<div class="sohbet"><div class="balon">Cumartesi 09.00'da otogarda buluşalım mı?</div><div class="balon ben">Olur, ben ocağı getiriyorum.</div><div class="yaz">Mesaj yaz…</div></div>`,
+ rules:[
+  ['.liste / .sohbet','float: left;\nwidth: 36%;  /* sohbet 64% */','.liste,.sohbet','İki sütun: sohbet listesi ve açık sohbet.'],
+  ['.avatar','float: left;\nposition: relative;','.avatar','Profil resmi solda; okunmadı rozetinin referansı.'],
+  ['.okunmadi','position: absolute;\ntop: -4px; right: -6px;\nz-index: 2;','.okunmadi','Okunmamış mesaj sayısı avatarın köşesinde.'],
+  ['.yaz','position: absolute;\nbottom: 10px;','.yaz','Mesaj kutusu sohbet alanının altına sabit (sohbet relative).'],
+  ['.balon','box-shadow: 0 1px 3px silver;','.balon','Mesaj balonları hafif gölgeli.'],
+  ['.pasif','opacity: .5;','.pasif','Engellenen kişi soluk görünüyor.']]}
+};
+
+/* ---------- slayt tanımları ---------- */
+const S=[];
+const add=o=>S.push(o);
+const MG='Giriş',MA='A. Normal akış',MB='B. float ve clear',MC='C. Sütunlu sayfa iskeleti',MD='D. position',ME='E. Katmanlar: z-index',MF='F. Son dokunuşlar',MR='G. Gerçek hayatta',MP='H. Pekiştirme',MK='Kapanış';
+const K=x=>'<code class="i">'+esc(x)+'</code>';
+const PLUS=src=>'<span class="plus">➕ Kitabın ötesinde · '+src+'</span>';
+function cr(mod,h,say,code,o){add(Object.assign({t:'cr',mod:mod,h:h,say:say,code:code},o||{}))}
+
+/* ===== GİRİŞ ===== */
+add({t:'hero',mod:'Web Tabanlı Uygulama Geliştirme · U4 · S4',h:'Kutuyu istediğin yere koy:<br>yerleşim ve konumlandırma',say:'Kitap 4.2 (s. 129–137) ve Tablo 4.4 · Koşan örnek: Kızılçam Kamp Alanı tanıtım sayfası'});
+add({t:'list',mod:MG,h:'🎯 Bu sunumun sonunda…',items:[
+ ['🌊','Elemanların <b>normal akışta</b> nasıl dizildiğini anlatacaksın'],
+ ['🖼️','<b>float</b> ile resmin çevresinden yazı akıtacak, <b>clear</b> ile akışa döneceksin'],
+ ['🏛️','float ile <b>sütunlu sayfa iskeleti</b> kuracaksın'],
+ ['📍','<b>position</b> ve <b>top/right/bottom/left</b> ile kutuyu koordinatla yerleştireceksin'],
+ ['🗂️','<b>z-index</b>, gölge, saydamlık, imleç ve taşma ayarlarını kullanacaksın']]});
+add({t:'cards',mod:MG,h:'🔗 Ön bilgi: S1–S3\'ten hatırla',n:3,items:[
+ ['📦','Kutu modeli','<code>width</code>, <code>padding</code>, <code>margin</code>, <code>box-sizing</code>'],
+ ['↔️','display','<code>block</code> alt alta · <code>inline</code> yan yana · <code>inline-block</code>'],
+ ['📏','% birimi','<code>width: 25%</code> kapsayanın dörtte biri']]});
+add({t:'demo',mod:MG,h:'❓ Sorun: aynı HTML, iki yerleşim',say:'Kamp alanının sahibi sağdakini istiyor. Soldaki taslakta her şey neden alt alta?',build:'acilis'});
+
+/* ===== A. NORMAL AKIŞ ===== */
+add({t:'sec',mod:MA,em:'🌊',h:'A. Önce kuralı tanı: normal akış',say:'Hiç yerleşim kodu yazmazsan tarayıcı kutuları nasıl dizer?'});
+add({t:'html',mod:MA,h:'Normal akış (normal flow)',html:`<div class="defbox"><div class="defbig">Tarayıcı elemanları HTML'deki sırayla, <b>yukarıdan aşağı</b> ve <b>soldan sağa</b> yerleştirir. Buna normal akış denir.</div>
+<div class="defrow"><div><span class="dk">Okunuşu</span>normal flow: "normıl flou"</div><div><span class="dk">Blok kutular</span>yeni satır açar, alt alta</div><div><span class="dk">Satır içi kutular</span>satırda yan yana akar</div></div>
+<div class="defnote">Bu sunumda akışı değiştiren iki yol öğreneceğiz: <code>float</code> ve <code>position</code>.</div></div>`});
+add({t:'demo',mod:MA,h:'Akışı adım adım izle',say:'Benzetme: dolan bir su bardağı. Her yeni eleman kalan en üst boşluğa yerleşir. İleri\'ye bas.',build:'akis'});
+
+/* ===== B. FLOAT VE CLEAR ===== */
+add({t:'sec',mod:MB,em:'🖼️',h:'B. float ve clear',say:'Gazetedeki gibi: fotoğraf köşede, yazı çevresinden akıyor. Kitap s. 129, Tablo 4.12–4.13'});
+add({t:'html',mod:MB,h:'Yüzdürme: float',html:`<div class="defbox"><div class="defbig"><b>float</b>, elemanı normal akıştan alıp sola ya da sağa yaslar; sonraki içerik onun <b>etrafını sarar</b>.</div>
+<div class="defrow"><div><span class="dk">Türkçesi · okunuşu</span>yüzdürme · "flout"</div><div><span class="dk">Neden?</span>Resmin yanından yazı aksın</div><div><span class="dk">Değerler (Tablo 4.12)</span><code>left</code> · <code>right</code> · <code>none</code> (varsayılan)</div></div></div>`});
+add({t:'demo',mod:MB,h:'Üç değer, aynı tanıtım yazısı',say:'Kamp fotoğrafının float değerini değiştir; yazının nereden aktığına bak.',build:'floatSec'});
+cr(MB,'Tanıtıma fotoğraf ekleyelim',`Fotoğraf sola yüzer; yanına <b>margin</b> vermezsen yazı resme yapışır.`,
+`<style>
+  .foto {
+    float: left;
+    width: 200px;
+    margin-right: 14px;
+  }
+</style>
+<img class="foto" src="kamp.jpg">
+<p>Kızılçam Kamp Alanı, Akyaka'da çam
+ormanının içinde, denize 300 metre
+uzaklıkta. Duş, elektrik, mangal alanı
+ve küçük bir market var.</p>`,{edit:true,fs:3,band:{s:'float'},try:'<code>left</code> yerine <code>right</code> yaz; <code>margin-right</code> artık işe yarıyor mu?'});
+cr(MB,'Ziyaretçi yorumları: bir terslik var',`Kitap Uygulama 16'daki mesaj kutusu gibi: avatar solda. İkinci yorum neden sağa kaydı?`,
+`<style>
+  img { float: left; height: 60px; }
+  .yorum {
+    background-color: honeydew;
+    margin: 6px 0;
+  }
+</style>
+<div class="yorum"><img src="ece.jpg">
+  <b>Ece</b> Çok sessiz bir yer.</div>
+<div class="yorum"><img src="mert.jpg">
+  <b>Mert</b> Duşlar tertemiz.</div>`,{edit:true,fs:3,band:{s:'float'},try:'Resmin yüksekliğini <code>30px</code> yap. Kayma neden kayboldu?'});
+add({t:'html',mod:MB,h:'Akışa dön: clear',html:`<div class="defbox" style="gap:2vh"><div class="defbig"><b>clear</b>, elemanın yüzen kutunun <b>yanına değil altına</b> geçmesini sağlar; sayfa normal akışa döner.</div>
+<table class="tbl"><tr><th>Kod (Tablo 4.13)</th><th>Etkisi</th></tr>
+<tr><td>clear: left</td><td>sola yüzen kutuların altına geçer</td></tr>
+<tr><td>clear: right</td><td>sağa yüzen kutuların altına geçer</td></tr>
+<tr><td>clear: both</td><td>iki taraftakilerin de altına geçer</td></tr></table>
+<div class="defnote">Okunuşu: "klir" · Türkçesi: temizleme</div></div>`});
+add({t:'demo',mod:MB,h:'clear: başlık nereye geçer?',say:'Solda uzun bir fotoğraf, sağda kısa bir hava kutusu yüzüyor. "Fiyatlar" başlığına dört değeri dene.',build:'clearSec'});
+cr(MB,'Yorumları düzeltelim',`Üstteki düğmeyle ${K('clear: both')} satırını kapat/aç. Her yorum öncekinin resminin altından başlar.`,
+`<style>
+  img { float: left; height: 60px; }
+  .yorum {
+    background-color: honeydew;
+    clear: both;
+  }
+</style>
+<div class="yorum"><img src="ece.jpg">
+  <b>Ece</b> Çok sessiz bir yer.</div>
+<div class="yorum"><img src="mert.jpg">
+  <b>Mert</b> Duşlar tertemiz.</div>`,{edit:true,fs:3,band:{s:'clear'},off:'    clear: both;\n',try:'<code>both</code> yerine <code>right</code> yaz. Neden düzelmedi?'});
+cr(MB,'⚠️ Kutu neden çöktü?',`${PLUS('MDN: float · display')} İçinde yalnız yüzen kutu kalan kapsayıcının yüksekliği 0 olur. ${K('display: flow-root')} kutuyu toparlar.`,
+`<style>
+  img { float: left; height: 70px; }
+  .yorumlar {
+    border: 3px solid seagreen;
+    display: flow-root;
+  }
+</style>
+<div class="yorumlar">
+  <img src="ece.jpg">
+  <img src="mert.jpg">
+</div>
+<p>23.00'ten sonra sessizlik.</p>`,{edit:true,fs:3,band:{s:'flow-root'},off:'    display: flow-root;\n',try:'Düğmeyle <code>flow-root</code>\'u kapat: yeşil çerçeve nereye gitti?'});
+add({t:'quiz',mod:MB,h:'✋ Hızlı kontrol: float ve clear',qs:[
+ {q:'Bir elemana hiç float yazılmazsa değeri nedir?',o:['left','right','none','both'],c:2,a:'Tablo 4.12: varsayılan none; eleman kaydırılmaz.'},
+ {q:'Sağa yüzen bir kutunun yanına sıkışan başlığı altına almak için en dar çözüm?',o:['clear: left','clear: right','float: none','display: none'],c:1,a:'clear: right yalnız sağa yüzenlerin etkisini kaldırır (both da çalışır).'}]});
+
+/* ===== C. SÜTUNLU İSKELET ===== */
+add({t:'sec',mod:MC,em:'🏛️',h:'C. float ile sütunlu sayfa iskeleti',say:'Üst bant, üç sütun, alt bilgi. Kitap Uygulama 15 (s. 129–130)'});
+add({t:'demo',mod:MC,h:'Beş kutuyu adım adım yerleştir',say:'Kitaptaki beş div (Banner, Left, Center, Right, Footer) kamp sayfasında. Her adımda bir kural eklenir.',build:'iskelet'});
+cr(MC,'Kamp sayfasının üç sütunu',`Sütunlar toplam %100; alt bilgi ${K('clear: both')} ile sütunların altında.`,
+`<style>
+  .sol, .orta, .sag { float: left; }
+  .sol, .sag {
+    width: 25%; background-color: honeydew;
+  }
+  .orta { width: 50%; }
+  .alt { clear: both; background-color: wheat; }
+</style>
+<div class="sol">⛺ Olanaklar</div>
+<div class="orta">🌲 Çadır alanları</div>
+<div class="sag">☀️ Hava: 18°</div>
+<div class="alt">Akyaka · Muğla</div>`,{edit:true,fs:3,band:{s:'float',e:'\\.orta'},try:'<code>.orta</code> genişliğini <code>60%</code> yap. Sağ sütun nereye gitti?'});
+add({t:'demo',mod:MC,h:'Sütun neden aşağı düştü?',say:'Genişlikleri ve iç boşluğu değiştir. Toplam satırı aşınca son sütun alt satıra düşer.',build:'tasma'});
+add({t:'app',mod:MC,n:1,app:0,h:'🛠️ Uygulama 1 · Müze: Haftanın Eseri',goal:'Ege Arkeoloji Müzesi: eser fotoğrafı solda, künye sağda, yazı aradan akıyor; altta üç sütunlu ziyaret bilgisi.',time:'25–30 dakika',
+ know:[['float','left · right'],['clear','both'],['% sütun','33.33%'],['flow-root','çökme ➕'],['box-sizing','S3']]});
+
+/* ===== D. POSITION ===== */
+add({t:'sec',mod:MD,em:'📍',h:'D. position: kutuyu koordinatla yerleştir',say:'"Rozet fotoğrafın sağ üst köşesinde, 8 piksel içeride dursun." Kitap 4.2.7 (s. 132–135)'});
+add({t:'html',mod:MD,h:'Koordinatlar: top, right, bottom, left',html:`<div class="koordw"><div class="koord"><span class="k0">(0, 0) sayfanın sol üst köşesi</span><div class="kbx">kutu</div><i class="ka kt">top</i><i class="ka kl">left</i><i class="ka kr">right</i><i class="ka kb">bottom</i></div>
+<div class="list"><div class="it"><span class="em">📐</span><span><b>top · left</b>: üst ve sol kenardan uzaklık</span></div><div class="it"><span class="em">📐</span><span><b>bottom · right</b>: alt ve sağ kenardan uzaklık</span></div><div class="it"><span class="em">⚠️</span><span>Bunlar tek başına çalışmaz; önce <code>position</code> gerekir</span></div></div></div>`});
+add({t:'html',mod:MD,h:'position değerleri',html:`<div class="defbox" style="gap:1.6vh"><table class="tbl"><tr><th>Değer</th><th>Neye göre yerleşir?</th><th>Eski yeri</th><th>Nerede kullanılır?</th></tr>
+<tr><td>static</td><td>normal akış; top/left yok sayılır</td><td>—</td><td>varsayılan</td></tr>
+<tr><td>relative</td><td>kendi olağan yerine göre</td><td>boş kalır</td><td>küçük kaydırma, kapsayıcı</td></tr>
+<tr><td>absolute</td><td>en yakın konumlanmış kapsayıcıya, yoksa sayfaya</td><td>kapanır</td><td>rozet, etiket</td></tr>
+<tr><td>fixed</td><td>ekrana (tarayıcı penceresine)</td><td>kapanır</td><td>menü, düğme, reklam</td></tr></table>
+<div class="defnote">Okunuş: static "sıtatik" · relative "relıtiv" (göreceli) · absolute "ebsılut" (mutlak) · fixed "fikst" (sabit)</div></div>`});
+add({t:'demo',mod:MD,h:'Oyun alanı: Kutu 3\'ü taşı',say:'Kitap Uygulama 17 ve Sıra Sizde. Değeri seç, kaydırıcılarla left ve top ver. Kesik çizgi kutunun olağan yeri.',build:'posLab'});
+cr(MD,'relative: önerilen fiyatı öne çıkar',`Karavan kutusu 16px yukarı kalktı; komşuları hiç kıpırdamadı.`,
+`<style>
+  .fiyat {
+    display: inline-block; width: 120px;
+    padding: 10px; border: 2px solid green;
+  }
+  .oneri { position: relative; top: -16px; }
+</style>
+<p>Gecelik fiyatlar:</p>
+<div class="fiyat">Çadır 300 ₺</div>
+<div class="fiyat oneri">⭐ Karavan 650 ₺</div>
+<div class="fiyat">Bungalov 1200 ₺</div>`,{edit:true,fs:3,band:{s:'\\.oneri'},try:'<code>relative</code> yerine <code>static</code> yaz. <code>top</code> neden çalışmadı?'});
+add({t:'demo',mod:MD,h:'absolute neye göre konumlanır?',say:'Benzetme: "kapıdan iki adım sağda" demek. Hangi kapı? En yakın konumlanmış kapsayıcının kapısı; yoksa sayfanınki.',build:'absRef'});
+cr(MD,'Rozeti fotoğrafın köşesine oturt',`Kitap Uygulama 18'in aynısı: dışta ${K('relative')}, içte ${K('absolute')}. Düğmeyle relative'i kapat/aç.`,
+`<style>
+  .kart {
+    position: relative;
+    width: 70%; border: 3px solid green;
+  }
+  .rozet {
+    position: absolute; top: 8px; right: 8px;
+    background-color: crimson; color: white;
+  }
+</style>
+<div class="kart"><img src="cadir.jpg">
+  <span class="rozet">Son 3 yer</span></div>`,{edit:true,fs:3,band:[{s:'relative'},{s:'absolute'}],off:'    position: relative;\n',try:'<code>top</code> yerine <code>bottom</code>, <code>right</code> yerine <code>left</code> yaz.'});
+add({t:'html',mod:MD,h:'Ekrana çivile: fixed',html:`<div class="defbox"><div class="defbig"><b>position: fixed</b>, elemanı tarayıcı penceresine göre yerleştirir; sayfa kaydırılsa da <b>yerinden kıpırdamaz</b>.</div>
+<div class="defrow"><div><span class="dk">Türkçesi · okunuşu</span>sabit · "fikst"</div><div><span class="dk">Akışta yer?</span>Kaplamaz; altındakini örtebilir</div><div><span class="dk">Kitaptaki kullanım</span>menü, uyarı yazısı, reklam, kaydırma düğmesi</div></div></div>`});
+add({t:'demo',mod:MD,h:'Sayfayı kaydır: kim yerinde kalıyor?',say:`Kaydırıcıyla sayfayı aşağı kaydır. Düğmeyi fixed ve absolute arasında değiştir. ${PLUS('MDN: position · sticky')}`,build:'kaydir'});
+cr(MD,'Rezervasyon düğmesi sağ altta',`Kitap Uygulama 19 ve Sıra Sizde'deki sosyal medya düğmeleri de böyle yapılır.`,
+`<style>
+  .rez {
+    position: fixed;
+    right: 16px; bottom: 16px;
+    padding: 10px 16px;
+    background-color: darkorange;
+    color: white; border-radius: 20px;
+  }
+</style>
+<h3>Kızılçam Kamp Alanı</h3>
+<p>Çam ormanında, denize 300 metre.</p>
+<a class="rez" href="#">Rezervasyon yap</a>`,{edit:true,fs:3,band:{s:'fixed',e:'bottom'},try:'<code>right</code> yerine <code>left</code> yaz; sonra <code>bottom</code> yerine <code>top</code>.'});
+add({t:'quiz',mod:MD,h:'✋ Hızlı kontrol: position',qs:[
+ {q:'<code>position: static; left: 100px;</code> yazılan kutuya ne olur?',o:['100px sağa kayar','100px sola kayar','Hiçbir şey olmaz','Sayfanın soluna yapışır'],c:2,a:'static\'te top, right, bottom, left çalışmaz (kitap s. 132).'},
+ {q:'Absolute verilen kutunun eski yeri ne olur?',o:['Boş kalır','Sonraki kutular oraya kayar','Kutu iki yerde görünür','Sayfa kayar'],c:1,a:'absolute akıştan çıkar; relative\'te ise eski yer boş kalır.'}]});
+
+/* ===== E. Z-INDEX ===== */
+add({t:'sec',mod:ME,em:'🗂️',h:'E. Üst üste gelince: z-index',say:'Konumlandırılan kutular üst üste binebilir. Hangisi önde görünecek? Kitap s. 131–132'});
+add({t:'html',mod:ME,h:'Katman sırası: z-index',html:`<div class="defbox" style="gap:2vh"><div class="defbig"><b>z-index</b>, üst üste binen elemanlardan hangisinin önde görüneceğini belirler: <b>büyük sayı öne</b> gelir.</div>
+<div class="defrow"><div><span class="dk">Okunuşu</span>"zi indeks"; z: derinlik ekseni</div><div><span class="dk">Kitaptaki örnek</span><code>#arkaPlan</code> 1 · <code>#resim</code> 2 · <code>#yazi</code> 3</div><div><span class="dk">Eksi değer</span><code>z-index: -1</code> geriye iter</div></div>
+<div class="defnote">${PLUS('MDN: z-index')} Yalnız <code>position</code> değeri static olmayan elemanlarda çalışır.</div></div>`});
+add({t:'demo',mod:ME,h:'Katmanları yandan gör',say:'Benzetme: masadaki kâğıt yığını. z-index değerlerini değiştir, sonra "Yandan bak" ile katmanları gör.',build:'zkat'});
+cr(ME,'Kamp haritasındaki etiketler',`İki etiket üst üste biniyor. Önde olanı z-index seçer.`,
+`<style>
+  .etiket {
+    position: absolute; top: 40px;
+    padding: 14px; border: 2px solid black;
+  }
+  .cadir { left: 20px; z-index: 2;
+           background-color: gold; }
+  .dus { left: 150px; z-index: 1;
+         background-color: skyblue; }
+</style>
+<div class="etiket cadir">⛺ Çadır alanı</div>
+<div class="etiket dus">🚿 Duşlar</div>`,{edit:true,fs:3,band:{s:'z-index',e:'\\.dus'},try:'İki z-index değerini yer değiştir. Sonra <code>.dus</code> için <code>z-index: -1</code> dene.'});
+add({t:'app',mod:ME,n:2,app:1,h:'🛠️ Uygulama 2 · Emlak İlan Kartları',goal:'Yuva Emlak: fotoğrafın köşelerinde etiketler, kenara binen danışman fotoğrafı, en üstte SATILDI damgası.',time:'30–35 dakika',
+ know:[['relative','kapsayıcı'],['absolute','köşeler'],['bottom: -26px','taşma'],['z-index','katman'],['inline-block','S3']]});
+
+/* ===== F. SON DOKUNUŞLAR ===== */
+add({t:'sec',mod:MF,em:'✨',h:'F. Son dokunuşlar: gölge, saydamlık, imleç, taşma',say:'Tablo 4.4\'ün dört özelliği kamp sayfasının alan kartlarını cilalayacak.'});
+add({t:'html',mod:MF,h:'Dört özellik, tek kart',html:`<div class="defbox" style="gap:1.6vh"><table class="tbl"><tr><th>Özellik (Tablo 4.4)</th><th>Görevi</th><th>Örnek</th></tr>
+<tr><td>box-shadow</td><td>kutuya gölge</td><td><code>box-shadow: 4px 6px 10px gray;</code></td></tr>
+<tr><td>opacity</td><td>saydamlık (0 görünmez, 1 tam)</td><td><code>opacity: 0.4;</code></td></tr>
+<tr><td>cursor</td><td>fare imleci biçimi</td><td><code>cursor: pointer;</code></td></tr>
+<tr><td>overflow</td><td>kutuya sığmayan içerik</td><td><code>overflow: auto;</code></td></tr></table>
+<div class="defnote">Okunuş: "boks şedou" · "opesiti" · "körsır" · "ouvırflou"</div></div>`});
+cr(MF,'Alan kartına gölge',`Sıra: yatay kayma · dikey kayma · bulanıklık · renk. Eksi değer gölgeyi sola/yukarı alır.`,
+`<style>
+  body { background-color: whitesmoke; }
+  .alan {
+    width: 240px; padding: 16px;
+    border-radius: 12px;
+    background-color: white;
+    box-shadow: 6px 8px 12px gray;
+  }
+</style>
+<div class="alan">
+  <b>⛺ Çam altı</b><br>Gecelik 300 ₺
+</div>`,{edit:true,fs:3,band:{s:'box-shadow'},try:'Değerleri <code>-6px -8px</code> yap; sonra bulanıklığı <code>0</code> yap.'});
+cr(MF,'Dolu alan soluk, boş alan tıklanır',`${K('opacity')} 0 ile 1 arası; ${K('cursor')} imlecin biçimini seçer.`,
+`<style>
+  .alan {
+    display: inline-block; width: 130px;
+    padding: 12px; border: 2px solid green;
+    cursor: pointer;
+  }
+  .dolu { opacity: 0.4; cursor: not-allowed; }
+</style>
+<div class="alan">⛺ Çam altı</div>
+<div class="alan dolu">🌊 Deniz kenarı</div>
+<div class="alan">🚐 Karavan</div>`,{edit:true,fs:3,band:{s:'cursor',e:'\\.dolu'},try:'Fareyi kartların üstünde gezdir. Sonra <code>0.4</code> yerine <code>0.8</code> yaz.'});
+add({t:'demo',mod:MF,h:'Sığmayan yorumlar: overflow',say:`Yorum kutusunun yüksekliği sabit. Dört değeri dene. ${PLUS('MDN: overflow')} Kitapta yalnız scroll var.`,build:'tasmaKutu'});
+add({t:'app',mod:MF,n:3,app:2,h:'🛠️ Uygulama 3 · Sürücü Kursu Sayfası',goal:'Direksiyon Sürücü Kursu: sabit menü ve düğmeler, gölgeli paket kartları, soluk dolu paket, kaydırılan SSS kutusu.',time:'30–35 dakika',
+ know:[['fixed','menü, düğme'],['box-shadow','kart'],['opacity','dolu'],['overflow: auto','SSS'],[':hover','S2']]});
+
+/* ===== G. GERÇEK HAYATTA ===== */
+add({t:'demo',mod:MR,h:'🏁 Kızılçam tamamlandı: hangi kural nerede?',say:'Bir kurala bas: maketteki eşleşen kutular mavi parlar.',build:'maket',cfg:'kamp'});
+add({t:'demo',mod:MR,h:'🌐 Gerçek sitede: mesajlaşma uygulaması',say:'Web\'deki sohbet uygulamaları bugünkü kurallarla kurulur. Bir kurala bas.',build:'maket',cfg:'mesaj'});
+add({t:'html',mod:MR,h:'🔍 F12 görevi: rozetin referansını kapat',html:`<div class="f12"><div class="dtp"><div class="dth">Styles</div><div class="dtr"><b>.rozet</b> {<label><input type="checkbox" checked disabled> position: absolute;</label><label><input type="checkbox" checked disabled> top: 8px;</label><label><input type="checkbox" checked disabled> right: 8px;</label>}</div><div class="dtr"><b>.kart</b> {<label class="off"><input type="checkbox" disabled> <s>position: relative;</s></label>}</div></div>
+<div class="list"><div class="it"><span class="em">1️⃣</span><span>Bir alışveriş sitesinde indirim rozetine sağ tık → <b>İncele</b></span></div><div class="it"><span class="em">2️⃣</span><span><b>Styles</b>'ta <code>position</code> satırını bul</span></div><div class="it"><span class="em">3️⃣</span><span>Kapsayıcının <code>relative</code> kutucuğunu kaldır</span></div><div class="it"><span class="em">4️⃣</span><span>Rozet nereye gitti? Neden?</span></div></div></div>`});
+add({t:'cards',mod:MR,h:'🏢 Sektörde nasıl yapılıyor?',bn:PLUS('web.dev: Learn CSS · Layout, z-index'),n:3,items:[
+ ['🧱','Sütunlar','Eskiden iskelet float ile kurulurdu; bugün <code>flex</code> ve <code>grid</code> kullanılır. float, yazıyı resmin çevresinden akıtmak için kalır.'],
+ ['🗂️','z-index ölçeği','Ekipler katmanları önceden sayılara bağlar: menü 10, açılır pencere 100, uyarı 1000.'],
+ ['📌','Yapışan menü','Üst menü çoğu sitede <code>sticky</code>, sohbet düğmesi <code>fixed</code>; içerik onların altında kalmasın diye boşluk bırakılır.']]});
+
+/* ===== H. PEKİŞTİRME ===== */
+add({t:'list',mod:MP,cls:'bad',h:'⚠️ Sık hatalar (1): float',items:[
+ ['❌','Alt bilgiye <code>clear: both</code> vermemek: alt bilgi sütunların yanına tırmanır.'],
+ ['❌','<code>25% + 50% + 25%</code> sütunlara padding eklemek: %100 aşılır, son sütun düşer (box-sizing!).'],
+ ['❌','İçinde yalnız float kalan kutuya renk vermek: kutu çöker, renk görünmez (<code>flow-root</code>).']]});
+add({t:'list',mod:MP,cls:'bad',h:'⚠️ Sık hatalar (2): position',items:[
+ ['❌','Rozete <code>absolute</code> verip kapsayıcıya <code>relative</code> vermemek: rozet sayfanın köşesine uçar.'],
+ ['❌','<code>left</code>, <code>top</code> yazıp <code>position</code> yazmamak: static\'te koordinat çalışmaz.'],
+ ['❌','<code>position</code>\'sız elemana z-index vermek: etkisizdir.'],
+ ['❌','Sabit menü içeriğin üstünü örter: <code>body</code>\'ye menü kadar üst boşluk ver.']]});
+add({t:'ex',mod:MP,h:'✍️ Alıştırma (1): tahmin et',items:[
+ {g:'1. Sütunlar sığar mı?',t:'Üç div <code>float: left</code>; genişlikleri <code>30%</code>, <code>40%</code>, <code>40%</code>. Ekranda ne görürsün? Nasıl düzeltirsin?',h:'Genişlikleri topla.',c:'Toplam %110: üçüncü div alt satıra düşer.\nÇözüm: 30% + 40% + 30% = %100'},
+ {g:'2. Kitap Sıra Sizde (s. 134)',t:'Uygulama 17\'deki <code>.goreceliKutu</code> içinde <code>relative</code> yerine <code>absolute</code> yazılırsa Kutu 3 ve Kutu 4 nereye gider?',h:'absolute akıştan çıkar; koordinatlar sayfaya göre.',c:'Kutu 3 sayfanın sol üstünden 30px sağ, 30px aşağı gider.\nKutu 4, Kutu 3\'ün boşalan yerine kayar.'}]});
+add({t:'ex',mod:MP,h:'✍️ Alıştırma (2): düzelt ve yaz',items:[
+ {g:'3. Rozet neden sayfanın köşesinde?',t:'<code>.indirim { position: absolute; top: 0; right: 0; }</code> Rozet ürün kartında değil, sayfanın sağ üst köşesinde görünüyor. Ne eksik?',h:'absolute en yakın konumlanmış kapsayıcıyı arar.',c:'.urun { position: relative; }'},
+ {g:'4. Yukarı çık düğmesi',t:'"⬆ Yukarı" düğmesi sayfa kaysa da sağ altta, kenarlardan 20px içeride dursun; gölgeli olsun, üstüne gelince imleç el olsun.',h:'Ekrana göre = fixed.',c:'.yukari {\n  position: fixed; right: 20px; bottom: 20px;\n  box-shadow: 2px 4px 8px gray;\n  cursor: pointer;\n}'}]});
+add({t:'app',mod:MP,n:4,app:3,h:'🏁 Mini proje · Sayfa Kitap Kafe',goal:'Kitap kafe tanıtım sayfası: yüzen fotoğraf, üç sütun, rozetler, binen etiket, sabit düğme, kaydırılan yorumlar.',time:'40 dakika + evde tamamlama',
+ know:[['float · clear','iskelet'],['relative · absolute','rozet'],['fixed · z-index','düğme'],['shadow · opacity','cila'],['overflow','yorumlar']]});
+add({t:'quiz',mod:MP,h:'📝 Kendini test et (1/3)',qs:[
+ {q:'<code>float: left</code> verilen fotoğraftan sonra gelen paragraf ne yapar?',o:['Fotoğrafın altından başlar','Fotoğrafın sağından akar','Fotoğrafın arkasına gizlenir','Sayfanın sağına yaslanır'],c:1,a:'Sonraki içerik yüzen elemanın etrafını sarar.'},
+ {q:'Alt bilgi, yüzen sütunların yanına tırmanıyor. Alt bilgiye ne yazılır?',o:['float: none','clear: both','position: static','z-index: 1'],c:1,a:'clear: both iki yandaki float\'ların da altına geçirir.'}]});
+add({t:'quiz',mod:MP,h:'📝 Kendini test et (2/3)',qs:[
+ {q:'<code>position: relative; top: 20px;</code> verilen kutu için hangisi doğru?',o:['Sayfanın üstünden 20px aşağıda durur','Kendi yerinden 20px aşağı kayar, eski yeri boş kalır','Akıştan çıkar, alttakiler yukarı kayar','Ekrana sabitlenir'],c:1,a:'relative kendi olağan yerine göre kayar; yeri korunur.'},
+ {q:'Kartında position olmayan bir rozete <code>position: absolute; top: 0;</code> verildi. Rozet neye göre yerleşir?',o:['Karta','Kendi eski yerine','Sayfaya (ilk konumlanmış kapsayıcı yok)','Ekrana sabit'],c:2,a:'Konumlanmış kapsayıcı yoksa sayfanın sol üstü başlangıç noktasıdır.'}]});
+add({t:'quiz',mod:MP,h:'📝 Kendini test et (3/3)',qs:[
+ {q:'Sayfa aşağı kaydırılsa da ekranın sağ altında duran "Sohbet" düğmesi için hangisi?',o:['position: absolute','position: relative','position: fixed','float: right'],c:2,a:'fixed eleman tarayıcı penceresine göre yerleşir ve kaydırmada yerinde kalır.'}]});
+
+/* ===== KAPANIŞ ===== */
+add({t:'html',mod:MK,h:'🧭 Özet şeması',html:`<div class="ozet">
+<div class="oz o1"><h4>🌊 Akış ve float</h4><span>normal akış: yukarıdan aşağı</span><span><code>float</code> left · right · none</span><span><code>clear</code> left · right · both</span><span><code>flow-root</code> çökmeyi önler ➕</span></div>
+<div class="oz o2"><h4>📍 position</h4><span><code>static</code> varsayılan</span><span><code>relative</code> kendi yerine göre</span><span><code>absolute</code> konumlanmış kapsayıcıya göre</span><span><code>fixed</code> ekrana göre</span></div>
+<div class="oz o3"><h4>🗂️ Katman ve cila</h4><span><code>z-index</code> büyük sayı önde</span><span><code>box-shadow</code> gölge</span><span><code>opacity</code> saydamlık · <code>cursor</code> imleç</span><span><code>overflow</code> sığmayan içerik</span></div>
+</div>`});
+add({t:'html',mod:MK,h:'📖 Sözlük',html:`<div class="sozluk">
+<div><b>normal akış</b>yukarıdan aşağı, soldan sağa dizilim</div>
+<div><b>float</b>yüzdürme: sola/sağa yaslama</div>
+<div><b>clear</b>yüzen kutunun altına geçme</div>
+<div><b>flow-root</b>float'ları saran kutu ➕</div>
+<div><b>position</b>konumlandırma biçimi</div>
+<div><b>top · left</b>kenarlardan uzaklık</div>
+<div><b>relative</b>göreceli: kendi yerine göre</div>
+<div><b>absolute</b>mutlak: kapsayıcıya göre</div>
+<div><b>fixed</b>sabit: ekrana göre</div>
+<div><b>z-index</b>katman sırası</div>
+<div><b>box-shadow · opacity</b>gölge · saydamlık</div>
+<div><b>cursor · overflow</b>imleç · taşma</div></div>`});
+add({t:'html',mod:MK,h:'📚 Kaynaklar ve gelecek sunum',html:`<div class="kapanis"><div class="kc"><h4>Kaynaklar</h4><span>Ders kitabı: Web Tabanlı Uygulama Geliştirme 11, s. 109, 129–137</span><span>MDN Web Docs: float · display (flow-root) · position · z-index · overflow</span><span>web.dev: Learn CSS · Layout, z-index</span></div>
+<div class="kc nx"><h4>Gelecek sunum: Renk ve tipografi</h4><span>Bugün kutuları sayfada <b>yerleştirdik</b>. Sırada onları <b>renklendirmek</b> var: <code>rgb()</code>, <code>#renk kodları</code>, geçişli renkler ve yazı biçimleri. Gölgenin rengini de orada saydam yapacağız.</span></div></div>`});
+
+/* ---------- etkileşimli bileşenler ---------- */
+function adimci(b,n,cb,ilk){
+  let i=ilk||0;
+  const c=ctl('<button class="btn" data-a="b">⟲ Baştan</button><button class="btn" data-a="p">&larr; Geri</button><button class="btn pri" data-a="n">İleri &rarr;</button><span class="adno"></span>');b.appendChild(c);
+  const draw=()=>{$('.adno',c).textContent='Adım '+(i+1)+' / '+n;cb(i)};
+  c.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const a=t.dataset.a;i=a==='b'?0:Math.max(0,Math.min(n-1,i+(a==='n'?1:-1)));draw()});
+  return draw;
+}
+function segc(vals,on,cls){return '<div class="seg '+(cls||'')+'">'+vals.map((v,i)=>'<button data-i="'+i+'"'+(i===on?' class="on"':'')+'>'+v+'</button>').join('')+'</div>'}
+function segBind(c,sel,f){$$(sel+' button',c).forEach(x=>x.onclick=()=>{$$(sel+' button',c).forEach(y=>y.classList.toggle('on',y===x));f(+x.dataset.i)})}
+function codeBox(name){const d=document.createElement('div');d.className='pane code';d.innerHTML='<div class="pane-h"><span>'+name+'</span></div><pre></pre>';return {el:d,set:t=>{$('pre',d).innerHTML=hlCSS(t)}}}
+
+const DEMOS={
+ acilis(b){
+  b.insertAdjacentHTML('beforeend','<div class="fcap">Fark renkte değil, <b>yerleşimde</b>: fotoğraf yazının yanında, üç sütun, köşede rozet, sabit düğme.</div>');
+  const g=document.createElement('div');g.className='duo';b.insertBefore(g,b.firstChild);
+  [['bad','Taslak: yalnız renkler (normal akış)',KAMP_TASLAK],['good','Hedef: float, position, clear',KAMP_HEDEF]].forEach(x=>{
+   const col=document.createElement('div');col.className='col';col.innerHTML='<span class="lbl '+x[0]+'">'+(x[0]==='bad'?'✗ ':'✓ ')+x[1]+'</span>';
+   const mk=mkFrame(ckDoc('<style>'+x[2]+'</style>',KAMP_HTML),560,'Kızılçam Kamp Alanı',360);col.appendChild(mk.el);g.appendChild(col);mk.fit()});
+  setTimeout(()=>CKS.forEach(m=>m.fit()),0);
+ },
+ akis(b){
+  const ST=[['h3 (blok)','Kendi satırını baştan sona kaplar.'],['p (blok)','Yeni satıra, h3\'ün altına geçer.'],['b (satır içi)','p\'nin içinde, yazının aktığı yerde durur.'],['span (satır içi)','Yeni satır açmaz; soldan sağa dizilir.'],['ikinci span','İlkinin hemen yanına oturur.'],['div (blok)','Yine yeni satır. Akış hep yukarıdan aşağı, soldan sağa.']];
+  const g=document.createElement('div');g.className='cr';g.style.gridTemplateColumns='1.5fr 1fr';
+  g.innerHTML='<div class="stg akw"><h3 class="ak" data-s="0" data-t="h3">Kızılçam Kamp Alanı</h3><p class="ak" data-s="1" data-t="p">Çam ormanında, <b class="ak" data-s="2" data-t="b">denize 300 m</b> uzaklıkta.</p><span class="ak" data-s="3" data-t="span">⛺ Çadır</span> <span class="ak" data-s="4" data-t="span">🚐 Karavan</span><div class="ak" data-s="5" data-t="div">Fiyatlar</div></div><div class="col" style="justify-content:center;gap:2vh"><div class="hesap akc"></div><div class="hintbox">Mavi çerçeve: <b>blok</b> · turuncu çerçeve: <b>satır içi</b></div></div>';
+  const draw=adimci(b,6,i=>{$$('.ak',g).forEach(e=>{const s=+e.dataset.s;e.classList.toggle('gor',s<=i);e.classList.toggle('su',s===i)});$('.akc',g).innerHTML='<b>'+ST[i][0]+':</b> '+ST[i][1]});
+  b.appendChild(g);draw();
+ },
+ floatSec(b){
+  const V=['none','left','right'];
+  const H=['Varsayılan: fotoğraf blok gibi kendi satırında durur, yazı altından başlar.','Fotoğraf akıştan çıkıp sola yaslandı; yazı sağından sarıyor.','Fotoğraf sağa yaslandı; yazı solundan sarıyor.'];
+  const c=ctl(segc(V.map(v=>'float: '+v),1));b.appendChild(c);
+  const g=document.createElement('div');g.className='cr';g.style.gridTemplateColumns='1.5fr 1fr';b.appendChild(g);
+  g.innerHTML='<div class="stg"><div class="fimg">📷 Gökova</div><p class="fp">Kızılçam Kamp Alanı, Akyaka\'da çam ormanının içinde, denize 300 metre uzaklıkta. Duş, elektrik, mangal alanı ve küçük bir market var. Akşamları kumsalda film gösterimi yapılıyor. Çadırını kur, gerisini bize bırak.</p></div><div class="col"></div>';
+  const cb=codeBox('CSS');$('.col',g).appendChild(cb.el);const hb=document.createElement('div');hb.className='hintbox';$('.col',g).appendChild(hb);
+  const show=i=>{const f=$('.fimg',g);f.style.float=V[i];f.style.margin=i===2?'.2em 0 .3em 1em':'.2em 1em .3em 0';
+   cb.set('.foto {\n  float: '+V[i]+';\n  width: 8em;\n  margin-'+(i===2?'left':'right')+': 1em;\n}');hb.innerHTML='<b>'+V[i]+':</b> '+H[i]};
+  segBind(c,'.seg',show);show(1);
+ },
+ clearSec(b){
+  const V=['none','left','right','both'];
+  const H=['Başlık iki yüzen kutunun arasına sıkıştı.','Soldaki fotoğrafın altına geçti (sağdaki de daha kısa olduğu için bitmiş).','Yalnız sağdaki hava kutusunun altına geçti; fotoğrafın yanında kalmaya devam ediyor.','İki tarafın da altına: en uzun yüzen kutunun bittiği yerden başlar.'];
+  const c=ctl(segc(V.map(v=>'clear: '+v),0));b.appendChild(c);
+  const g=document.createElement('div');g.className='cr';g.style.gridTemplateColumns='1.5fr 1fr';b.appendChild(g);
+  g.innerHTML='<div class="stg"><div class="fimg uzun">📷 Fotoğraf<br><small>float: left</small></div><div class="fkut">☀️ Hava 18°<br><small>float: right</small></div><p class="kp">Akyaka\'da bugün güneşli.</p><h4 class="fh">💰 Fiyatlar</h4><p class="kp">Çadır 300 ₺ · Karavan 650 ₺</p></div><div class="col"></div>';
+  const cb=codeBox('CSS');$('.col',g).appendChild(cb.el);const hb=document.createElement('div');hb.className='hintbox';$('.col',g).appendChild(hb);
+  const show=i=>{$('.fh',g).style.clear=V[i];cb.set('.fiyatlar {\n  clear: '+V[i]+';\n}');hb.innerHTML='<b>'+V[i]+':</b> '+H[i]};
+  segBind(c,'.seg',show);show(0);
+ },
+ iskelet(b){
+  const L=['#ust  { height: 40px; }','#sol  { width: 25%; float: left; }','#orta { width: 50%; float: left; }','#sag  { width: 25%; float: left; }','#alt  { clear: both; }'];
+  const ST=['Yalnız HTML: beş blok kutu normal akışta, alt alta.','Üst bant sabit yükseklik aldı (kitap: %100 genişlik, 40px).','Sol sütun %25 genişlikte sola yüzdü; ötekiler sağından akıyor.','Orta sütun solun hemen yanına yüzdü.','Sağ sütun da yüzdü: %25 + %50 + %25 = %100. Alt bilgi yukarı, sütunların arkasına kaçtı!','Alt bilgiye clear: both: sütunların altına indi. İskelet hazır.'];
+  const g=document.createElement('div');g.className='cr';g.style.gridTemplateColumns='1fr 1.2fr';
+  g.innerHTML='<div class="col"><div class="pane code"><div class="pane-h"><span>CSS · eklenen kurallar</span></div><pre class="isc"></pre></div><div class="hesap isa"></div></div><div class="stg isk"><div class="i-u">#ust · Kızılçam Kamp Alanı</div><div class="i-s">#sol · Olanaklar</div><div class="i-o">#orta · Çadır alanları</div><div class="i-g">#sag · Hava</div><div class="i-a">#alt · İletişim</div></div>';
+  const draw=adimci(b,6,i=>{
+   $('.isc',g).innerHTML=L.map((l,k)=>'<span class="sl'+(k===i-1?' on':'')+(k>=i?' sil':'')+'">'+hlCSS(l)+'</span>').join('');
+   const u=$('.i-u',g),s=$('.i-s',g),o=$('.i-o',g),r=$('.i-g',g),a=$('.i-a',g);
+   [u,s,o,r,a].forEach(x=>x.removeAttribute('style'));
+   if(i>=1)u.style.height='2.4em';
+   [[s,25,2],[o,50,3],[r,25,4]].forEach(x=>{if(i>=x[2]){x[0].style.width=x[1]+'%';x[0].style.float='left';x[0].style.height='5.5em'}});
+   if(i>=5)a.style.clear='both';
+   $('.isa',g).innerHTML='<b>Adım '+(i+1)+':</b> '+ST[i]});
+  b.appendChild(g);draw();
+ },
+ tasma(b){
+  const c=ctl('<label>.orta genişliği: <input type="range" min="40" max="60" step="5" value="50" class="r1"> <b class="v1">50%</b></label><label>padding: <input type="range" min="0" max="20" step="2" value="0" class="r2"> <b class="v2">0px</b></label><label><input type="checkbox" class="cb"> box-sizing: border-box (S3)</label>');b.appendChild(c);
+  const w=document.createElement('div');w.className='col';w.style.flex='1';w.style.gap='2vh';b.appendChild(w);
+  w.innerHTML='<div class="stg tsw"><div class="ts">#sol 25%</div><div class="ts to">#orta</div><div class="ts">#sag 25%</div><div class="ta">#alt · clear: both</div></div><div class="hesap tsh"></div><div class="hintbox">Eskiden böyleydi, bugün şöyle: sütun düzeni artık <b>flexbox</b> ve <b>grid</b> ile kurulur; float\'ı yazıyı resmin çevresinden akıtmak için kullanırız.</div>';
+  let O=50,P=0,B=false;
+  const draw=()=>{const ts=$$('.ts',w);ts.forEach((x,k)=>{x.style.padding=P+'px';x.style.boxSizing=B?'border-box':'content-box';x.style.width=(k===1?O:25)+'%'});$('.to',w).textContent='#orta '+O+'%';
+   $('.v1',c).textContent=O+'%';$('.v2',c).textContent=P+'px';const T=50+O,fazla=T>100||(T===100&&P>0&&!B);
+   $('.tsh',w).innerHTML='25% + '+O+'% + 25% = <b>%'+T+'</b>'+(P&&!B?' + 6 × '+P+'px padding':'')+' → '+(fazla?'<b>sığmadı: #sag alt satıra düştü</b>':'sığdı ✓')};
+  $('.r1',c).addEventListener('input',e=>{O=+e.target.value;draw()});$('.r2',c).addEventListener('input',e=>{P=+e.target.value;draw()});$('.cb',c).addEventListener('change',e=>{B=e.target.checked;draw()});draw();
+ },
+ posLab(b){
+  const V=['static','relative','absolute'];
+  const H=['left ve top yok sayıldı: static\'te koordinat çalışmaz.','Kutu 3 kendi olağan yerinden kaydı; eski yeri boş kaldı, Kutu 4 kıpırdamadı.','Kutu 3 akıştan çıktı, Kutu 4 boşluğa kaydı. Koordinatlar sayfanın sol üst köşesinden ölçülür.'];
+  const c=ctl(segc(V.map(v=>'position: '+v),1)+'<label>left: <input type="range" min="0" max="160" step="10" value="30" class="rl1"> <b class="vl">30px</b></label><label>top: <input type="range" min="0" max="120" step="10" value="30" class="rt1"> <b class="vt">30px</b></label>');b.appendChild(c);
+  const g=document.createElement('div');g.className='cr';g.style.gridTemplateColumns='1.5fr 1fr';b.appendChild(g);
+  g.innerHTML='<div class="stg pos"><span class="p0">sayfa (0, 0)</span><div class="pk">Kutu 1</div><div class="pk">Kutu 2</div><div class="pk k3">Kutu 3</div><div class="pk">Kutu 4</div><div class="pgh"></div><div class="pmk"></div></div><div class="col"></div>';
+  const cb=codeBox('CSS · Kutu 3');$('.col',g).appendChild(cb.el);const hb=document.createElement('div');hb.className='hintbox';$('.col',g).appendChild(hb);
+  let M=1,Lx=30,Ty=30;const k3=$('.k3',g),gh=$('.pgh',g),mk=$('.pmk',g);
+  const draw=()=>{k3.style.position='static';k3.style.left=k3.style.top='';const ox=k3.offsetLeft,oy=k3.offsetTop;
+   k3.style.position=V[M];k3.style.left=Lx+'px';k3.style.top=Ty+'px';
+   gh.style.display=M===1?'block':'none';gh.style.left=ox+'px';gh.style.top=oy+'px';gh.style.width=k3.offsetWidth+'px';gh.style.height=k3.offsetHeight+'px';
+   mk.style.display=M?'block':'none';const mx=M===2?0:ox,my=M===2?0:oy;mk.style.left=mx+'px';mk.style.top=my+'px';mk.style.width=Lx+'px';mk.style.height=Ty+'px';
+   $('.vl',c).textContent=Lx+'px';$('.vt',c).textContent=Ty+'px';cb.set('.kutu3 {\n  position: '+V[M]+';\n  left: '+Lx+'px;\n  top: '+Ty+'px;\n}');hb.innerHTML='<b>'+V[M]+':</b> '+H[M]+(M?' <b>Kırmızı nokta:</b> '+(M===2?'olağan':'göreceli')+' başlangıç noktası.':'')};
+  segBind(c,'.seg',i=>{M=i;draw()});
+  $('.rl1',c).addEventListener('input',e=>{Lx=+e.target.value;draw()});$('.rt1',c).addEventListener('input',e=>{Ty=+e.target.value;draw()});
+  if(window.ResizeObserver)new ResizeObserver(draw).observe($('.pos',g));draw();
+ },
+ absRef(b){
+  const c=ctl(segc(['.kart { position: relative; }','.kart\'ta position yok'],0));b.appendChild(c);
+  const g=document.createElement('div');g.className='cr';g.style.gridTemplateColumns='1.5fr 1fr';b.appendChild(g);
+  g.innerHTML='<div class="stg abp"><span class="p0">sayfa</span><div class="abk"><div class="abf">📷 Çam altı alanı</div><b>⛺ Çam altı</b> · Gecelik 300 ₺<span class="abr">Son 3 yer</span></div></div><div class="col"></div>';
+  const cb=codeBox('CSS');$('.col',g).appendChild(cb.el);const hb=document.createElement('div');hb.className='hintbox';$('.col',g).appendChild(hb);
+  const show=i=>{const k=$('.abk',g);k.style.position=i?'static':'relative';k.classList.toggle('ref',!i);$('.abp',g).classList.toggle('ref',!!i);
+   cb.set('.kart {\n  position: '+(i?'static':'relative')+';\n}\n.rozet {\n  position: absolute;\n  top: 8px; right: 8px;\n}');
+   hb.innerHTML=i?'Kartta position yok: rozet konumlanmış bir kapsayıcı bulamadı, <b>sayfanın</b> sağ üst köşesine gitti.':'Kart <b>relative</b>: rozet kartın sağ üst köşesinden 8px içeride. Kesik çerçeve referans kutusu.'};
+  segBind(c,'.seg',show);show(0);
+ },
+ kaydir(b){
+  const c=ctl('<label>Sayfayı kaydır: <input type="range" min="0" max="160" value="0" class="rs"> <b class="vs">0</b></label>'+segc(['düğme: fixed','düğme: absolute'],0)+'<label><input type="checkbox" class="cst"> menü: sticky ➕</label>');b.appendChild(c);
+  const g=document.createElement('div');g.className='cr';g.style.gridTemplateColumns='1.4fr 1fr';b.appendChild(g);
+  const R=[['kh',0,26,'Kızılçam Kamp Alanı'],['km',26,10,'Ana sayfa · Alanlar · İletişim'],['kt',40,14,'Çam ormanında, denize 300 metre.'],['kc',58,40,'📷 Çam altı<span class="krz">Son 3 yer</span>'],['kt',102,14,'Duş, elektrik, mangal alanı.'],['kc kmap',120,40,'🗺️ Kamp haritası'],['kt',164,14,'Nisan–Ekim arası açık.'],['kt',182,14,'Evcil hayvan kabul edilir.'],['kf',200,60,'0252 555 33 44 · Akyaka']];
+  g.innerHTML='<div class="tar"><div class="tbar"><i></i><i></i><i></i><span>kizilcam-kamp.com</span></div><div class="vpt">'+R.map((r,k)=>'<div class="kr0 '+r[0]+'" data-k="'+k+'">'+r[3]+'</div>').join('')+'<div class="krez">Rezervasyon</div></div></div><div class="col"></div>';
+  const cb=codeBox('CSS');$('.col',g).appendChild(cb.el);const hb=document.createElement('div');hb.className='hintbox';$('.col',g).appendChild(hb);
+  let s=0,M=0,St=false;const vp=$('.vpt',g);
+  const draw=()=>{const u=vp.clientHeight/100;
+   $$('.kr0',vp).forEach(e=>{const r=R[+e.dataset.k];let y=r[1]-s;if(St&&r[0]==='km')y=Math.max(y,0);const y1=Math.max(y,0),y2=Math.min(y+r[2],100);e.style.top=y1*u+'px';e.style.height=Math.max(0,y2-y1)*u+'px';e.style.display=y2-y1<3?'none':'flex';e.style.zIndex=r[0]==='km'?3:1});
+   const by=(M?86-s:86);const z=$('.krez',vp);const b1=Math.max(by,0),b2=Math.min(by+10,100);z.style.top=b1*u+'px';z.style.height=Math.max(0,b2-b1)*u+'px';z.style.display=b2-b1<3?'none':'flex';
+   $('.vs',c).textContent=s;
+   cb.set('.rez {\n  position: '+(M?'absolute':'fixed')+';\n  right: 10px; bottom: 10px;\n}'+(St?'\n.menu {\n  position: sticky;\n  top: 0;\n}':''));
+   hb.innerHTML=(M?'<b>absolute:</b> düğme sayfanın bir noktasına bağlı; sayfa kayınca o da kayıp gidiyor (kitap Uygulama 19\'daki kod).':'<b>fixed:</b> düğme ekrana bağlı; sayfa kaysa da sağ altta duruyor. Rozet ise sayfayla birlikte kayıyor.')+(St?' <b>sticky:</b> menü önce akışta, en üste gelince yapışıyor.':'')};
+  $('.rs',c).addEventListener('input',e=>{s=+e.target.value;draw()});segBind(c,'.seg',i=>{M=i;draw()});$('.cst',c).addEventListener('change',e=>{St=e.target.checked;draw()});
+  if(window.ResizeObserver)new ResizeObserver(draw).observe(vp);draw();
+ },
+ zkat(b){
+  const N=[['🗺️ Harita','zh',1],['⛺ Son 3 yer','zr',2],['📢 23.00 sessizlik','zd',3]];
+  const c=ctl(N.map((n,i)=>'<label>'+n[0].split(' ')[0]+' z-index: <input type="range" min="-1" max="5" value="'+n[2]+'" data-i="'+i+'" class="rz"> <b class="vz'+i+'">'+n[2]+'</b></label>').join('')+'<label><input type="checkbox" class="c3"> Yandan bak (3B)</label>');b.appendChild(c);
+  const g=document.createElement('div');g.className='cr';g.style.gridTemplateColumns='1.5fr 1fr';b.appendChild(g);
+  g.innerHTML='<div class="stg zs"><div class="zin">'+N.map(n=>'<div class="zc '+n[1]+'">'+n[0]+'<small></small></div>').join('')+'</div></div><div class="col"></div>';
+  const cb=codeBox('CSS');$('.col',g).appendChild(cb.el);const hb=document.createElement('div');hb.className='hintbox';$('.col',g).appendChild(hb);
+  const Z=N.map(n=>n[2]);let d3=false;
+  const draw=()=>{const cs=$$('.zc',g);cs.forEach((x,i)=>{x.style.zIndex=Z[i];$('small',x).textContent='z-index: '+Z[i];x.style.transform=d3?'translateZ('+(Z[i]*28)+'px)':'none';$('.vz'+i,c).textContent=Z[i]});
+   $('.zin',g).classList.toggle('d3',d3);
+   cb.set(N.map((n,i)=>'.'+n[1]+' { position: absolute; z-index: '+Z[i]+'; }').join('\n'));
+   const o=N.map((n,i)=>[n[0],Z[i],i]).sort((a,b)=>b[1]-a[1]||b[2]-a[2]);hb.innerHTML='<b>Önden arkaya:</b> '+o.map(x=>x[0]+' ('+x[1]+')').join(' → ')+'<br>Eşitse HTML\'de sonra gelen önde.'};
+  $$('.rz',c).forEach(r=>r.addEventListener('input',e=>{Z[+e.target.dataset.i]=+e.target.value;draw()}));$('.c3',c).addEventListener('change',e=>{d3=e.target.checked;draw()});draw();
+ },
+ tasmaKutu(b){
+  const V=['visible','hidden','scroll','auto'];
+  const H=['Varsayılan: yorumlar kutudan taşıp alttaki yazının üstüne biniyor.','Taşan kısım kesilip gizlendi; okunamaz.','Her zaman kaydırma çubuğu var (içerik sığsa bile).','Çubuk yalnız içerik sığmadığında çıkar. Çoğu zaman en iyi seçim.'];
+  const Y=['<b>Ece:</b> Çok sessiz bir yer.','<b>Mert:</b> Duşlar tertemiz.','<b>Zehra:</b> Gün batımı harika.','<b>Kaan:</b> Market biraz pahalı.','<b>Ada:</b> Yine geleceğiz!'];
+  const c=ctl(segc(V.map(v=>'overflow: '+v),0)+'<label><input type="checkbox" class="caz"> Az yorum (2 tane)</label><label>Kutunun içinde kaydır: <input type="range" min="0" max="100" value="0" class="rk"></label>');b.appendChild(c);
+  const g=document.createElement('div');g.className='cr';g.style.gridTemplateColumns='1.4fr 1fr';b.appendChild(g);
+  g.innerHTML='<div class="stg ovw"><b class="ovt">💬 Ziyaretçi yorumları</b><div class="ovb"><div class="ovi"></div><div class="ovs"><i></i></div></div><div class="ova">Akyaka · Muğla · 0252 555 33 44</div></div><div class="col"></div>';
+  const cb=codeBox('CSS');$('.col',g).appendChild(cb.el);const hb=document.createElement('div');hb.className='hintbox';$('.col',g).appendChild(hb);
+  let M=0,az=false,k=0;
+  const draw=()=>{const box=$('.ovb',g),inn=$('.ovi',g),sb=$('.ovs',g);inn.innerHTML=(az?Y.slice(0,2):Y).map(y=>'<p>'+y+'</p>').join('');
+   const bh=box.clientHeight,ch=inn.offsetHeight,fazla=ch>bh;box.classList.toggle('kes',M>0);
+   const bar=M===2||(M===3&&fazla);sb.style.display=bar?'block':'none';inn.style.right=bar?'1.1em':'0';
+   const kay=(M>=2&&fazla)?(ch-bh)*k/100:0;inn.style.top=(-kay)+'px';
+   const th=fazla?bh*bh/ch:bh;$('i',sb).style.height=th+'px';$('i',sb).style.top=(fazla?(bh-th)*k/100:0)+'px';
+   $('.rk',c).disabled=!(M>=2&&fazla);
+   cb.set('.yorumlar {\n  height: 7em;\n  overflow: '+V[M]+';\n}');hb.innerHTML='<b>'+V[M]+':</b> '+H[M]};
+  segBind(c,'.seg',i=>{M=i;draw()});$('.caz',c).addEventListener('change',e=>{az=e.target.checked;draw()});$('.rk',c).addEventListener('input',e=>{k=+e.target.value;draw()});
+  if(window.ResizeObserver)new ResizeObserver(draw).observe($('.ovb',g));draw();
+ },
+ maket(b,s){
+  const M=MAKET[s.cfg];
+  const c=ctl('<div class="seg mk">'+M.rules.map((r,i)=>'<button data-i="'+i+'">'+esc(r[0])+'</button>').join('')+'</div>');b.appendChild(c);
+  const g=document.createElement('div');g.className='cr site';b.appendChild(g);
+  const mk=mkFrame(ckDoc('<style>'+M.css+'</style>',M.html),M.w,M.n,M.h);g.appendChild(mk.el);mk.fit();
+  const r=document.createElement('div');r.className='col';g.appendChild(r);
+  const p=mkPane('',{name:'Kural (CSS)',lang:'css'});r.appendChild(p.el);
+  const inf=document.createElement('div');inf.className='hintbox';r.appendChild(inf);
+  let cur=0;
+  const pick=i=>{cur=i;const ru=M.rules[i];p.set(ru[0].split(' / ')[0]+' {\n'+ru[1].split('\n').map(x=>'  '+x).join('\n')+'\n}');inf.innerHTML=ru[3];
+   $$('button',c).forEach((x,k)=>x.classList.toggle('on',k===i));mk.send({hv:ru[2],k:i})};
+  mk.ready=()=>pick(cur);
+  mk.extra=d=>{if(d.n!==undefined&&d.k===cur)inf.innerHTML=M.rules[cur][3]+' <b>('+d.n+' eleman)</b>'};
+  $$('button',c).forEach((x,i)=>x.onclick=()=>pick(i));pick(0);
+ }
+};
+
+
+/* ---------- slaytları oluştur ---------- */
+const stage=$('#stage');
+S.forEach((s,idx)=>{
+  const el=document.createElement('section');el.className='slide '+(s.t==='hero'?'hero':s.t==='sec'?'sec':s.t==='app'?'app':'')+(s.t==='csite'||s.t==='app'?' sitesl':'')+' t-'+s.t;
+  el.dataset.title=(s.h||'').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');el.dataset.mod=s.mod;
+  let h='<span class="mod">'+esc(s.mod)+'</span>';
+  if(s.t==='sec')h+='<div class="big">'+s.em+'</div>';
+  h+='<h2 class="h">'+s.h+'</h2>';
+  if(s.say)h+='<p class="say">'+s.say+'</p>';
+  if(s.bn)h+='<p class="bn">'+s.bn+'</p>';
+  el.innerHTML=h;
+  const body=document.createElement('div');body.className='body';
+  el.appendChild(body);if(s.t==='hero'||s.t==='sec')body.style.display='none';
+  s.el=el;s.body=body;s.built=false;
+  stage.appendChild(el);
+});
+const EKFILE='ek-uygulamalar.html';
+function buildSlide(s){
+  if(s.built)return;s.built=true;const b=s.body;
+  if(s.t==='cards'){b.innerHTML='<div class="cards" style="--n:'+Math.min(s.n,3)+'">'+s.items.map(i=>'<div class="card"><div class="em">'+i[0]+'</div><b>'+i[1]+'</b><span>'+i[2]+'</span></div>').join('')+'</div>'}
+  else if(s.t==='list'){b.innerHTML='<div class="list '+(s.cls||'')+'">'+s.items.map(i=>'<div class="it"><span class="em">'+i[0]+'</span><span>'+i[1]+'</span></div>').join('')+'</div>'}
+  else if(s.t==='html'){b.innerHTML=s.html}
+  else if(s.t==='cr'){
+    codeRes(b,s.code,{hl:s.hl,note:s.note,css:s.css||'raw',run:s.run,fs:s.fs||3,band:s.band,edit:s.edit,off:s.off});
+    if(s.try)b.insertAdjacentHTML('beforeend','<div class="try">🧪 <b>Dene:</b> '+s.try+'</div>');
+  }
+  else if(s.t==='quiz'){
+    b.innerHTML='<div class="qz n'+s.qs.length+'">'+s.qs.map((q,k)=>'<div class="qc" data-q="'+k+'"><div class="qq">'+q.q+'</div><div class="qo">'+q.o.map((o,j)=>'<button class="qb" data-j="'+j+'"><b>'+'ABCD'[j]+'</b> '+(/<code>/.test(o)?o:esc(o))+'</button>').join('')+'</div><div class="qa"></div></div>').join('')+'</div>';
+    b.addEventListener('click',e=>{const t=e.target.closest('.qb');if(!t)return;const c=t.closest('.qc'),q=s.qs[+c.dataset.q];
+      $$('.qb',c).forEach(x=>{x.classList.remove('okb','nob');if(+x.dataset.j===q.c)x.classList.add('okb')});
+      const ok=+t.dataset.j===q.c;if(!ok)t.classList.add('nob');
+      $('.qa',c).innerHTML=(ok?'✅ Doğru. ':'❌ Doğru cevap '+'ABCD'[q.c]+'. ')+q.a});
+  }
+  else if(s.t==='app'){
+    const a=APPS[s.app];
+    b.innerHTML='<div class="appbox"><div class="c1"><div class="c"><h3>🎯 Senaryo</h3><p>'+s.goal+'</p></div><div class="c"><h3>✅ Bitti sayılması için</h3><ul>'+a.olcut.slice(0,4).map(x=>'<li>'+x+'</li>').join('')+'<li>… tamamı ('+a.olcut.length+' madde) ek dosyada</li>'+'</ul></div></div><div class="c2"><div class="c knw"><h3>🧰 Kullanacakların · ⏱️ '+s.time+'</h3><div class="kn">'+s.know.map(k=>'<span><code>'+esc(k[0])+'</code> '+k[1]+'</span>').join('')+'</div></div><div class="appprev"></div></div></div><a class="appbtn" target="_blank" rel="noopener" href="'+EKFILE+'#uygulama-'+s.n+'">Ek uygulamalar dosyasında aç &rarr; '+s.n+'. sekme</a>';
+    const mk=mkFrame(ckDoc(a.css+(a.onizCss||''),a.govde),1000,'Hedef sayfa (küçük önizleme)');
+    mk.ready=()=>{};
+    $('.appprev',b).appendChild(mk.el);mk.fit();
+  }
+  else if(s.t==='ex'){
+    b.innerHTML='<div class="exl">'+s.items.map(x=>'<div class="exr"><span class="exg">'+x.g+'</span><div class="ext">'+x.t+'</div><details><summary>💡 İpucu</summary><div class="exh">'+x.h+'</div></details><details><summary>✅ Çözümü göster</summary><pre class="exs">'+esc(x.c)+'</pre></details></div>').join('')+'</div>';
+  }
+  else if(s.t==='cmp'){
+    const g=document.createElement('div');g.className='cr';b.appendChild(g);
+    [s.a,s.b].forEach(x=>{
+      const col=document.createElement('div');col.className='col';
+      col.innerHTML='<span class="lbl '+x.cls+'">'+(x.cls==='bad'?'✗ ':x.cls==='good'?'✓ ':'')+x.lbl+'</span>';
+      col.appendChild(mkPane(x.code,{name:'Kod'}).el);
+      if(s.run!==false){const r=mkRes(x.code,{css:x.css||s.css||'raw',fs:4});col.appendChild(r.el)}
+      g.appendChild(col);
+    });
+  }
+  else if(s.t==='csite')buildCSite(b,s);
+  else if(s.t==='demo'){DEMOS[s.build](b,s)}
+}
+
+/* ---------- gezinme ---------- */
+
+/* ---------- gezinme ---------- */
+let cur=0;
+const KEY='web-u4s4-son-slayt-v1';
+function buildMenu(){
+  const m=$('#menu');m.innerHTML='';let last='';
+  S.forEach((s,i)=>{if(s.mod!==last){last=s.mod;m.insertAdjacentHTML('beforeend','<div class="mh">'+esc(last)+'</div>')}
+    const b=document.createElement('button');b.className='mi'+(i===cur?' cur':'');b.innerHTML='<span class="n">'+(i+1)+'</span><span>'+esc(S[i].el.dataset.title)+'</span>';
+    b.onclick=()=>{go(i);m.classList.remove('open')};m.appendChild(b)});
+}
+function go(i){
+  i=Math.max(0,Math.min(S.length-1,i));
+  clearTimers();
+  S.forEach((s,k)=>{s.el.classList.toggle('active',k===i);s.el.classList.toggle('past',k<i)});
+  cur=i;buildSlide(S[i]);if(S[i+1])setTimeout(()=>buildSlide(S[i+1]),400);
+  $('#counter').textContent=(i+1)+' / '+S.length;
+  $('#prog').style.width=((i+1)/S.length*100)+'%';
+  $('#prev').disabled=i===0;$('#next').disabled=i===S.length-1;
+  document.title='U4 S4 · '+S[i].el.dataset.title;
+  try{localStorage.setItem(KEY,String(i))}catch(e){}
+  $$('.mi').forEach((x,k)=>x.classList.toggle('cur',k===i));
+}
+$('#next').onclick=()=>go(cur+1);$('#prev').onclick=()=>go(cur-1);
+$('#bMenu').onclick=()=>$('#menu').classList.toggle('open');
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea,select'))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ')go(cur+1);
+  else if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(S.length-1);
+  else if(e.key==='m'||e.key==='M')$('#bMenu').click();
+  else if(e.key==='t'||e.key==='T')$('#bTheme').click();
+  else if(e.key==='Escape')$('#menu').classList.remove('open');
+});
+let tx=null;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;
+  if(e.target.closest('textarea,input,iframe,pre,.mediabox,.tree,.drawer,.mockwrap'))return;if(Math.abs(dx)>70)go(cur+(dx<0?1:-1))},{passive:true});
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('web-tema',t)}catch(e){}}
+let th=null;try{th=localStorage.getItem('web-tema')}catch(e){}
+if(!th)th=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+setTheme(th);
+$('#bTheme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+buildMenu();
+let start=0;try{start=parseInt(localStorage.getItem(KEY)||'0',10)||0}catch(e){}
+go(start);
+window.__S=S;
+
+</script>
+</body>
+</html>

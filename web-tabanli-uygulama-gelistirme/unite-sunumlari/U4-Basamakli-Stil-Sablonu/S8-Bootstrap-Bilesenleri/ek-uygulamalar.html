@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U4 S8 · Ek Uygulamalar (Bootstrap Bileşenleri)</title>
+<style>
+:root{--bg:#f4f5fb;--panel:#fff;--text:#14183a;--muted:#5d6385;--line:#dfe3f3;--accent:#6d4aff;--ok:#10955a;--code:#12122b;--codet:#e9ebff}
+:root[data-theme=dark]{--bg:#12132a;--panel:#1c1e3b;--text:#eef0ff;--muted:#a3a8d0;--line:#34376a;--accent:#9b82ff;--ok:#3ddc97}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,"Segoe UI",Arial,sans-serif}
+header.top{background:linear-gradient(135deg,#6d4aff,#a14bff);color:#fff;padding:18px 16px}
+header.top h1{margin:0;font-size:1.4rem}header.top p{margin:4px 0 0;opacity:.9}
+.wrap{max-width:1500px;margin:0 auto;padding:16px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tabs button,.btn{border:2px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.card h2{margin:0 0 6px;font-size:1.15rem}
+.weeks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.weeks span{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent);border-radius:99px;padding:2px 10px;font-size:.82rem;font-weight:700}
+ol.steps{margin:6px 0 0;padding-left:22px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:14px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.pane.prev{order:-1}.codepane{position:static!important}}
+.codepane{position:sticky;top:8px}
+.pv{overflow:hidden;background:#fff;width:100%}
+.pv iframe{transform-origin:0 0;display:block;max-width:none}
+.hh{margin:6px 0 8px;font-size:1.1rem}
+.pane{border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel);display:flex;flex-direction:column}
+.pane-h{display:flex;justify-content:space-between;align-items:center;gap:8px;background:color-mix(in srgb,var(--accent) 8%,var(--panel));padding:6px 12px;font-weight:800;font-size:.85rem;border-bottom:2px solid var(--line)}
+.pane-h .btn{padding:2px 10px;font-size:.8rem}
+.cw{position:relative;height:460px;overflow:hidden;background:var(--code)}
+.cw textarea{position:absolute;inset:0;width:100%;height:100%;border:0;outline:0;resize:none;background:transparent;color:var(--codet);font:14px/21px ui-monospace,Consolas,monospace;padding:10px;tab-size:2;white-space:pre;overflow:auto}
+.ov{position:absolute;left:0;right:0;top:0;pointer-events:none}
+.ov div{position:absolute;left:0;right:0}
+.ov .gr{background:rgba(16,185,129,.13);border-left:4px solid #10b981}
+.ov .fl{background:rgba(16,185,129,.35);border-left:4px solid #10b981;animation:flf 3s ease-out forwards}
+@keyframes flf{0%,40%{opacity:1}100%{opacity:0}}
+.ov .bd{background:rgba(245,158,11,.28);border-left:4px solid #f59e0b}
+.info{padding:6px 12px;font-size:.85rem;background:color-mix(in srgb,#f59e0b 12%,var(--panel));border-bottom:2px solid var(--line);min-height:2.4em}
+.info code{background:#f59e0b;color:#1a1200;border-radius:6px;padding:0 6px;font-weight:800}
+.grid.hc{grid-template-columns:1fr}.grid.hc .codepane{display:none}
+iframe{border:0;background:#fff}
+.leg i{display:inline-block;width:1.6em;height:.9em;vertical-align:middle;border-radius:3px;margin:0 .3em}
+ul.chk{list-style:none;margin:0;padding:8px 12px}
+ul.chk li{padding:3px 0;font-size:.92rem}
+ul.chk li::before{content:"\25CB  ";color:var(--muted)}
+ul.chk li.ok::before{content:"\2714  ";color:var(--ok);font-weight:800}
+ul.chk li.ok{color:var(--ok)}
+ul.chk small{color:var(--muted)}
+.note{color:var(--muted);font-size:.9rem}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.card.hata{border-color:#f59e0b}.card.ek{border-color:#10b981}
+ul.chk label{cursor:pointer;display:flex;gap:8px;align-items:flex-start}
+ul.chk input{margin-top:.3em}
+ul.chk li::before{content:""}
+ul.chk li.ok{color:var(--ok)}
+.card ul{margin:6px 0 0;padding-left:20px}
+.card ul.chk{padding-left:0}
+.ov .rb{background:rgba(37,99,235,.2);border-left:4px solid #2563eb}
+.gw{display:inline-flex;gap:4px;margin-left:8px;flex-wrap:wrap}.gw .btn{padding:1px 8px;font-size:.78rem}.gw .btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap" style="padding:0 16px">
+    <h1>U4 S8 · Ek Uygulamalar (Bootstrap Bileşenleri)</h1>
+    <p>Bitmiş siteyi incele, sonra aynısını kendi editöründe (VS Code) baştan yaz. CSS kuralına tıklayınca hangi elemanların etkilendiğini görürsün.</p>
+  </div>
+</header>
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+    <div class="tabs" id="tabs"></div>
+    <button class="btn" id="th" style="height:max-content">Tema</button>
+  </div>
+  <div id="app"></div>
+  <p class="note">Not: Önizlemede bağlantılar bir yere gitmez, form da gönderilmez (sunucu yok); kendi bilgisayarında form verisini işleyen bir sunucu yazılana kadar Gönder düğmesi sayfayı yalnızca yeniler. Resimler örnek görselle değiştirilir.</p>
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+/* ---------- U4 S8 · Bootstrap 4.6 bağlantı adresleri ve internetsiz gösterim için alt küme (bileşenler dahil) ---------- */
+const BS_V='4.6.2';
+const CDN_CSS='https:'+'//cdn.jsdelivr.net/npm/bootstrap@'+BS_V+'/dist/css/bootstrap.min.css';
+const CDN_JQ='https:'+'//code.jquery.com/jquery-3.5.1.slim.min.js';
+const CDN_JS='https:'+'//cdn.jsdelivr.net/npm/bootstrap@'+BS_V+'/dist/js/bootstrap.bundle.min.js';
+const CDN_FA='https:'+'//use.fontawesome.com/releases/v5.7.0/css/all.css';
+const BP=[['',0],['sm',576],['md',768],['lg',992],['xl',1200]];
+const BS_RENK=[['primary','#007bff','#b8daff','#0062cc','#004085','#cce5ff'],['secondary','#6c757d','#d6d8db','#545b62','#383d41','#e2e3e5'],['success','#28a745','#c3e6cb','#1e7e34','#155724','#d4edda'],['info','#17a2b8','#bee5eb','#117a8b','#0c5460','#d1ecf1'],['warning','#ffc107','#ffeeba','#d39e00','#856404','#fff3cd'],['danger','#dc3545','#f5c6cb','#bd2130','#721c24','#f8d7da'],['light','#f8f9fa','#fdfdfe','#dae0e5','#818182','#fefefe'],['dark','#343a40','#c6c8ca','#1d2124','#1b1e21','#d6d8d9']];
+const BSCSS=(function(){
+ let c='*,*::before,*::after{box-sizing:border-box}'+
+ 'body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:1rem;font-weight:400;line-height:1.5;color:#212529;text-align:left;background-color:#fff}'+
+ 'h1,h2,h3,h4,h5,h6{margin-top:0;margin-bottom:.5rem;font-weight:500;line-height:1.2}h1{font-size:2.5rem}h2{font-size:2rem}h3{font-size:1.75rem}h4{font-size:1.5rem}h5{font-size:1.25rem}h6{font-size:1rem}'+
+ 'p,ul,ol,dl{margin-top:0;margin-bottom:1rem}dt{font-weight:700}dd{margin-bottom:.5rem;margin-left:0}b,strong{font-weight:bolder}small{font-size:80%;font-weight:400}'+
+ 'img{vertical-align:middle;border-style:none}a{color:#007bff;text-decoration:none}table{border-collapse:collapse}th{text-align:inherit}label{display:inline-block;margin-bottom:.5rem}button,input,select,textarea{margin:0;font-family:inherit;font-size:inherit;line-height:inherit}'+
+ '.container,.container-fluid{width:100%;padding-right:15px;padding-left:15px;margin-right:auto;margin-left:auto}'+
+ '@media(min-width:576px){.container{max-width:540px}}@media(min-width:768px){.container{max-width:720px}}@media(min-width:992px){.container{max-width:960px}}@media(min-width:1200px){.container{max-width:1140px}}'+
+ '.row{display:flex;flex-wrap:wrap;margin-right:-15px;margin-left:-15px}'+
+ '.col,[class^="col-"],[class*=" col-"]{position:relative;width:100%;padding-right:15px;padding-left:15px}';
+ const w=n=>(Math.round(n/12*1e6)/1e4)+'%';
+ BP.forEach(function(b){const p=b[0]?'-'+b[0]:'';let r='.col'+p+'{flex-basis:0;flex-grow:1;max-width:100%}';
+  for(let n=1;n<=12;n++)r+='.col'+p+'-'+n+'{flex:0 0 '+w(n)+';max-width:'+w(n)+'}';
+  c+=b[1]?'@media(min-width:'+b[1]+'px){'+r+'}':r});
+ BS_RENK.forEach(function(r){c+='.bg-'+r[0]+'{background-color:'+r[1]+'!important}.text-'+r[0]+'{color:'+r[1]+'!important}'});
+ c+='.bg-white{background-color:#fff!important}.text-white{color:#fff!important}.text-muted{color:#6c757d!important}';
+ c+='.rounded{border-radius:.25rem!important}.rounded-circle{border-radius:50%!important}.img-thumbnail{padding:.25rem;background-color:#fff;border:1px solid #dee2e6;border-radius:.25rem;max-width:100%;height:auto}.img-fluid{max-width:100%;height:auto}';
+ /* jumbotron */
+ c+='.jumbotron{padding:2rem 1rem;margin-bottom:2rem;background-color:#e9ecef;border-radius:.3rem}@media(min-width:576px){.jumbotron{padding:3rem 2rem}}';
+ /* alert */
+ c+='.alert{position:relative;padding:.75rem 1.25rem;margin-bottom:1rem;border:1px solid transparent;border-radius:.25rem}.alert-dismissible{padding-right:4rem}.alert-dismissible .close{position:absolute;top:0;right:0;z-index:2;padding:.75rem 1.25rem;color:inherit}';
+ c+='.close{float:right;font-size:1.5rem;font-weight:700;line-height:1;color:#000;text-shadow:0 1px 0 #fff;opacity:.5;background-color:transparent;border:0;padding:0;cursor:pointer}.close:hover{opacity:.75}';
+ BS_RENK.forEach(function(r){c+='.alert-'+r[0]+'{color:'+r[4]+';background-color:'+r[5]+';border-color:'+r[2]+'}'});
+ /* btn */
+ c+='.btn{display:inline-block;font-weight:400;color:#212529;text-align:center;vertical-align:middle;user-select:none;background-color:transparent;border:1px solid transparent;padding:.375rem .75rem;font-size:1rem;line-height:1.5;border-radius:.25rem;cursor:pointer;text-decoration:none}.btn:disabled,.btn.disabled{opacity:.65;cursor:default}';
+ BS_RENK.forEach(function(r){const yz=(r[0]==='warning'||r[0]==='light')?'#212529':'#fff';
+  c+='.btn-'+r[0]+'{color:'+yz+';background-color:'+r[1]+';border-color:'+r[1]+'}.btn-'+r[0]+':hover,.btn-'+r[0]+'.active{background-color:'+r[3]+';border-color:'+r[3]+'}.btn-'+r[0]+'.active{box-shadow:inset 0 3px 5px rgba(0,0,0,.25)}.btn-'+r[0]+':disabled{background-color:'+r[1]+';border-color:'+r[1]+'}';
+  c+='.btn-outline-'+r[0]+'{color:'+(r[0]==='light'?'#8a9097':r[1])+';border-color:'+(r[0]==='light'?'#c8ccd0':r[1])+'}.btn-outline-'+r[0]+':hover,.btn-outline-'+r[0]+'.active{color:'+yz+';background-color:'+r[1]+'}'});
+ c+='.btn-lg{padding:.5rem 1rem;font-size:1.25rem;line-height:1.5;border-radius:.3rem}.btn-sm{padding:.25rem .5rem;font-size:.875rem;line-height:1.5;border-radius:.2rem}.btn-block{display:block;width:100%}.btn-block+.btn-block{margin-top:.5rem}';
+ /* badge */
+ c+='.badge{display:inline-block;padding:.25em .4em;font-size:75%;font-weight:700;line-height:1;text-align:center;white-space:nowrap;vertical-align:baseline;border-radius:.25rem}.badge-pill{padding-right:.6em;padding-left:.6em;border-radius:10rem}.btn .badge{position:relative;top:-1px}';
+ BS_RENK.forEach(function(r){c+='.badge-'+r[0]+'{color:'+((r[0]==='warning'||r[0]==='light')?'#212529':'#fff')+';background-color:'+r[1]+'}'});
+ /* card */
+ c+='.card{position:relative;display:flex;flex-direction:column;min-width:0;word-wrap:break-word;background-color:#fff;background-clip:border-box;border:1px solid rgba(0,0,0,.125);border-radius:.25rem}.card-body{flex:1 1 auto;min-height:1px;padding:1.25rem}.card-title{margin-bottom:.75rem}.card-text:last-child{margin-bottom:0}.card-img-top{width:100%;border-top-left-radius:calc(.25rem - 1px);border-top-right-radius:calc(.25rem - 1px)}';
+ /* collapse */
+ c+='.collapse:not(.show){display:none}';
+ /* nav + dropdown */
+ c+='.nav{display:flex;flex-wrap:wrap;padding-left:0;margin-bottom:0;list-style:none}.nav-link{display:block;padding:.5rem 1rem}.nav-link.disabled{color:#6c757d;pointer-events:none;cursor:default}'+
+ '.nav-tabs{border-bottom:1px solid #dee2e6}.nav-tabs .nav-item{margin-bottom:-1px}.nav-tabs .nav-link{border:1px solid transparent;border-top-left-radius:.25rem;border-top-right-radius:.25rem}.nav-tabs .nav-link.active{color:#495057;background-color:#fff;border-color:#dee2e6 #dee2e6 #fff}'+
+ '.dropdown,.nav-item.dropdown{position:relative}.dropdown-toggle::after{display:inline-block;margin-left:.255em;vertical-align:.255em;content:"";border-top:.3em solid;border-right:.3em solid transparent;border-bottom:0;border-left:.3em solid transparent}'+
+ '.dropdown-menu{position:absolute;top:100%;left:0;z-index:1000;display:none;min-width:10rem;padding:.5rem 0;margin:.125rem 0 0;font-size:1rem;color:#212529;text-align:left;list-style:none;background-color:#fff;background-clip:padding-box;border:1px solid rgba(0,0,0,.15);border-radius:.25rem}.dropdown-menu.show{display:block}'+
+ '.dropdown-item{display:block;width:100%;padding:.25rem 1.5rem;clear:both;font-weight:400;color:#212529;text-align:inherit;white-space:nowrap;background-color:transparent;border:0}.dropdown-item:hover{background-color:#e9ecef}';
+ /* navbar */
+ const tIco=r=>'url("data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2730%27 height=%2730%27 viewBox=%270 0 30 30%27%3e%3cpath stroke=%27'+r+'%27 stroke-linecap=%27round%27 stroke-miterlimit=%2710%27 stroke-width=%272%27 d=%27M4 7h22M4 15h22M4 23h22%27/%3e%3c/svg%3e")';
+ c+='.navbar{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:.5rem 1rem}.navbar-brand{display:inline-block;padding-top:.3125rem;padding-bottom:.3125rem;margin-right:1rem;font-size:1.25rem;line-height:inherit;white-space:nowrap}'+
+ '.navbar-nav{display:flex;flex-direction:column;padding-left:0;margin-bottom:0;list-style:none}.navbar-nav .nav-link{padding-right:0;padding-left:0}.navbar-nav .dropdown-menu{position:static;float:none}'+
+ '.navbar-collapse{flex-basis:100%;flex-grow:1;align-items:center}.navbar-toggler{padding:.25rem .75rem;font-size:1.25rem;line-height:1;background-color:transparent;border:1px solid transparent;border-radius:.25rem;cursor:pointer}.navbar-toggler-icon{display:inline-block;width:1.5em;height:1.5em;vertical-align:middle;background:no-repeat center center;background-size:100% 100%}'+
+ '.navbar-dark .navbar-brand{color:#fff}.navbar-dark .navbar-nav .nav-link{color:rgba(255,255,255,.6)}.navbar-dark .navbar-nav .nav-link:hover,.navbar-dark .navbar-nav .nav-link.active{color:#fff}.navbar-dark .navbar-toggler{color:rgba(255,255,255,.6);border-color:rgba(255,255,255,.2)}.navbar-dark .navbar-toggler-icon{background-image:'+tIco('rgba%28255, 255, 255, 0.7%29')+'}'+
+ '.navbar-light .navbar-brand{color:rgba(0,0,0,.9)}.navbar-light .navbar-nav .nav-link{color:rgba(0,0,0,.55)}.navbar-light .navbar-nav .nav-link.active{color:rgba(0,0,0,.9)}.navbar-light .navbar-toggler{border-color:rgba(0,0,0,.15)}.navbar-light .navbar-toggler-icon{background-image:'+tIco('rgba%280, 0, 0, 0.55%29')+'}';
+ const ex=k=>'.navbar-expand'+k+'{flex-flow:row nowrap;justify-content:flex-start}.navbar-expand'+k+' .navbar-nav{flex-direction:row}.navbar-expand'+k+' .navbar-nav .nav-link{padding-right:.5rem;padding-left:.5rem}.navbar-expand'+k+' .navbar-nav .dropdown-menu{position:absolute}.navbar-expand'+k+' .navbar-collapse{display:flex!important;flex-basis:auto}.navbar-expand'+k+' .navbar-toggler{display:none}';
+ c+=ex('');BP.forEach(b=>{if(b[1])c+='@media(min-width:'+b[1]+'px){'+ex('-'+b[0])+'}'});
+ c+='.fixed-top{position:fixed;top:0;right:0;left:0;z-index:1030}.fixed-bottom{position:fixed;right:0;bottom:0;left:0;z-index:1030}';
+ /* modal */
+ c+='.modal{position:fixed;top:0;left:0;z-index:1050;display:none;width:100%;height:100%;overflow:hidden;outline:0}.modal.show{display:block;background-color:rgba(0,0,0,.5)}.modal-dialog{position:relative;width:auto;margin:.5rem;pointer-events:none}@media(min-width:576px){.modal-dialog{max-width:500px;margin:1.75rem auto}}'+
+ '.modal-content{position:relative;display:flex;flex-direction:column;width:100%;pointer-events:auto;background-color:#fff;background-clip:padding-box;border:1px solid rgba(0,0,0,.2);border-radius:.3rem;outline:0}.modal-header{display:flex;align-items:flex-start;justify-content:space-between;padding:1rem;border-bottom:1px solid #dee2e6}.modal-header .close{padding:1rem;margin:-1rem -1rem -1rem auto}.modal-title{margin-bottom:0;line-height:1.5}.modal-body{position:relative;flex:1 1 auto;padding:1rem}.modal-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;padding:.75rem;border-top:1px solid #dee2e6}.modal-footer>*{margin:.25rem}';
+ /* carousel */
+ const ok=d=>'url("data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 fill=%27%23fff%27 width=%278%27 height=%278%27 viewBox=%270 0 8 8%27%3e%3cpath d=%27'+d+'%27/%3e%3c/svg%3e")';
+ c+='.carousel{position:relative}.carousel-inner{position:relative;width:100%;overflow:hidden}.carousel-item{position:relative;display:none;width:100%}.carousel-item.active{display:block}.carousel-item img{display:block;width:100%;height:auto}'+
+ '.carousel-caption{position:absolute;right:15%;bottom:20px;left:15%;z-index:10;padding-top:20px;padding-bottom:20px;color:#fff;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.6)}'+
+ '.carousel-control-prev,.carousel-control-next{position:absolute;top:0;bottom:0;z-index:1;display:flex;align-items:center;justify-content:center;width:15%;color:#fff;text-align:center;opacity:.6}.carousel-control-prev:hover,.carousel-control-next:hover{opacity:.9}.carousel-control-prev{left:0}.carousel-control-next{right:0}'+
+ '.carousel-control-prev-icon,.carousel-control-next-icon{display:inline-block;width:20px;height:20px;background:no-repeat 50%/100% 100%}.carousel-control-prev-icon{background-image:'+ok('M5.25 0l-4 4 4 4 1.5-1.5L4.25 4l2.5-2.5L5.25 0z')+'}.carousel-control-next-icon{background-image:'+ok('M2.75 0l-1.5 1.5L3.75 4l-2.5 2.5L2.75 8l4-4-4-4z')+'}'+
+ '.carousel-indicators{position:absolute;right:0;bottom:0;left:0;z-index:15;display:flex;justify-content:center;padding-left:0;margin:0 15% 0;list-style:none}.carousel-indicators li{box-sizing:content-box;flex:0 1 auto;width:30px;height:3px;margin-right:3px;margin-left:3px;cursor:pointer;background-color:#fff;background-clip:padding-box;border-top:10px solid transparent;border-bottom:10px solid transparent;opacity:.5}.carousel-indicators .active{opacity:1}';
+ /* form */
+ c+='.form-group{margin-bottom:1rem}.form-control{display:block;width:100%;height:calc(1.5em + .75rem + 2px);padding:.375rem .75rem;font-size:1rem;font-weight:400;line-height:1.5;color:#495057;background-color:#fff;background-clip:padding-box;border:1px solid #ced4da;border-radius:.25rem}textarea.form-control{height:auto}.form-control:focus{border-color:#80bdff;outline:0;box-shadow:0 0 0 .2rem rgba(0,123,255,.25)}'+
+ '.form-check{position:relative;display:block;padding-left:1.25rem}.form-check-input{position:absolute;margin-top:.3rem;margin-left:-1.25rem}.form-check-label{margin-bottom:0}.form-check-inline{display:inline-flex;align-items:center;padding-left:0;margin-right:.75rem}.form-check-inline .form-check-input{position:static;margin-top:0;margin-right:.3125rem;margin-left:0}';
+ return c;
+})();
+/* Font Awesome yerine internetsiz benzer işaretler (yalnız önizleme için) */
+const FA_ISARET={home:'⌂',phone:'☎',star:'★',cloud:'☁',heart:'♥',car:'🚗',file:'🗎',bars:'☰',users:'👥',clock:'⏰','map-marker':'📍',envelope:'✉',calendar:'📅',dice:'🎲',check:'✔',ticket:'🎟',music:'♫',camera:'📷',bus:'🚌',tree:'🌲',robot:'🤖',trophy:'🏆',leaf:'🍃',info:'ℹ'};
+const FACSS='.fa,.fas{display:inline-block;font-style:normal;font-weight:900;line-height:1;min-width:1.1em;text-align:center}'+Object.keys(FA_ISARET).map(k=>'.fa-'+k+'::before{content:"'+FA_ISARET[k]+'"}').join('');
+/* Bootstrap'in JS dosyasının yaptığı işin küçük bir taklidi: data-* talimatlarını okur (yalnız önizleme için) */
+const BSJS='(function(){function g(e,n){return e.getAttribute("data-"+n)||e.getAttribute("data-bs-"+n)}'+
+ 'function hedef(t){var s=g(t,"target")||t.getAttribute("href");try{return s&&s.length>1&&s.charAt(0)==="#"?document.querySelector(s):null}catch(x){return null}}'+
+ 'function kapatDD(h){var m=document.querySelectorAll(".dropdown-menu.show");for(var i=0;i<m.length;i++)if(m[i]!==h)m[i].classList.remove("show")}'+
+ 'function kay(c,n){var it=c.querySelectorAll(".carousel-item");if(!it.length)return;var k=-1;for(var i=0;i<it.length;i++)if(it[i].classList.contains("active"))k=i;if(k<0)return;if(n==="next")n=(k+1)%it.length;else if(n==="prev")n=(k-1+it.length)%it.length;n=+n;if(!it[n])return;it[k].classList.remove("active");it[n].classList.add("active");var li=c.querySelectorAll(".carousel-indicators li");for(var j=0;j<li.length;j++)li[j].classList.toggle("active",j===n)}'+
+ 'document.addEventListener("click",function(e){var t=e.target.closest?e.target.closest("[data-toggle],[data-bs-toggle],[data-dismiss],[data-bs-dismiss],[data-slide],[data-bs-slide],[data-slide-to],[data-bs-slide-to]"):null;'+
+ 'if(!t){if(!(e.target.closest&&e.target.closest(".dropdown-menu")))kapatDD(null);if(e.target.classList&&e.target.classList.contains("modal"))e.target.classList.remove("show");return}e.preventDefault();'+
+ 'var tg=g(t,"toggle"),d=g(t,"dismiss");'+
+ 'if(d==="alert"){var a=t.closest(".alert");if(a)a.parentNode.removeChild(a);return}'+
+ 'if(d==="modal"){var m=t.closest(".modal");if(m)m.classList.remove("show");return}'+
+ 'if(tg==="collapse"){var h=hedef(t);if(h)h.classList.toggle("show");return}'+
+ 'if(tg==="dropdown"){var dm=t.parentNode.querySelector(".dropdown-menu");kapatDD(dm);if(dm)dm.classList.toggle("show");return}'+
+ 'if(tg==="modal"){var mo=hedef(t);if(mo)mo.classList.add("show");return}'+
+ 'var sl=g(t,"slide"),to=g(t,"slide-to");if(sl||to!==null){var c=hedef(t)||t.closest(".carousel");if(c)kay(c,sl||to)}});'+
+ 'var cs=document.querySelectorAll("[data-ride=carousel],[data-bs-ride=carousel]");for(var i=0;i<cs.length;i++)(function(c){setInterval(function(){kay(c,"next")},5000)})(cs[i]);'+
+ '})();';
+/* önizlemede gerçek CDN bağlantısı yerine gömülü alt küme kullanılır */
+function bsOniz(code){return code.replace(/<link[^>]*bootstrap[^>]*>/i,'<style>'+BSCSS+'</style>').replace(/<link[^>]*fontawesome[^>]*>/i,'<style>'+FACSS+'</style>').replace(/<link[^>]*>\s*/g,'').replace(/<script[^>]*bootstrap[^>]*><\/script>/i,'<script>'+BSJS+'<\/script>').replace(/<script[^>]*src=[^>]*><\/script>\s*/g,'')}
+
+const APPS=[
+{
+ ad:`1. Fidan Kampanyası`,
+ baslik:`Bir Fidan Bir Nefes · Fidan Dikim Şenliği`,
+ ozet:`Senaryo: Yeşilyurt Belediyesi ile ilçedeki okullar 21 Mart Dünya Ormancılık Günü'nde 3.000 fidan dikecek. Gönüllüleri toplamak için tek sayfalık bir kampanya sayfası gerekiyor. Sayfayı açan kişi önce büyük bir vitrinde kampanyayı ve iki ana düğmeyi görmeli; hemen altında kapatılabilen bir hava durumu uyarısı olmalı. Üç dikim noktası resimli kutular hâlinde sıralanacak: hangisinin dolduğu, hangisinde az yer kaldığı renkli küçük etiketlerle bir bakışta anlaşılmalı. Dolu noktanın düğmesine tıklanamamalı. En altta fidan bağışı için bir bilgi kutusu yer alacak.`,
+ haftalar:[`U4 S8: jumbotron`,`U4 S8: btn, btn-lg, btn-outline-*, btn-block, disabled`,`U4 S8: badge, badge-pill`,`U4 S8: alert, alert-dismissible, data-dismiss`,`U4 S8: card, card-img-top, card-body`,`U4 S7: container, row, col-12 col-md-4`,`U4 S7: rounded-circle`,`U3: sayfa içi bağlantı (#kimlik)`],
+ adimlar:[`Bootstrap 4.6 bağlantılarını ekle (CSS head içinde, iki JS dosyası &lt;/body&gt;'den önce); kendi stil.css dosyanı Bootstrap'ten sonra bağla. Bütün içerik kenarlarda boşluk bırakan bir konteynerin içinde dursun.`,`Sayfanın başına kampanyayı vurgulayan büyük vitrin kutusunu koy. İçinde daire biçiminde küçük bir fidan resmi, "Bir Fidan Bir Nefes" başlığı, bir cümlelik açıklama ve yan yana iki BÜYÜK düğme olsun: biri dolu yeşil ("Dikim noktasını seç"), diğeri yalnız çerçeveli yeşil ("Fidan bağışla"). Düğmeler sayfa içindeki ilgili bölümlere gitsin.`,`Vitrinin altına sarı bir uyarı kutusu ekle: "Sabah yağmur bekleniyor…". Kullanıcı sağdaki × işaretiyle bu kutuyu kapatabilmeli.`,`"Dikim noktaları" başlığının yanına, nokta sayısını gösteren köşeleri tam yuvarlak yeşil bir rozet koy.`,`Üç dikim noktasını resimli kutularla göster: telefonda alt alta, orta boy ekranda (768 px) ve üstünde üçü yan yana. Her kutuda resim, başlık, kısa bilgi ve kutuyu boydan boya kaplayan bir düğme olsun.`,`Başlıkların yanına durum rozetleri ekle: Kocadere "Dolu" (kırmızı), Okul bahçeleri "Son 12 yer" (sarı), Sahil Parkı "Aileler için" (açık mavi). Dolu noktanın düğmesi gri ve tıklanamaz olsun.`,`En alta mavi bir bilgi kutusuyla fidan bağışını anlat; altına iki düğme koy: bağış formu (dolu mavi) ve geçen yılın fotoğrafları (çerçeveli gri, küçük).`],
+ olcut:[`Bağlantılar doğru yerde, stil.css sonra`,`Vitrin jumbotron ile kurulmuş; resim rounded-circle`,`Vitrinde btn-lg dolu ve outline düğme`,`Uyarı alert-dismissible, × kapatıyor`,`Başlıkta badge-pill rozet var`,`Üç card telefonda alt alta, ≥768 px'de yan yana (col-12 col-md-4)`,`Durum rozetleri üç farklı badge rengiyle verilmiş`,`Dolu noktanın düğmesi disabled; kart düğmeleri btn-block`],
+ hatalar:[`Kapat düğmesine <code>data-dismiss="alert"</code> yazmamak: × görünür ama tıklayınca kutu kapanmaz. Kutuya <code>alert-dismissible</code> yazmayı unutmak da × işaretini yazının üstüne bindirir.`,`Yalnız <code>btn</code> yazıp renk sınıfını unutmak: düğme renksiz, çerçevesiz bir yazı gibi görünür. Her düğmede iki sınıf olur: <code>btn</code> + <code>btn-success</code>.`,`<code>disabled</code>'ı sınıf olarak yazmak (<code>class="btn disabled"</code>): button etiketinde görünüm değişir ama düğme yine tıklanabilir. button için <code>disabled</code> özniteliğini kullan.`],
+ ekstra:{metin:`Dikim noktası kartlarının en altına, kartın geri kalanından ince bir çizgiyle ayrılmış gri bir "alt bilgi" bölümü ekle (ör. "Son güncelleme: 18 Mart"). Bootstrap'in kart alt bilgisi sınıfını araştır.`,link:`https://developer.mozilla.org/en-US/docs/Web/HTML/Element/footer`,ad:`MDN: footer (alt bilgi kavramı)`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="${CDN_CSS}">
+  <link rel="stylesheet" href="stil.css">
+  <!-- stil.css içeriği (önizleme için burada gösteriliyor) -->
+  <style>
+    body { background: #f3f9f4; }
+    .jumbotron { background: #d6efdb; margin-top: 15px; }
+    .card { margin-bottom: 20px; }
+    .card-img-top { height: 150px; }
+  </style>`,
+ govde:`<div class="container">
+  <div class="jumbotron">
+    <img src="fidan.jpg" alt="Fidan" class="rounded-circle" style="width:90px;height:90px">
+    <h1>Bir Fidan Bir Nefes</h1>
+    <p>Yeşilyurt Belediyesi ve okullarımız 21 Mart Dünya Ormancılık Günü'nde 3.000 fidanı toprakla buluşturuyor. Sen de gönüllü ol!</p>
+    <a href="#noktalar" class="btn btn-success btn-lg">Dikim noktasını seç</a>
+    <a href="#bagis" class="btn btn-outline-success btn-lg">Fidan bağışla</a>
+  </div>
+
+  <div class="alert alert-warning alert-dismissible">
+    <button type="button" class="close" data-dismiss="alert">&times;</button>
+    <strong>Hava uyarısı!</strong> Sabah yağmur bekleniyor; lastik çizme ve yağmurluk getirin.
+  </div>
+
+  <h2 id="noktalar">Dikim noktaları <span class="badge badge-success badge-pill">3</span></h2>
+  <div class="row">
+    <div class="col-12 col-md-4">
+      <div class="card">
+        <img class="card-img-top" src="kocadere.jpg" alt="Kocadere Mesire Alanı">
+        <div class="card-body">
+          <h4 class="card-title">Kocadere <span class="badge badge-danger">Dolu</span></h4>
+          <p class="card-text">1.200 kızılçam fidanı · 09.00–13.00 · Servis belediye önünden kalkar.</p>
+          <button type="button" class="btn btn-secondary btn-block" disabled>Kontenjan doldu</button>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="card">
+        <img class="card-img-top" src="okul-bahcesi.jpg" alt="Okul bahçesi">
+        <div class="card-body">
+          <h4 class="card-title">Okul bahçeleri <span class="badge badge-warning">Son 12 yer</span></h4>
+          <p class="card-text">12 okulda ıhlamur ve çınar · 10.00–12.00 · Eldiven okuldan verilir.</p>
+          <button type="button" class="btn btn-success btn-block">Gönüllü ol</button>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="card">
+        <img class="card-img-top" src="sahil-parki.jpg" alt="Sahil Parkı">
+        <div class="card-body">
+          <h4 class="card-title">Sahil Parkı <span class="badge badge-info">Aileler için</span></h4>
+          <p class="card-text">800 zeytin fidanı · 13.00–16.00 · Çocuklar için boyama standı var.</p>
+          <button type="button" class="btn btn-success btn-block">Gönüllü ol</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert alert-info" id="bagis">
+    <strong>Fidan bağışı:</strong> Bir fidan 25 ₺. Bağış yapan herkesin adı, diktiği fidanın etiketine yazılır.
+  </div>
+  <p>
+    <a href="#" class="btn btn-primary">Bağış formuna git</a>
+    <a href="#" class="btn btn-outline-secondary btn-sm">Geçen yılın fotoğrafları</a>
+  </p>
+</div>
+<script src="${CDN_JQ}"><\/script>
+<script src="${CDN_JS}"><\/script>`
+},
+{
+ ad:`2. Çocuk Tiyatrosu`,
+ baslik:`Masal Sahnesi · Çocuk Tiyatrosu`,
+ ozet:`Senaryo: Kavaklı Kültür Merkezi'nin çocuk tiyatrosu "Masal Sahnesi" için bir tanıtım sayfası hazırlanacak. Velilerin çoğu sayfaya telefondan bakıyor; bu yüzden üstteki menü çubuğu geniş ekranda yan yana bağlantılar, telefonda tek bir ☰ düğmesi olmalı. Menüdeki "Oyunlar" bağlantısına tıklanınca bu ayın üç oyunu açılır listede görünmeli. Oyunlar kartlarla tanıtılacak; her oyunun uzun özeti başta gizli olacak, "Özeti oku" düğmesine basan veli okuyabilecek. Sayfanın sonunda sık sorulan sorular, tıklanınca cevabı açılan bağlantılar olarak yer alacak.`,
+ haftalar:[`U4 S8: navbar, navbar-expand-lg, navbar-light, navbar-brand`,`U4 S8: navbar-toggler, collapse navbar-collapse, navbar-nav`,`U4 S8: dropdown, dropdown-toggle, dropdown-menu, dropdown-item`,`U4 S8: collapse (a href ve button data-target)`,`U4 S8: card, badge, btn`,`U4 S7: row, col-12 col-md-4, bg-warning`,`U3: liste etiketleri ul-li`],
+ adimlar:[`Bootstrap bağlantılarını ve stil.css'i ekle.`,`Sayfanın en üstüne sarı zeminli, koyu yazılı bir menü çubuğu kur. Solda "🎭 Masal Sahnesi" marka yazısı olsun. Bağlantılar geniş ekranda (992 px ve üstü) yan yana, daha dar ekranlarda ☰ düğmesinin arkasında gizli dursun.`,`Menü bağlantıları: Ana Sayfa, Oyunlar, Atölyeler, İletişim. "Oyunlar"a tıklanınca üç oyunun adı açılır listede görünsün.`,`Menünün altında, kenarlarda boşluk bırakan bir konteyner içinde "Bu ay sahnede" başlığı olsun.`,`Üç oyunu kartlarla tanıt: telefonda alt alta, orta boy ve üstünde üçü yan yana. Başlığın yanında yaş sınırını gösteren bir rozet ("4+ yaş" gibi) olsun.`,`Her kartta "Özeti oku" düğmesi (küçük, çerçeveli) ve "Bilet al" düğmesi (sarı) bulunsun. Özet başta gizli olsun; "Özeti oku"ya basınca kartın içinde açılsın, tekrar basınca kapansın. Her özetin kimliği farklı olmalı.`,`"Sık sorulan sorular" bölümünde üç soru bağlantı olarak dursun; her bağlantı kendi cevabını açıp kapatsın.`],
+ olcut:[`Menü çubuğu navbar navbar-expand-lg bg-warning navbar-light`,`navbar-brand marka yazısı var`,`navbar-toggler'ın data-target değeri, menüyü saran navbar-collapse'ın id'siyle aynı`,`"Oyunlar" nav-item dropdown içinde; dropdown-menu'de üç dropdown-item`,`Kartlar col-12 col-md-4 ile dizilmiş; her başlıkta badge`,`"Özeti oku" düğmesi data-toggle="collapse" + data-target ile kendi özetini açıyor`,`Üç özetin id değerleri birbirinden farklı`,`SSS'de a href="#…" data-toggle="collapse" ile açılan üç cevap`],
+ hatalar:[`Bütün özetlere aynı id'yi vermek (<code>id="ozet"</code>): hangi düğmeye basılırsa basılsın yalnız ilk özet açılır. id sayfada tekildir (S1).`,`<code>data-target</code>'ta <code>#</code> işaretini unutmak: <code>data-target="menu"</code> hiçbir şeyi bulamaz, ☰ düğmesi çalışmaz.`,`<code>dropdown-menu</code> kutusunu <code>nav-item dropdown</code> elemanının DIŞINA yazmak: liste yanlış yerde açılır ya da hiç açılmaz.`],
+ ekstra:{metin:`Menüde o an bulunulan sayfanın bağlantısını vurgula ve "İletişim" bağlantısını menünün sağ ucuna yasla. Bootstrap'te bağlantıyı "etkin" gösteren sınıfı ve kenar boşluğu yardımcı sınıflarını (ml-auto) araştır.`,link:`https://developer.mozilla.org/en-US/docs/Web/CSS/margin-left`,ad:`MDN: margin-left (auto değeri)`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="${CDN_CSS}">
+  <link rel="stylesheet" href="stil.css">
+  <!-- stil.css içeriği (önizleme için burada gösteriliyor) -->
+  <style>
+    body { background: #fffaf0; }
+    h2 { margin-top: 20px; }
+    .card { margin-bottom: 20px; }
+    .card-img-top { height: 140px; }
+    .ozet { margin-top: 10px; font-size: 0.95rem; }
+  </style>`,
+ govde:`<nav class="navbar navbar-expand-lg bg-warning navbar-light">
+  <a class="navbar-brand" href="#">🎭 Masal Sahnesi</a>
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#anaMenu">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+  <div class="collapse navbar-collapse" id="anaMenu">
+    <ul class="navbar-nav">
+      <li class="nav-item"><a class="nav-link" href="#">Ana Sayfa</a></li>
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#">Oyunlar</a>
+        <div class="dropdown-menu">
+          <a class="dropdown-item" href="#keloglan">Keloğlan ile Dev</a>
+          <a class="dropdown-item" href="#ayi">Uykucu Ayı</a>
+          <a class="dropdown-item" href="#ruzgar">Rüzgârın Şarkısı</a>
+        </div>
+      </li>
+      <li class="nav-item"><a class="nav-link" href="#">Atölyeler</a></li>
+      <li class="nav-item"><a class="nav-link" href="#">İletişim</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="container">
+  <h2>Bu ay sahnede</h2>
+  <div class="row">
+    <div class="col-12 col-md-4" id="keloglan">
+      <div class="card">
+        <img class="card-img-top" src="keloglan.jpg" alt="Keloğlan ile Dev">
+        <div class="card-body">
+          <h4 class="card-title">Keloğlan ile Dev <span class="badge badge-success">6+ yaş</span></h4>
+          <p class="card-text">Cumartesi 11.00 · 50 dakika</p>
+          <button class="btn btn-outline-primary btn-sm" data-toggle="collapse" data-target="#ozet1">Özeti oku</button>
+          <a href="#" class="btn btn-warning btn-sm">Bilet al</a>
+          <div class="collapse ozet" id="ozet1">Keloğlan, köyün suyunu kesen devin karşısına korkusuzca çıkar. Ama dev aslında yalnız ve üzgündür…</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4" id="ayi">
+      <div class="card">
+        <img class="card-img-top" src="uykucu-ayi.jpg" alt="Uykucu Ayı">
+        <div class="card-body">
+          <h4 class="card-title">Uykucu Ayı <span class="badge badge-info">4+ yaş</span></h4>
+          <p class="card-text">Pazar 11.00 · 40 dakika</p>
+          <button class="btn btn-outline-primary btn-sm" data-toggle="collapse" data-target="#ozet2">Özeti oku</button>
+          <a href="#" class="btn btn-warning btn-sm">Bilet al</a>
+          <div class="collapse ozet" id="ozet2">Kış uykusuna yatamayan ayı, ormandaki arkadaşlarından yardım ister. Her hayvan ona başka bir ninni öğretir.</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4" id="ruzgar">
+      <div class="card">
+        <img class="card-img-top" src="ruzgar.jpg" alt="Rüzgârın Şarkısı">
+        <div class="card-body">
+          <h4 class="card-title">Rüzgârın Şarkısı <span class="badge badge-danger">8+ yaş</span></h4>
+          <p class="card-text">Pazar 15.00 · 60 dakika</p>
+          <button class="btn btn-outline-primary btn-sm" data-toggle="collapse" data-target="#ozet3">Özeti oku</button>
+          <a href="#" class="btn btn-warning btn-sm">Bilet al</a>
+          <div class="collapse ozet" id="ozet3">Sesini kaybeden rüzgâr, şarkısını bulmak için dağları, denizleri ve şehirleri dolaşır. Müzikli bir yolculuk.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Sık sorulan sorular</h2>
+  <ul>
+    <li><a href="#cevap1" data-toggle="collapse">Bilet kaç lira?</a>
+      <div class="collapse" id="cevap1">Çocuk 80 ₺, yetişkin 100 ₺. Okul gruplarına %30 indirim.</div></li>
+    <li><a href="#cevap2" data-toggle="collapse">Oyun başladıktan sonra salona girilebilir mi?</a>
+      <div class="collapse" id="cevap2">İlk 10 dakika içinde görevli eşliğinde girilebilir.</div></li>
+    <li><a href="#cevap3" data-toggle="collapse">Bebek arabası için yer var mı?</a>
+      <div class="collapse" id="cevap3">Evet, fuayede bebek arabası park alanı bulunur.</div></li>
+  </ul>
+</div>
+<script src="${CDN_JQ}"><\/script>
+<script src="${CDN_JS}"><\/script>`
+},
+{
+ ad:`3. Yayla Şenliği`,
+ baslik:`Pokut Yayla Şenliği · Tanıtım ve Kayıt`,
+ ozet:`Senaryo: Rize Çamlıhemşin'deki Pokut Yaylası'nda her temmuz yapılan şenlik için tanıtım ve kayıt sayfası hazırlanacak. Sayfa, kendiliğinden kayan büyük bir fotoğraf galerisiyle açılmalı; her fotoğrafın üstünde kısa bir başlık ve açıklama olmalı. Altında solda ikonlu bir program, sağda kayıt formu yer alacak. Ulaşım bilgisi uzun olduğu için sayfada yer kaplamasın: "Ulaşım bilgisi" düğmesine basınca sayfanın üstünde bir pencerede açılsın ve × ya da "Tamam" ile kapansın. Form; ad, telefon, konaklama türü, kişi sayısı, atölye seçimleri, geliş şekli ve not alanlarından oluşacak.`,
+ haftalar:[`U4 S8: carousel, carousel-indicators, carousel-inner, carousel-item, carousel-caption, carousel-control-*`,`U4 S8: modal, modal-dialog, modal-content, modal-header/body/footer`,`U4 S8: form-group, form-control, form-check, form-check-inline`,`U4 S8: Font Awesome ikonları (fa)`,`U4 S8: btn, btn-block`,`U4 S7: row, col-12 col-lg-7 / col-lg-5`,`U3: form, input türleri, select, textarea`],
+ adimlar:[`Bootstrap bağlantılarına ek olarak Font Awesome bağlantısını head içine ekle; stil.css'i en sona bağla.`,`Sayfanın başına üç fotoğraflı bir galeri koy: sayfa açılınca kendiliğinden kaysın; altta üç işaret çizgisi, iki yanda önceki/sonraki düğmeleri olsun. Fotoğrafların boyutları birbirinin aynı olmalı. Her fotoğrafın üstünde bir başlık ve tek satırlık açıklama yazsın.`,`Galerinin altına konteyner içinde iki sütun aç: geniş ekranda (992 px ve üstü) solda 7 birimlik program, sağda 5 birimlik kayıt formu; daha dar ekranda alt alta.`,`Programda her satırın başında saat ikonu olsun (09.00 Sis yürüyüşü … 20.00 Kemençe ve horon). Başlığın altında konum ve takvim ikonlarıyla "Pokut Yaylası · 18–19 Temmuz" yaz.`,`Programın altına "Ulaşım bilgisi" düğmesi koy. Düğmeye basınca sayfanın üstünde bir pencere açılsın: başlık bölümü (başlık + ×), içerik bölümü (ulaşım seçenekleri listesi) ve alt bölüm ("Tamam" düğmesi). × ve "Tamam" pencereyi kapatsın.`,`Kayıt formunda her alan, etiketiyle birlikte boşluklu bir grupta dursun ve tam genişlikte olsun: Ad Soyad (yazı), Telefon (telefon), Konaklama (açılır liste: Çadır, Yayla evi, Günübirlik), Kişi sayısı (sayı), Not (çok satırlı).`,`Atölye seçimlerini (Horon atölyesi, Fotoğraf yürüyüşü) yan yana onay kutularıyla; geliş şeklini (Kendi aracımla, Servisle) alt alta seçenek düğmeleriyle yaz. Formun sonunda boydan boya yeşil bir "Kaydol" düğmesi olsun.`],
+ olcut:[`Font Awesome bağlı; en az üç fa ikonu`,`carousel + data-ride; ilk öğe active`,`İşaretçiler ve prev/next galeri id'sini gösteriyor`,`Her fotoğrafta carousel-caption`,`Düğmenin data-target değeri modal'ın id'siyle aynı; modal-dialog > modal-content > header/body/footer`,`× ve "Tamam" düğmelerinde data-dismiss="modal"`,`Bütün metin alanları form-group içinde ve form-control sınıflı (select, textarea dahil)`,`Onay kutuları form-check-inline, seçenek düğmeleri form-check ve aynı name`],
+ hatalar:[`Hiçbir <code>carousel-item</code>'a <code>active</code> yazmamak: galeri boş görünür. Birden çok öğeye yazmak da galeriyi bozar; yalnız ilkine yazılır.`,`modal'ın katmanlarından birini atlamak (<code>modal-dialog</code> ya da <code>modal-content</code>): pencere beyaz kutusuz, kenarlara yapışık çıkar.`,`Radio düğmelerine farklı <code>name</code> vermek: ikisi birden seçilebilir. Aynı soruya ait seçenekler aynı name'i taşır (U3).`],
+ ekstra:{metin:`Telefonda galeri fotoğraflarının üstündeki açıklama metni yer kaplıyor. Açıklamayı yalnız orta boy ve üstü ekranlarda göster. Bootstrap'in "d-none d-md-block" görünürlük sınıflarını araştır; S6'daki medya sorgusu + display: none fikrinin hazır hâlidir.`,link:`https://developer.mozilla.org/en-US/docs/Web/CSS/display`,ad:`MDN: display`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="${CDN_CSS}">
+  <link rel="stylesheet" href="${CDN_FA}">
+  <link rel="stylesheet" href="stil.css">
+  <!-- stil.css içeriği (önizleme için burada gösteriliyor) -->
+  <style>
+    body { background: #f2f6f3; }
+    h2 { margin-top: 20px; color: #1e6b3a; }
+    .program li { margin-bottom: 6px; }
+    .kayit { background: white; padding: 15px; border-radius: 8px; margin-top: 20px; }
+  </style>`,
+ govde:`<div id="galeri" class="carousel slide" data-ride="carousel">
+  <ul class="carousel-indicators">
+    <li data-target="#galeri" data-slide-to="0" class="active"></li>
+    <li data-target="#galeri" data-slide-to="1"></li>
+    <li data-target="#galeri" data-slide-to="2"></li>
+  </ul>
+  <div class="carousel-inner">
+    <div class="carousel-item active">
+      <img src="pokut-sis.jpg" alt="Sisli yayla" width="1100" height="450">
+      <div class="carousel-caption">
+        <h3>Bulutların üstünde</h3>
+        <p>Sabah sisi dağılınca Kaçkarlar karşınızda.</p>
+      </div>
+    </div>
+    <div class="carousel-item">
+      <img src="horon.jpg" alt="Horon" width="1100" height="450">
+      <div class="carousel-caption">
+        <h3>Kemençe ve horon</h3>
+        <p>Akşam ateşinin etrafında hep birlikte.</p>
+      </div>
+    </div>
+    <div class="carousel-item">
+      <img src="yayla-evleri.jpg" alt="Ahşap yayla evleri" width="1100" height="450">
+      <div class="carousel-caption">
+        <h3>Ahşap yayla evleri</h3>
+        <p>Yüz yıllık evlerde konaklama imkânı.</p>
+      </div>
+    </div>
+  </div>
+  <a class="carousel-control-prev" href="#galeri" data-slide="prev">
+    <span class="carousel-control-prev-icon"></span>
+  </a>
+  <a class="carousel-control-next" href="#galeri" data-slide="next">
+    <span class="carousel-control-next-icon"></span>
+  </a>
+</div>
+
+<div class="container">
+  <div class="row">
+    <div class="col-12 col-lg-7">
+      <h2>Şenlik programı</h2>
+      <p><i class="fa fa-map-marker"></i> Pokut Yaylası, Çamlıhemşin &nbsp; <i class="fa fa-calendar"></i> 18–19 Temmuz</p>
+      <ul class="program">
+        <li><i class="fa fa-clock"></i> 09.00 · Sis yürüyüşü (rehberli, 2 saat)</li>
+        <li><i class="fa fa-clock"></i> 12.00 · Muhlama ve kuymak tadımı</li>
+        <li><i class="fa fa-clock"></i> 15.00 · Çocuklar için doğa oyunları</li>
+        <li><i class="fa fa-clock"></i> 20.00 · Kemençe dinletisi ve horon</li>
+      </ul>
+      <button type="button" class="btn btn-info" data-toggle="modal" data-target="#ulasim">
+        <i class="fa fa-bus"></i> Ulaşım bilgisi
+      </button>
+    </div>
+    <div class="col-12 col-lg-5">
+      <form class="kayit" action="#">
+        <h4>Kayıt formu</h4>
+        <div class="form-group">
+          <label>Ad Soyad:</label> <input type="text" class="form-control" name="ad">
+        </div>
+        <div class="form-group">
+          <label>Telefon:</label> <input type="tel" class="form-control" name="tel">
+        </div>
+        <div class="form-group">
+          <label>Konaklama:</label>
+          <select class="form-control" name="konaklama">
+            <option>Çadır</option> <option>Yayla evi</option> <option>Günübirlik</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Kişi sayısı:</label> <input type="number" class="form-control" name="kisi" min="1" max="8">
+        </div>
+        <p>Atölyeler:</p>
+        <div class="form-check-inline">
+          <label class="form-check-label"><input type="checkbox" class="form-check-input" name="atolye" value="horon">Horon atölyesi</label>
+        </div>
+        <div class="form-check-inline">
+          <label class="form-check-label"><input type="checkbox" class="form-check-input" name="atolye" value="foto">Fotoğraf yürüyüşü</label>
+        </div>
+        <p>Geliş şekli:</p>
+        <div class="form-check">
+          <label class="form-check-label"><input type="radio" class="form-check-input" name="gelis" value="arac">Kendi aracımla</label>
+        </div>
+        <div class="form-check">
+          <label class="form-check-label"><input type="radio" class="form-check-input" name="gelis" value="servis">Servisle</label>
+        </div>
+        <div class="form-group">
+          <label>Not:</label> <textarea class="form-control" rows="2" name="not"></textarea>
+        </div>
+        <button type="submit" class="btn btn-success btn-block">Kaydol</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="ulasim">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">Pokut'a nasıl gidilir?</h4>
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <ul>
+          <li>Çamlıhemşin'den Sal köyüne minibüs (40 dk)</li>
+          <li>Sal köyünden patikayla yürüyüş (1,5 saat)</li>
+          <li>Şenlik günlerinde 4×4 servis aracı: kişi başı 150 ₺</li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-success" data-dismiss="modal">Tamam</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="${CDN_JQ}"><\/script>
+<script src="${CDN_JS}"><\/script>`
+},
+{
+ ad:`🏁 Mini proje · Robotik Takımı`,
+ baslik:`Demir Pençe · Okul Robotik Takımı`,
+ ozet:`Senaryo: Akıncılar Anadolu Lisesi'nin robotik takımı "Demir Pençe", yeni sezon için tanıtım sitesinin ana sayfasını istiyor. Menü çubuğu sayfa kaydırılsa da ekranın üstünde kalmalı ve telefonda ☰ düğmesine katlanmalı; "Takım" bağlantısı açılır liste olmalı. Ana sayfa bir vitrinle başlar: takımın adı, geçen yılki başarısı ve "Takıma katıl" düğmesi. Altında seçme tarihini duyuran, kapatılabilir bir uyarı yer alır. Dört takım üyesi kartla tanıtılır. Robotun teknik özellikleri istenince açılan bir kutuda durur. "Sponsor ol" düğmesi, içinde kısa bir form bulunan bir pencere açar. Sayfada konuya uygun ikonlar kullanılır. Sayfa 375, 768 ve 1280 px'de denenecek.`,
+ haftalar:[`U4 S8: navbar + fixed-top + dropdown`,`U4 S8: jumbotron, badge, btn`,`U4 S8: alert-dismissible`,`U4 S8: card`,`U4 S8: collapse`,`U4 S8: modal + form sınıfları`,`U4 S8: Font Awesome`,`U4 S7: grid (col-12 col-sm-6 col-lg-3)`,`U4 S4: fixed konumlandırma fikri`],
+ adimlar:[`Bootstrap ve Font Awesome bağlantılarını, ardından stil.css'i ekle. Menü sabit olacağı için içeriğin menünün altında kalmaması gerekir: stil.css'te body'ye üstten yeterli iç boşluk ver.`,`Koyu zeminli, açık yazılı, ekranın üstüne sabitlenmiş bir menü çubuğu kur. Marka yazısının başında robot ikonu olsun. Orta boy (768 px) ve üstünde bağlantılar açık, altında ☰ düğmesine katlanmış olsun. Bağlantılar: Ana Sayfa, Takım (açılır liste: Üyeler, Mentorlar, Robotumuz), Yarışmalar, İletişim.`,`Vitrin kutusunda takımın adı, adın yanında sarı bir "2026 bölge ikincisi" rozeti, bir cümlelik tanıtım ve büyük mavi bir "Takıma katıl" düğmesi olsun. Düğmenin başında bir ikon bulunsun.`,`Vitrinin altına açık mavi, kapatılabilir bir uyarı ekle: "Seçmeler 15 Ekim Çarşamba 15.30'da robotik atölyesinde."`,`"Takımımız" başlığı altında dört üye kartı: telefonda bir, küçük ekranda iki, geniş ekranda dört sütun. Kartta fotoğraf, ad, görev ve görevi gösteren renkli bir rozet (Yazılım, Mekanik, Elektronik, Tasarım) olsun.`,`"Robotumuz: Pençe-3" başlığının altında çerçeveli koyu bir düğme olsun; basınca robotun teknik özellikleri (ağırlık, motor, sensörler, pil) bir kutuda açılsın, tekrar basınca kapansın.`,`Sayfanın sonunda yeşil bir "Sponsor ol" düğmesi bir pencere açsın. Pencerenin içinde Kurum adı, E-posta ve Destek türü (açılır liste) alanlarından oluşan bir form; alt bölümde "Gönder" ve kapatan "Vazgeç" düğmeleri olsun.`],
+ olcut:[`navbar-expand-md, koyu, fixed-top; içerik görünür`,`"Takım" dropdown; toggler hedefi doğru`,`jumbotron + badge + btn-lg + ikon`,`Duyuru alert-dismissible, kapanıyor`,`Dört üye card'ı 1 → 2 → 4 sütun (col-12 col-sm-6 col-lg-3), her birinde badge`,`Teknik özellikler collapse ile açılıp kapanıyor`,`"Sponsor ol" modal açıyor; modal-body'de form-group + form-control alanlar`,`"Vazgeç" data-dismiss="modal" ile kapatıyor; en az dört farklı fa ikonu`],
+ hatalar:[`<code>fixed-top</code> kullanıp body'ye üst boşluk vermemek: vitrin kutusunun üst kısmı menünün arkasında kalır.`,`Modal'ın kodunu menünün ya da bir kartın içine yazmak: modal sayfanın en dışında, genellikle &lt;/body&gt;'den hemen önce durur.`,`Collapse düğmesi ile kutunun id'sini farklı yazmak (<code>#ozellik</code> / <code>id="ozellikler"</code>): düğme hiçbir şey yapmaz, hata mesajı da çıkmaz.`],
+ ekstra:{metin:`Takım üyesi kartlarının üstüne gelince kart hafifçe yukarı kalksın ve gölgesi büyüsün. Bootstrap'te bu yok; S4'teki box-shadow, S5'teki transition ve :hover ile kendi stil.css'inde yaz. Ardından Bootstrap'in "shadow" yardımcı sınıflarını araştır.`,link:`https://developer.mozilla.org/en-US/docs/Web/CSS/transition`,ad:`MDN: transition`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="${CDN_CSS}">
+  <link rel="stylesheet" href="${CDN_FA}">
+  <link rel="stylesheet" href="stil.css">
+  <!-- stil.css içeriği (önizleme için burada gösteriliyor) -->
+  <style>
+    body { padding-top: 70px; background: #f1f3f8; }
+    .jumbotron { background: #dfe7f5; }
+    .card { margin-bottom: 20px; }
+    .card-img-top { height: 140px; }
+    .ozellik { background: white; padding: 12px 15px; border-radius: 6px; margin-top: 10px; }
+    footer { margin-top: 30px; padding: 15px 0; color: #6c757d; }
+  </style>`,
+ govde:`<nav class="navbar navbar-expand-md bg-dark navbar-dark fixed-top">
+  <a class="navbar-brand" href="#"><i class="fa fa-robot"></i> Demir Pençe</a>
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#menu">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+  <div class="collapse navbar-collapse" id="menu">
+    <ul class="navbar-nav">
+      <li class="nav-item"><a class="nav-link" href="#">Ana Sayfa</a></li>
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#">Takım</a>
+        <div class="dropdown-menu">
+          <a class="dropdown-item" href="#uyeler">Üyeler</a>
+          <a class="dropdown-item" href="#">Mentorlar</a>
+          <a class="dropdown-item" href="#robot">Robotumuz</a>
+        </div>
+      </li>
+      <li class="nav-item"><a class="nav-link" href="#">Yarışmalar</a></li>
+      <li class="nav-item"><a class="nav-link" href="#">İletişim</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="jumbotron">
+    <h1>Demir Pençe <span class="badge badge-warning">2026 bölge ikincisi</span></h1>
+    <p>Akıncılar Anadolu Lisesi'nin robotik takımıyız. Tasarlıyor, kodluyor, yarışıyoruz.</p>
+    <a href="#" class="btn btn-primary btn-lg"><i class="fa fa-users"></i> Takıma katıl</a>
+  </div>
+
+  <div class="alert alert-info alert-dismissible">
+    <button type="button" class="close" data-dismiss="alert">&times;</button>
+    <strong>Seçmeler:</strong> 15 Ekim Çarşamba 15.30'da robotik atölyesinde.
+  </div>
+
+  <h2 id="uyeler">Takımımız</h2>
+  <div class="row">
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="card">
+        <img class="card-img-top" src="elif.jpg" alt="Elif Arslan">
+        <div class="card-body">
+          <h5 class="card-title">Elif Arslan</h5>
+          <p class="card-text">Kaptan · 12. sınıf <span class="badge badge-primary">Yazılım</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="card">
+        <img class="card-img-top" src="baran.jpg" alt="Baran Demir">
+        <div class="card-body">
+          <h5 class="card-title">Baran Demir</h5>
+          <p class="card-text">11. sınıf <span class="badge badge-secondary">Mekanik</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="card">
+        <img class="card-img-top" src="asya.jpg" alt="Asya Kurt">
+        <div class="card-body">
+          <h5 class="card-title">Asya Kurt</h5>
+          <p class="card-text">11. sınıf <span class="badge badge-danger">Elektronik</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="card">
+        <img class="card-img-top" src="ozan.jpg" alt="Ozan Tekin">
+        <div class="card-body">
+          <h5 class="card-title">Ozan Tekin</h5>
+          <p class="card-text">10. sınıf <span class="badge badge-success">Tasarım</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="robot">Robotumuz: Pençe-3</h2>
+  <button class="btn btn-outline-dark" data-toggle="collapse" data-target="#ozellik">
+    <i class="fa fa-info"></i> Teknik özellikler
+  </button>
+  <div class="collapse ozellik" id="ozellik">
+    <ul>
+      <li>Ağırlık: 18 kg · Boyut: 60 × 60 × 90 cm</li>
+      <li>4 adet fırçasız motor, 2 kademeli kol</li>
+      <li>Sensörler: mesafe, renk, jiroskop</li>
+      <li>Pil: 12 V, yarışma başına 2 dakika 30 saniye</li>
+    </ul>
+  </div>
+
+  <p style="margin-top:20px">
+    <button type="button" class="btn btn-success" data-toggle="modal" data-target="#sponsor">
+      <i class="fa fa-heart"></i> Sponsor ol
+    </button>
+  </p>
+  <footer><i class="fa fa-envelope"></i> demirpence@akincilarlisesi.k12.tr</footer>
+</div>
+
+<div class="modal" id="sponsor">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">Demir Pençe'ye destek ol</h4>
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form action="#">
+          <div class="form-group">
+            <label>Kurum adı:</label> <input type="text" class="form-control" name="kurum">
+          </div>
+          <div class="form-group">
+            <label>E-posta:</label> <input type="email" class="form-control" name="eposta">
+          </div>
+          <div class="form-group">
+            <label>Destek türü:</label>
+            <select class="form-control" name="tur">
+              <option>Malzeme</option> <option>Yol ve konaklama</option> <option>Tişört baskısı</option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-success">Gönder</button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Vazgeç</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="${CDN_JQ}"><\/script>
+<script src="${CDN_JS}"><\/script>`
+}
+];
+
+
+APPS.forEach(a=>{if(a.sayfalar&&!a.govde)a.govde=a.sayfalar[0].govde});
+
+
+
+/* bitmiş sayfa = iskelet + hazır CSS + gövde */
+function iskelet(a,pg){
+  const g=pg!=null&&a.sayfalar?a.sayfalar[pg].govde:a.govde;
+  const lk=a.dis?a.dis.map(f=>'  <link rel="stylesheet" href="'+f+'">').join('\n')+'\n  <!-- Önizleme için '+a.dis.join(' ve ')+' içeriği aşağıda style içinde gösteriliyor; sen bunu ayrı dosyaya yaz -->\n':'';
+  return '<!DOCTYPE html>\n<html lang="tr">\n<head>\n  <meta charset="UTF-8">\n  <title>'+a.baslik+'</title>\n'+lk+a.css+'\n</head>\n<body>\n'+g+'\n</body>\n</html>';
+}
+/* internetsiz örnek görseller */
+function svg(label){
+  const s='<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d4aff"/><stop offset="1" stop-color="#1b1b3a"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><circle cx="380" cy="70" r="32" fill="#ffd166"/><path d="M0 270 L140 160 L240 220 L340 140 L480 270Z" fill="rgba(255,255,255,.2)"/><text x="50%" y="250" text-anchor="middle" font-family="Arial" font-size="22" fill="#fff">'+label+'</text></svg>';
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+}
+function prep(code){
+  code=code.replace(/url\((['"]?)[^)'"]+\.(jpg|jpeg|png|gif)\1\)/g,'url("'+svg('resim')+'")');
+  code=code.replace(/<source[^>]*\.(mp4|mp3)"[^>]*>/g,'');
+  return code.replace(/(src|poster)="([^"]+\.(jpg|jpeg|png))"/g,(m,a,n)=>a+'="'+svg(n.split('/').pop())+'"');
+}
+function doc(code){
+  const full=/<html[\s>]/i.test(code);
+  const base='<style>body{font-family:system-ui,Arial,sans-serif}img,video{max-width:100%}</style>';
+  if(full)return prep(bsOniz(code));
+  return '<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">'+base+'</head><body style="margin:8px">'+prep(code)+'</body></html>';
+}
+/* etiket sözlüğü */
+const TAGS={link:'dış CSS dosyasını sayfaya bağlar; rel="stylesheet" ve href kullanılır',html:'sayfanın kök etiketi; lang burada yazılır',head:'ekranda görünmeyen bilgiler (başlık, karakter kodu, stil)',body:'ekranda görünen her şeyin içinde durduğu kap',style:'CSS kurallarının yazıldığı yer',title:'tarayıcı sekmesinde görünen sayfa başlığı',meta:'sayfa hakkında ekranda görünmeyen bilgi',
+header:'sayfanın veya bölümün üst kısmı (başlık, logo)',nav:'ana gezinme bağlantıları (menü)',main:'sayfanın asıl içeriği; sayfada bir tane olur',section:'konusu olan bir bölüm; genelde başlığı vardır',article:'tek başına anlamlı içerik (haber, duyuru, yazı)',aside:'ana içeriğe yan bilgi (ipucu, reklam, not)',footer:'sayfanın veya bölümün alt kısmı (telif, iletişim)',figure:'resim/şema gibi başlığıyla birlikte duran içerik',figcaption:'figure içeriğinin alt yazısı',div:'anlamsız kutu; içindekileri gruplamak için',span:'satır içinde bir parçayı işaretleyen anlamsız etiket',h1:'sayfanın ana başlığı (sayfada bir tane)',h2:'bölüm başlığı',h3:'alt bölüm başlığı',p:'paragraf',ul:'madde işaretli (sırasız) liste',ol:'numaralı (sıralı) liste',li:'listenin bir maddesi',a:'bağlantı; href ile gidilecek yer yazılır',img:'resim; src, alt, width, height ister',table:'tablo',caption:'tablonun başlığı',tr:'tablonun bir satırı',th:'tablonun başlık hücresi',td:'tablonun veri hücresi',video:'video oynatıcı; controls, poster kullanılır',audio:'ses oynatıcı; controls ile düğmeler gelir',source:'video/ses için dosya kaynağı',details:'açılır-kapanır kutu',summary:'details kutusunun her zaman görünen başlığı',iframe:'sayfanın içine başka bir sayfa/video gömer',strong:'önemli (kalın) metin',em:'vurgulu (italik) metin',form:'bilgi toplayıp action adresine gönderen kutu',label:'form alanının adı; for ile kutuya bağlanır',input:'bilgi kutusu; type türü, name sunucuya giden adı belirler',select:'açılır liste; içinde option seçenekleri olur',option:'select listesinin bir seçeneği; value sunucuya giden değerdir',textarea:'çok satırlı yazı kutusu',button:'düğme; type="submit" formu gönderir',fieldset:'ilgili form alanlarını çerçeveye alan grup',small:'başlık içinde daha küçük ikincil metin',blockquote:'alıntı; Bootstrap biçimi için class="blockquote"',dl:'başlık-açıklama listesi',dt:'dl listesinde başlık',dd:'dl listesinde açıklama',kbd:'klavye tuşu gibi vurgulanan metin',pre:'yazıldığı düzeni (boşluk, satır) koruyan metin',thead:'tablonun başlık bölümü',tbody:'tablonun gövde (veri) bölümü',b:'kalın metin',br:'satır sonu',script:'JavaScript dosyası bağlar',legend:'fieldset grubunun başlığı',ul:'madde işaretli (sırasız) liste'};
+Object.assign(TAGS,{i:'ikon: Font Awesome sınıfı (fa fa-…) ile görünür',nav:'menü çubuğu; Bootstrap\'te navbar sınıfı alır',button:'düğme; Bootstrap\'te btn sınıfı, data-toggle/data-dismiss talimatı alabilir'});
+const GIZLI=new Set(['html','head','style','title','meta','link','script','source']);
+const VOID=new Set('area base br col embed hr img input link meta source track wbr'.split(' '));
+function parse(code){
+  const els=[],st=[],low=code.replace(/İ/g,'I').toLowerCase();
+  const re=/<\!--[\s\S]*?--\>|<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/g;let m;
+  while((m=re.exec(code))){
+    if(m[0].slice(0,4)==='<'+'!--')continue;
+    const nm=m[2].toLowerCase();
+    if(!m[1]){
+      const e={i:els.length,n:nm,s:m.index,oe:m.index+m[0].length,e:m.index+m[0].length,ins:m.index+1+m[2].length};
+      els.push(e);
+      if(VOID.has(nm)||/\/\s*$/.test(m[3]))continue;
+      st.push(e);
+      if(nm==='style'||nm==='script'){const c=low.indexOf('</'+nm,re.lastIndex);if(c>=0)re.lastIndex=c}
+    }else{
+      for(let j=st.length-1;j>=0;j--)if(st[j].n===nm){
+        for(let k=j+1;k<st.length;k++)if(st[k].e===st[k].oe)st[k].e=m.index;
+        st[j].e=m.index+m[0].length;st.length=j;break}
+    }
+  }
+  return els;
+}
+function enIc(els,a,b){let best=null;for(const e of els)if(e.s<=a&&b<=e.e&&(!best||e.e-e.s<=best.e-best.s))best=e;return best}
+function isaretle(code){
+  const els=parse(code);let out=code;
+  for(let k=els.length-1;k>=0;k--)out=out.slice(0,els[k].ins)+' data-i="'+k+'"'+out.slice(els[k].ins);
+  return out;
+}
+const FR_JS='<style>[data-hl]{outline:.2em dashed #f59e0b!important;outline-offset:-.1em;box-shadow:0 0 0 .3em rgba(245,158,11,.4)!important}</style><scr'+'ipt>(function(){var cur=null;'+
+ 'addEventListener("message",function(e){var d=e.data;if(!d||d.t!=="hl")return;if(cur)cur.removeAttribute("data-hl");cur=null;if(d.i>=0){var el=document.querySelector("[data-i=\\""+d.i+"\\"]");if(el){el.setAttribute("data-hl","");cur=el;var r=el.getBoundingClientRect();parent.postMessage({t:"pos",y:r.top+scrollY,h:r.height},"*")}}});'+
+ 'document.addEventListener("click",function(e){var t=e.target.closest?e.target:e.target.parentElement;var a=t.closest("a");if(a)e.preventDefault();var h=t.closest("[data-i]");parent.postMessage({t:"pick",i:h?+h.getAttribute("data-i"):-1},"*")},true);'+
+ 'document.addEventListener("submit",function(e){e.preventDefault()},true);'+
+ 'function hh(){parent.postMessage({t:"h",h:Math.ceil(document.documentElement.getBoundingClientRect().height)},"*")}if(window.ResizeObserver)new ResizeObserver(hh).observe(document.documentElement);addEventListener("load",hh);hh();parent.postMessage({t:"ready"},"*")})()<\/script>';
+const FR_JS2='<scr'+'ipt>(function(){var strip=function(s){return s.split(",").map(function(x){return x.replace(/::?[a-zA-Z-]+(\\([^)]*\\))?/g,"").trim()||"*"})};addEventListener("message",function(e){var d=e.data;if(!d||d.t!=="hs")return;document.querySelectorAll("[data-hl]").forEach(function(x){x.removeAttribute("data-hl")});var n=0,f=null;if(d.q){try{document.querySelectorAll(strip(d.q).join(",")).forEach(function(x){x.setAttribute("data-hl","");n++;if(!f)f=x})}catch(z){}}if(f){var r=f.getBoundingClientRect();parent.postMessage({t:"pos",y:r.top+scrollY,h:r.height},"*")}parent.postMessage({t:"hsn",n:n},"*")});'+
+ 'document.addEventListener("click",function(e){var t=e.target.closest?e.target:e.target.parentElement;var el=t.closest("[data-i]");var out=[];if(el){for(var i=0;i<document.styleSheets.length;i++){var rs;try{rs=document.styleSheets[i].cssRules}catch(z){continue}rs=[].concat.apply([],[].map.call(rs,function(x){return x.cssRules&&!x.selectorText?(x.media&&!matchMedia(x.media.mediaText).matches?[]:[].slice.call(x.cssRules)):[x]}));for(var j=0;j<rs.length;j++){var r=rs[j];if(!r.selectorText)continue;var q=strip(r.selectorText),ok=false;for(var k=0;k<q.length;k++){try{if(el.matches(q[k]))ok=true}catch(z){}}if(ok)out.push(r.selectorText)}}}parent.postMessage({t:"rules",r:out},"*")},true)})()<\/scr'+'ipt>';
+function onizleme(code){
+  const h=doc(isaretle(code));const x=h.replace(/İ/g,'I').toLowerCase().lastIndexOf('</body>');
+  return x<0?h+FR_JS+FR_JS2:h.slice(0,x)+FR_JS+FR_JS2+h.slice(x);
+}
+const LH=21,PAD=10;
+
+const EDS=[];
+window.addEventListener('message',e=>{for(const d of EDS)if(e.source===d.fr.contentWindow){d.msg(e.data);return}});
+
+/* Salt okunur kod + canlı önizleme bloğu */
+function mkEd(root,o){
+  root.innerHTML=
+   '<div class="grid"><div class="pane codepane"><div class="pane-h"><span>Kod (salt okunur)</span><span><button class="btn cs">CSS\'i katla</button> <button class="btn cc">Yalnız CSS\'i kopyala</button> <button class="btn cp">Kopyala</button></span></div>'+
+   '<div class="info">İmleci koda koy ya da sonuçta bir yere tıkla; ilgili etiket işaretlenir.</div>'+
+   '<div class="cw"><div class="ov"></div><textarea spellcheck="false" wrap="off" readonly></textarea></div></div>'+
+   '<div class="pane prev"><div class="pane-h"><span>Sonuç <span class="gw"><button class="btn" data-w="375">📱 375</button><button class="btn" data-w="768">📟 768</button><button class="btn on" data-w="0">💻 otomatik</button><button class="btn" data-w="1280">🖥️ 1280</button></span></span><button class="btn kg">👁 Kodu gizle</button></div><div class="pv"><iframe sandbox="allow-scripts" title="Sonuç" scrolling="no"></iframe></div></div></div>';
+  const q=s=>root.querySelector(s);
+  const ta=q('textarea'),fr=q('iframe'),ov=q('.ov'),info=q('.info'),gr=q('.grid'),pv=q('.pv');
+  ta.value=o.kod;
+  const F={on:false,hidden:'',ph:''};
+  const full=()=>F.on?ta.value.replace(F.ph,()=>F.hidden):ta.value;
+  const pi=()=>F.on?ta.value.indexOf(F.ph):-1;
+  const toView=x=>{const p=pi();if(p<0)return x;const L=F.hidden.length;return x<=p?x:x<p+L?p:x-L+F.ph.length};
+  const lineOf=x=>{const v=ta.value;let n=0;for(let i=v.indexOf('\n');i>=0&&i<x;i=v.indexOf('\n',i+1))n++;return n};
+  let curI=-1,band=null,sc=1,ch=600,VW=0;
+  /* önizleme ölçeği: mantıksal genişlik 1000px (dar ekranda 600px), kutuya sığdırılır */
+  const fit=()=>{
+    const cw=pv.clientWidth||600,W=VW||(cw>=700?1000:600);
+    sc=Math.min(1,cw/W);fr.style.marginLeft=Math.max(0,Math.floor((cw-W*sc)/2))+'px';
+    fr.style.width=W+'px';fr.style.height=ch+'px';
+    fr.style.transform='scale('+sc+')';pv.style.height=Math.ceil(ch*sc)+'px';
+  };
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(pv);
+  addEventListener('resize',fit);
+  const draw=b=>{ov.innerHTML=b?'<div class="bd" style="top:'+(PAD+b[0]*LH)+'px;height:'+((b[1]-b[0]+1)*LH)+'px"></div>':'';ov.style.transform='translateY('+(-ta.scrollTop)+'px)'};
+  const send=()=>{const e=parse(full())[curI];try{fr.contentWindow.postMessage({t:'hl',i:e&&!GIZLI.has(e.n)?curI:-1},'*')}catch(x){}};
+  const vurgu=(i,kaydir)=>{
+    curI=i;const e=parse(full())[i];
+    if(!e){band=null;draw(null);info.textContent='İmleci koda koy ya da sonuçta bir yere tıkla; ilgili etiket işaretlenir.';send();return}
+    const l1=lineOf(toView(e.s)),l2=lineOf(toView(Math.max(e.s,e.e-1)));
+    band=[l1,l2];draw(band);
+    if(kaydir)ta.scrollTop=Math.max(0,PAD+l1*LH-ta.clientHeight/3);
+    info.innerHTML='İmleç: <code>&lt;'+e.n+'&gt;</code> — '+(TAGS[e.n]||'bu etiket için kısa açıklama yok')+(GIZLI.has(e.n)?' (ekranda görünmez)':'')+' <small>· satır '+(l1+1)+(l2>l1?'–'+(l2+1):'')+'</small>';
+    send();
+  };
+  const ruleAt=pos=>{
+    const t=full(),m=/<style[^>]*>([\s\S]*?)<\/style>/i.exec(t);if(!m)return null;
+    const a=m.index+m[0].indexOf('>')+1,b=a+m[1].length;if(pos<a||pos>b)return null;
+    const css=t.slice(a,b),p=pos-a;
+    const ob=css.lastIndexOf('{',Math.max(0,p-1)),cb=css.lastIndexOf('}',Math.max(0,p-1));
+    let o2,end;
+    if(ob>cb){o2=ob;end=css.indexOf('}',ob)}else{o2=css.indexOf('{',p);if(o2<0)return null;end=css.indexOf('}',o2)}
+    if(end<0)return null;
+    const st=Math.max(css.lastIndexOf('}',o2),css.lastIndexOf('{',o2-1))+1;
+    const raw=css.slice(st,o2),sel=raw.replace(/\/\*[\s\S]*?\*\//g,'').trim();
+    if(!sel||sel[0]==='@')return null;
+    const lead=raw.length-raw.trimStart().length;
+    return {sel:sel,s:a+st+lead,e:a+end+1};
+  };
+  const imlec=()=>{
+    const rr=ruleAt(ta.selectionStart);
+    if(rr){
+      const l1=lineOf(toView(rr.s)),l2=lineOf(toView(rr.e-1));
+      curI=-1;band=null;ov.innerHTML='<div class="rb" style="top:'+(PAD+l1*LH)+'px;height:'+((l2-l1+1)*LH)+'px"></div>';
+      info.innerHTML='CSS kuralı: <code>'+rr.sel.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</code> <small>· satır '+(l1+1)+(l2>l1?'–'+(l2+1):'')+'</small> <span class="rn"></span>';
+      try{fr.contentWindow.postMessage({t:'hs',q:rr.sel},'*')}catch(x){}
+      return;
+    }
+    try{fr.contentWindow.postMessage({t:'hs',q:''},'*')}catch(x){}
+    const els=parse(full());const p=pi();
+    const fo=x=>{if(p<0)return x;const L=F.hidden.length,pl=F.ph.length;return x<=p?x:x<p+pl?p:x-pl+L};
+    const e=enIc(els,fo(ta.selectionStart),fo(ta.selectionEnd));
+    vurgu(e?e.i:-1,false);
+  };
+  /* vurgulanan eleman sayfada görünür değilse sayfayı kaydır */
+  const goster=(y,h)=>{
+    const top=fr.getBoundingClientRect().top+y*sc,bot=top+h*sc;
+    if(top<60||bot>innerHeight-20)window.scrollTo({top:Math.max(0,scrollY+top-innerHeight/2+Math.min(h*sc,innerHeight/3)/2),behavior:'smooth'});
+  };
+  EDS.push({fr:fr,msg:d=>{
+    if(!d)return;
+    if(d.t==='ready')send();
+    else if(d.t==='pick'&&d.i>=0)vurgu(d.i,true);
+    else if(d.t==='h'){ch=Math.max(300,d.h);fit()}
+    else if(d.t==='hsn'){const r=q('.rn');if(r)r.textContent='→ sayfada '+d.n+' eleman bu kurala uyuyor (turuncu çerçeve)'}
+    else if(d.t==='rules'){if(d.r&&d.r.length&&curI>=0)info.insertAdjacentHTML('beforeend','<br><small>Bu elemana uyan CSS kuralları: '+d.r.map(x=>'<code>'+x.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</code>').join(' ')+'</small>')}
+    else if(d.t==='pos'&&document.activeElement===ta)goster(d.y,d.h);
+  }});
+  ['keyup','mouseup','focus'].forEach(ev=>ta.addEventListener(ev,imlec));
+  ta.addEventListener('scroll',()=>{ov.style.transform='translateY('+(-ta.scrollTop)+'px)'});
+  let katla=on=>{
+    if(on){const m=/<style[\s\S]*?<\/style>/i.exec(ta.value);if(!m)return;
+      F.hidden=m[0];F.ph='<style>/* '+m[0].split('\n').length+' satır CSS gizli. "CSS\'i göster" ile aç */</style>';
+      ta.value=ta.value.replace(m[0],()=>F.ph);F.on=true;q('.cs').textContent='CSS\'i göster'}
+    else if(F.on){ta.value=full();F.on=false;q('.cs').textContent='CSS\'i katla'}
+    vurgu(curI,false);
+  };
+  const katla0=katla;
+  katla=on=>{
+    if(!F.rdy){F.rdy=true;katla0(on);return}
+    const st=ta.scrollTop,sl=ta.scrollLeft,v0=ta.value;
+    katla0(on);
+    if(ta.value===v0)return;
+    const A=v0.split('\n'),B=ta.value.split('\n');let s=0;while(s<A.length&&s<B.length&&A[s]===B[s])s++;let e=0;while(e<A.length-s&&e<B.length-s&&A[A.length-1-e]===B[B.length-1-e])e++;
+    const add=B.length-s-e,rem=A.length-s-e;
+    /* değişiklik görünür alanın üstündeyse, bakılan satırlar aynı yerde kalsın */
+    let top=st;if(PAD+s*LH<st)top=st+(add-rem)*LH;
+    if(add>rem&&F.sv!=null){top=F.sv;F.sv=null}else if(add<=rem)F.sv=st;
+    ta.scrollTop=Math.max(0,top);ta.scrollLeft=sl;ov.style.transform='translateY('+(-ta.scrollTop)+'px)';
+    if(add>0)ov.insertAdjacentHTML('beforeend','<div class="fl" style="top:'+(PAD+s*LH)+'px;height:'+(add*LH)+'px"></div>');
+    info.textContent=add>rem?'CSS açıldı: '+add+' satır eklendi (satır '+(s+1)+'-'+(s+add)+', yeşil bantla gösterildi)':'CSS katlandı: '+rem+' satır, tek satıra indi (satır '+(s+1)+')';
+  };
+  q('.cs').onclick=()=>katla(!F.on);
+  const kopya=(b,txt,ad)=>{const d=()=>{b.textContent='Kopyalandı';setTimeout(()=>b.textContent=ad,1200)};const fb=()=>{const x=document.createElement('textarea');x.value=txt;document.body.appendChild(x);x.select();try{document.execCommand('copy')}catch(z){}x.remove();d()};if(navigator.clipboard)navigator.clipboard.writeText(txt).then(d,fb);else fb()};
+  q('.cp').onclick=e=>kopya(e.target,full(),'Kopyala');
+  q('.cc').onclick=e=>{const m=/<style[\s\S]*?<\/style>/i.exec(full());kopya(e.target,m?m[0]:'','Yalnız CSS\'i kopyala')};
+  const gizle=g=>{if(g)ta._st=ta.scrollTop;gr.classList.toggle('hc',g);q('.kg').textContent=g?'👁 Kodu göster':'👁 Kodu gizle';try{localStorage.setItem('web-u4s8ek-gizle-v2',g?'1':'0')}catch(e){}setTimeout(fit,0);if(!g)ta.scrollTop=ta._st||0};
+  root.querySelectorAll('.gw .btn').forEach(b=>b.onclick=()=>{VW=+b.dataset.w;root.querySelectorAll('.gw .btn').forEach(x=>x.classList.toggle('on',x===b));info.textContent='Önizleme genişliği: '+(VW?VW+' px (medya sorguları bu genişliğe göre çalışır)':'otomatik');fit()});
+  q('.kg').onclick=()=>gizle(!gr.classList.contains('hc'));
+  let g=false;try{g=localStorage.getItem('web-u4s8ek-gizle-v2')==='1'}catch(e){}
+  gizle(g);
+  katla(false);
+  fr.srcdoc=onizleme(full());
+  fit();
+}
+
+function show(k){
+  const a=APPS[k];EDS.length=0;
+  $('#tabs').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===k));
+  $('#app').innerHTML=
+   '<div class="card"><h2>Nasıl çalışacağız?</h2><ol class="steps"><li>Aşağıdaki <b>bitmiş siteyi</b> incele: koda imleç koy ya da sonuçta bir yere tıkla; turuncu işaret kod ile sayfayı eşleştirir.</li><li>Bilgisayarında bir klasör aç; VS Code ile içine <code>index.html</code> dosyasını oluştur.</li><li>Bu sunumda görünümün çoğu <b>Bootstrap sınıflarından</b> gelir: HTML&#39;deki <code>class</code> adlarına dikkat et. Önizlemede bir elemana tıklarsan ona uyan Bootstrap kuralları da listelenir. Önizleme internetsiz çalışsın diye Bootstrap&#39;in küçük bir kopyası gömülüdür; kendi bilgisayarında CDN bağlantısı için internet gerekir.</li><li>Koddaki <b>CSS kuralının içine</b> tıkla: kural mavi bantla, sayfada o kurala uyan elemanlar turuncu çerçeveyle işaretlenir. Sonuçta bir yere tıklarsan o elemana uyan kuralların listesi çıkar.</li><li>Önizlemenin üstündeki <b>📱 375 · 📟 768 · 🖥️ 1280</b> düğmeleriyle sayfayı farklı genişliklerde gör; medya sorguları o genişliğe göre çalışır. Kendi sayfanı F12 cihaz modunda (Ctrl + Shift + M) dene.</li><li>Aşağıdaki <b>Yapılacaklar</b> listesini sırayla uygula. Kod verilmez; hangi etiketi kullanacağın yazar.</li><li>Her adımdan sonra dosyayı kaydet, tarayıcıda yenile ve hedefle karşılaştır. <b>Bitti sayılması için</b> kutucuklarını işaretle.</li></ol></div>'+
+   '<div class="card"><h2>'+a.ad+'</h2><p>'+a.ozet+'</p>'+
+   '<div class="weeks">'+a.haftalar.map(h=>'<span>'+h+'</span>').join('')+'</div>'+
+   '<b>Yapılacaklar</b><ol class="steps">'+a.adimlar.map(x=>'<li>'+x+'</li>').join('')+'</ol></div>'+
+   '<div class="cols"><div class="card"><h2>✅ Bitti sayılması için</h2><ul class="chk" id="olc"></ul></div><div class="card hata"><h2>⚠️ Sık yapılan hatalar</h2><ul>'+a.hatalar.map(x=>'<li>'+x+'</li>').join('')+'</ul></div></div>'+
+   (a.ekstra?'<div class="card ek"><h2>⭐ Ekstra görev</h2><p>'+a.ekstra.metin+'</p><p>📘 <a href="'+a.ekstra.link+'" target="_blank" rel="noopener">'+a.ekstra.ad+'</a></p></div>':'')+
+   '<h3 class="hh">🎯 Hedef: bitmiş site</h3>'+(a.sayfalar?'<div class="tabs" id="pgs">'+a.sayfalar.map((p,i)=>'<button data-p="'+i+'"'+(i?'':' class="on"')+'>📄 '+p.ad+'</button>').join('')+'</div>':'')+'<div id="eh"></div>';
+  (function(){const ul=$('#olc'),KEY='web-u4s8ek-olc-v2-'+k;let sv={};try{sv=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+    a.olcut.forEach((x,i)=>{const li=document.createElement('li');li.innerHTML='<label><input type="checkbox"><span>'+x+'</span></label>';const cb=li.querySelector('input');cb.checked=!!sv[i];li.classList.toggle('ok',cb.checked);
+      cb.onchange=()=>{li.classList.toggle('ok',cb.checked);sv[i]=cb.checked;try{localStorage.setItem(KEY,JSON.stringify(sv))}catch(e){}};ul.appendChild(li)})})();
+  mkEd($('#eh'),{kod:iskelet(a,a.sayfalar?0:null)});
+  if(a.sayfalar)$('#pgs').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#pgs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));EDS.length=0;mkEd($('#eh'),{kod:iskelet(a,+b.dataset.p)})});
+  try{localStorage.setItem('web-u4s8ek-son-v2',k)}catch(e){}
+}
+APPS.forEach((a,i)=>{const b=document.createElement('button');b.textContent=a.ad;b.onclick=()=>show(i);$('#tabs').appendChild(b)});
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('web-tema',t)}catch(e){}}
+let th=null;try{th=localStorage.getItem('web-tema')}catch(e){}
+setTheme(th||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+$('#th').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+let st=0;try{st=+localStorage.getItem('web-u4s8ek-son-v2')||0}catch(e){}
+const hm=location.hash.match(/uygulama-(\d)/);if(hm&&APPS[hm[1]-1])st=hm[1]-1;
+show(st);
+</script>
+</body>
+</html>

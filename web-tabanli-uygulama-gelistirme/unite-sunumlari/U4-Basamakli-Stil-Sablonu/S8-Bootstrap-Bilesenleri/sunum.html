@@ -1,0 +1,1955 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U4 S8 · Bootstrap Bileşenleri</title>
+<style>
+:root{
+  --bg:#f4f5ff;--panel:#ffffff;--panel2:#eceefb;--text:#0e1230;--muted:#434a6d;--line:#c9cfea;
+  --accent:#5b36f2;--accent2:#00a3c4;--pink:#e8337f;--ok:#0b8a45;--bad:#d63a3f;--warn:#c76a00;
+  --grad:linear-gradient(135deg,#5b36f2 0%,#9a3cf0 55%,#f0407f 100%);
+  --code-bg:#ffffff;--c-tag:#c2185b;--c-attr:#1550d0;--c-str:#0a7a3e;--c-com:#6b7390;--c-css:#a35a00;--c-text:#0e1230;
+}
+:root[data-theme="dark"]{
+  --bg:#090c1c;--panel:#141935;--panel2:#1d2348;--text:#ffffff;--muted:#c3c9ea;--line:#38417a;
+  --accent:#a592ff;--accent2:#3cd8f5;--pink:#ff7ab0;--ok:#55e08f;--bad:#ff8085;--warn:#ffc04d;
+  --grad:linear-gradient(135deg,#7a5cff 0%,#b05cff 55%,#ff6fae 100%);
+  --code-bg:#0e1229;--c-tag:#ff86bd;--c-attr:#86bcff;--c-str:#7ef0a8;--c-com:#8c96bb;--c-css:#ffbf66;--c-text:#ffffff;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(16px,min(1.6vw,2.9vh),36px)}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:"Inter","Segoe UI Variable","Segoe UI",system-ui,Arial,sans-serif;line-height:1.35}
+button{font:inherit;color:inherit;cursor:pointer}
+code,pre,textarea{font-family:"JetBrains Mono","Cascadia Code",ui-monospace,Consolas,monospace}
+
+#prog{position:fixed;top:0;left:0;height:.6vh;min-height:5px;background:var(--grad);width:0;z-index:50;transition:width .4s}
+#stage{position:fixed;inset:0 0 9vh 0}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;gap:1.3vh;padding:2.4vh 3vw 1vh;opacity:0;visibility:hidden;transform:translateX(5vw);transition:opacity .4s,transform .4s cubic-bezier(.2,.8,.2,1),visibility .4s;overflow:hidden}
+.slide.active{opacity:1;visibility:visible;transform:none}
+.slide.past{transform:translateX(-5vw)}
+@media(max-aspect-ratio:1/1){.slide{overflow-y:auto}}
+.mod{align-self:flex-start;font-size:.55rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);padding:.15em .8em;border-radius:99px}
+.h{font-size:1.75rem;font-weight:800;line-height:1.12;letter-spacing:-.01em;margin:0}
+.say{font-size:1.05rem;margin:0;font-weight:500}
+.bn{font-size:.95rem;margin:0;color:var(--muted)}
+.bn b{color:var(--pink)}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:1.4vh}
+.grad-t{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* kapak / bölüm */
+.slide.hero,.slide.sec{background:var(--grad);color:#fff;justify-content:center;align-items:flex-start;padding:6vh 6vw;gap:2.5vh}
+.slide.hero .h,.slide.sec .h{font-size:2.6rem;color:#fff}
+.slide.hero .say,.slide.sec .say{font-size:1.3rem;color:#ffffffe6}
+.slide.sec .big{font-size:5rem;line-height:1}
+.slide.hero .mod,.slide.sec .mod{background:#ffffff30;color:#fff}
+
+/* kod + sonuç */
+.cr{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+.cr.one{grid-template-columns:1fr}.cr.one .pane pre{font-size:1.1rem}
+@media(max-aspect-ratio:1/1){.cr{grid-template-columns:1fr}.slide{overflow-y:auto}.cr{flex:none}.pane{min-height:35vh}}
+.col{display:flex;flex-direction:column;gap:1vh;min-height:0;min-width:0}
+.pane{display:flex;flex-direction:column;min-height:0;min-width:0;border:2px solid var(--line);border-radius:1rem;overflow:hidden;background:var(--code-bg);flex:1}
+.pane.code{flex:none;max-height:100%}
+.col .pane.code{flex:0 1 auto}
+.pane-h{display:flex;justify-content:space-between;align-items:center;font-size:.5rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);background:var(--panel2);padding:.25em .9em;border-bottom:2px solid var(--line)}
+.pane pre{margin:0;padding:.5em .8em;font-size:.82rem;line-height:1.5;color:var(--c-text);overflow:auto;white-space:pre;flex:1;min-height:0}
+.pane iframe{border:0;width:100%;flex:1;min-height:0;background:#fff}
+.pane textarea{flex:1;min-height:0;border:0;outline:0;resize:none;padding:.5em .8em;font-size:.82rem;line-height:1.5;background:var(--code-bg);color:var(--c-text)}
+.cp{border:2px solid var(--line);background:var(--panel);border-radius:.5em;padding:0 .6em;font-size:.5rem;text-transform:none;letter-spacing:0}
+.cp.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.t-tag{color:var(--c-tag);font-weight:800}.t-attr{color:var(--c-attr);font-weight:600}.t-str{color:var(--c-str);font-weight:600}.t-com{color:var(--c-com);font-style:italic}.t-pun{color:var(--c-com)}.t-cssp{color:var(--c-css)}
+.reg{background:rgba(245,158,11,.22);border-left:.25em solid #f59e0b;margin-left:-.8em;padding-left:.55em}
+.hot{background:#ffd43b;color:#14142b!important;border-radius:.2em;box-shadow:0 0 0 .1em #ffd43b;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 .22em #ffd43b66}}
+.balloon{align-self:flex-start;position:relative;background:#ffd43b;color:#14142b;border-radius:1rem;padding:.3em 1em;font-size:.95rem;font-weight:800;margin-top:.5em}
+.balloon::before{content:"";position:absolute;top:-.4em;left:1.4em;border:.45em solid transparent;border-top:0;border-bottom:.45em solid #ffd43b}
+.lbl{font-size:.8rem;font-weight:800;padding:.1em .8em;border-radius:99px;align-self:flex-start}
+.lbl.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.lbl.neu{background:var(--panel2);color:var(--accent)}
+.lbl.good{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+
+/* kontroller */
+.ctrls{display:flex;flex-wrap:wrap;gap:1vh 1.6vw;align-items:center;font-size:.8rem}
+.ctrls label{display:inline-flex;align-items:center;gap:.4em}
+.ctrls input[type=checkbox]{width:1em;height:1em;accent-color:var(--accent)}
+.ctrls input[type=range]{accent-color:var(--accent);width:10em}
+.ctrls input[type=text],.ctrls select{font-size:.75rem;padding:.1em .5em;border:2px solid var(--line);border-radius:.5em;background:var(--panel);color:var(--text)}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:.8em;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:.2em .9em;border-right:2px solid var(--line);font-size:.8rem}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--grad);color:#fff;font-weight:800}
+.pane-h .seg button{font-size:.55rem;padding:0 .7em;text-transform:none;letter-spacing:0}
+.btn{border:2px solid var(--line);background:var(--panel);border-radius:.8em;padding:.2em .9em;font-size:.8rem}
+.btn.pri{background:var(--grad);color:#fff;border:0;font-weight:800}
+
+/* fikir / liste / seçim kartları */
+.cards{flex:1;min-height:0;display:grid;gap:2vw;grid-template-columns:repeat(var(--n,3),1fr);align-items:stretch}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:1.2rem;padding:1.5vh 1.4vw;display:flex;flex-direction:column;justify-content:center;gap:.6vh;text-align:center}
+.card .em{font-size:5rem;line-height:1}
+.card b{font-size:1.5rem}
+.card span{font-size:1.1rem;color:var(--muted)}
+.card code{font-size:1.5rem;color:var(--c-tag);font-weight:800}
+.list{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2vh}
+.list .it{display:flex;align-items:center;gap:1.2vw;font-size:1.15rem;font-weight:600;background:var(--panel);border:2px solid var(--line);border-radius:1.2rem;padding:1.2vh 1.5vw}
+.list .it .em{font-size:2rem}
+.list.bad .it{border-left:.5rem solid var(--bad)}.list.good .it{border-left:.5rem solid var(--ok)}
+code.i{background:var(--panel2);padding:0 .3em;border-radius:.3em;border:1px solid var(--line);color:var(--c-tag);font-weight:700}
+
+/* sayfa haritası */
+.pmap{flex:1;min-height:0;display:grid;gap:.6vh;grid-template-columns:1fr 14vw;grid-template-rows:auto auto 1fr auto;grid-template-areas:"hd hd" "nv nv" "mn sd" "ft ft";padding:.8vh;background:var(--panel2);border-radius:1rem;border:2px solid var(--line)}
+.pmap .z{border:3px dashed var(--line);border-radius:.8rem;padding:.3em .8em;font-weight:800;font-size:.9rem;opacity:.15;transform:scale(.96);transition:all .5s;display:flex;align-items:center}
+.pmap .z.show{opacity:1;transform:none;border-style:solid}
+.z-hd{grid-area:hd;background:#ffe3d6;color:#7c2d12}.z-nv{grid-area:nv;background:#dbe9ff;color:#1e3a8a}.z-mn{grid-area:mn;background:#d9f5de;color:#14532d;flex-wrap:wrap;gap:.5em}.z-sd{grid-area:sd;background:#fff1bd;color:#713f12}.z-ft{grid-area:ft;background:#e7d8ff;color:#4c1d95}
+.pmap.soup .z{background:var(--panel);color:var(--text);border-color:var(--muted)}
+.pmap .z.hl{outline:4px solid var(--accent)}
+.mn-in{display:flex;gap:.5em;width:100%}
+.mn-in span{flex:1;border:3px dashed #2f855a;border-radius:.6rem;padding:0 .5em;font-size:.8rem;background:#ffffffaa;color:#14532d;opacity:.15;transition:opacity .5s}
+.pmap.soup .mn-in span{background:var(--panel);color:var(--text);border-color:var(--muted)}
+
+.tree{font-family:ui-monospace,Consolas,monospace;font-size:.8rem;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:1vh 1vw;overflow:auto;min-height:0}
+.tree div{padding:.05em .5em;border-radius:.4em;white-space:nowrap}
+.tree .f{cursor:pointer}.tree .f:hover{background:var(--panel2)}
+.tree .from{background:#ffd2bd;color:#7c2d12;font-weight:800}.tree .to{background:#bfeccf;color:#14532d;font-weight:800}
+.pathout{font-size:.9rem;padding:.5em .8em;background:var(--code-bg);border:2px solid var(--line);border-radius:1rem;overflow:auto}
+.bars{display:grid;gap:.8vh;font-size:.7rem}
+.bars .row{display:flex;align-items:center;gap:.6em}
+.bars .lab{width:11em;flex:none}
+.bars .bg{flex:1;height:.9em;background:var(--panel2);border-radius:.5em;overflow:hidden;border:1px solid var(--line)}
+.bars .fill{display:block;height:100%;background:var(--muted)}
+.bars .row.pick .fill{background:var(--ok)}.bars .row.pick .lab{font-weight:800;color:var(--ok)}
+.vp{border:3px solid var(--muted);border-radius:1rem;background:var(--panel2);padding:.4em;text-align:center;font-weight:800;font-size:.75rem;transition:width .15s;max-width:100%}
+.mediabox{flex:1;display:grid;place-items:center;background:var(--panel2);text-align:center;padding:.5em;min-height:0}
+.mediabox video,.mediabox audio{max-width:100%;max-height:100%;border-radius:.6em}
+.hintw{font-size:.6rem;color:var(--warn);font-weight:700}
+
+/* uygulama ara slaytları */
+.slide.app{background:linear-gradient(135deg,#0f766e 0%,#0891b2 55%,#2563eb 100%);color:#fff;border-top:.6vh dashed #fde047}
+.slide.app .h{color:#fff}.slide.app .mod{background:#ffffff30;color:#fff}
+.slide.app .body{flex:1;justify-content:center}
+.appbox{display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+@media(max-aspect-ratio:1/1){.appbox{grid-template-columns:1fr}}
+.appbox .c{background:#ffffff1f;border:2px solid #ffffff66;border-radius:1rem;padding:1.2vh 1.2vw;font-size:.95rem}
+.appbox h3{margin:0 0 .3em;font-size:1rem;color:#fde047}.appbox p{margin:0 0 .6em}.appbox ul{margin:0;padding-left:1.2em}.appbox code{color:#fff;font-weight:800}
+.appbtn{align-self:flex-start;background:#fde047;color:#14142b;font-weight:800;font-size:1.05rem;padding:.4em 1.4em;border-radius:1rem;text-decoration:none}
+/* alt çubuk */
+#bottom{position:fixed;inset:auto 0 0 0;height:9vh;display:flex;align-items:center;justify-content:space-between;gap:1vw;padding:0 2vw;background:var(--panel);border-top:2px solid var(--line);z-index:40}
+.nbtn{background:var(--grad);color:#fff;border:0;border-radius:1rem;padding:.25em 1.6em;font-weight:800;font-size:1rem;min-width:7em;height:75%}
+.nbtn:disabled{opacity:.3}
+.sbtn{border:2px solid var(--line);background:var(--panel2);border-radius:1rem;padding:.25em .8em;font-size:.85rem;height:75%}
+#counter{font-size:.9rem;font-weight:700;color:var(--muted);min-width:5em;text-align:center}
+.mid{display:flex;align-items:center;gap:1vw;flex:1;justify-content:center}
+.drawer{position:fixed;top:0;bottom:9vh;left:0;width:min(30rem,92vw);background:var(--panel);border-right:2px solid var(--line);z-index:60;overflow:auto;padding:1vh 1vw;transform:translateX(-105%);transition:transform .3s}
+.drawer.open{transform:none}
+.mi{display:flex;gap:.6em;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:.25em .3em;font-size:.65rem}
+.mi:hover{background:var(--panel2)}.mi.cur{background:var(--panel2);font-weight:800;color:var(--accent)}
+.mi .n{width:2em;color:var(--muted)}
+.mh{font-size:.55rem;font-weight:800;text-transform:uppercase;color:var(--muted);margin:.8em 0 .1em}
+@media(prefers-reduced-motion:reduce){.slide{transition:none}.hot{animation:none}}
+
+.try{flex:none;background:color-mix(in srgb,var(--warn) 16%,var(--panel));border:2px solid var(--warn);border-radius:1rem;padding:.35em 1em;font-size:.85rem}
+.flow{flex:1;min-height:0;position:relative;display:flex;justify-content:space-between;align-items:stretch;padding:1.5vh 2vw;background:var(--panel2);border:2px solid var(--line);border-radius:1rem}
+.fbox{width:34%;background:var(--panel);border:3px solid var(--line);border-radius:1rem;padding:.5em .8em;transition:border-color .4s,box-shadow .4s;overflow:auto}
+.fbox.act{border-color:var(--accent);box-shadow:0 0 0 .25em color-mix(in srgb,var(--accent) 25%,transparent)}
+.fbox h4{margin:0 0 .3em;font-size:.8rem;color:var(--accent)}
+.fbox .fl,.fbox .fr{font-size:.85rem}
+.fpk{position:absolute;top:50%;left:18%;transform:translate(-50%,-50%);background:#ffd43b;color:#14142b;border-radius:.8rem;padding:.25em .8em;font-weight:800;font-size:.8rem;transition:left 1s ease,opacity .4s;white-space:nowrap;box-shadow:0 3px 10px #0004;z-index:2}
+.fcap{flex:none;font-size:1rem;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em 1em}
+.addr{font-family:ui-monospace,Consolas,monospace;font-size:.85rem;padding:.5em .8em;overflow:auto;word-break:break-all}
+.addr mark{background:#ffd43b;color:#14142b;border-radius:.2em;padding:0 .2em}
+.why{font-size:.85rem;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em .9em}
+.hintbox{flex:none;font-size:.9rem;background:var(--panel);border:2px solid var(--accent);border-radius:1rem;padding:.3em 1em}
+
+/* ek bileşenler */
+:root{--u:.055rem}
+.bxd{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto;padding:1vh;background:var(--panel2)}
+.ly{transition:background .5s,border-color .5s,padding .3s,border-width .3s;box-sizing:content-box}
+.ly-m{background:#f9cc9d}
+.ly-b{background:#fddc69;border-style:solid;border-color:#c79100}
+.ly-p{background:#c1e1a6}
+.ly-c{background:#8ec5f0;color:#0b3a66;display:grid;place-items:center;font-size:.7rem;font-weight:800;text-align:center;transition:width .3s,height .3s,background .5s}
+.ly.off{background:transparent!important;border-color:transparent!important}
+.ly-c.off{color:transparent}
+.legend{font-size:.8rem;display:grid;gap:.3em;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em .9em}
+.legend i{display:inline-block;width:1.1em;height:.8em;border-radius:.2em;vertical-align:middle;border:1px solid #0003}
+.legend .tot{border-top:1px solid var(--line);padding-top:.3em}
+.anat{font-family:ui-monospace,Consolas,monospace;font-size:1.7rem;line-height:1.6;background:var(--code-bg);border:2px solid var(--line);border-radius:1rem;padding:.6em .9em}
+.ap{cursor:pointer;border-radius:.2em;padding:0 .05em;border-bottom:3px dotted var(--muted)}
+.ap:hover{background:var(--panel2)}.ap.on{background:#ffd43b;color:#14142b;border-bottom-color:transparent}
+.sbox{flex:1;min-height:0;overflow:auto;background:#fff;color:#14183a;font-family:system-ui,Arial,sans-serif;font-size:.8rem;padding:.4em .6em}
+.sbox h1{font-size:1.3rem;margin:.2em 0}.sbox nav a{margin-right:.8em}.sbox p,.sbox ul{margin:.3em 0}
+.rules{display:grid;gap:.4em;padding:.6em .8em;background:var(--panel)}
+.ru{display:flex;align-items:center;gap:.5em;padding:.25em .5em;border:2px solid var(--line);border-radius:.7em;font-size:.8rem}
+.ru small{color:var(--muted);margin-left:auto}.ru .win{display:none;background:var(--ok);color:#fff;border-radius:.5em;padding:0 .5em;font-weight:800;font-size:.65rem}
+.ru.w{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--panel))}.ru.w .win{display:inline}
+.bsb{flex:1;display:flex;flex-direction:column;justify-content:center;gap:.5em;padding:.5em .8em;background:var(--panel2);overflow:auto}
+.rul{height:calc(10 * var(--u));background:gray;border-radius:.2em;min-height:6px}
+.bxx{background:lightblue;color:#0b2a4a;font-weight:800;text-align:left}
+.bsr{font-weight:600;text-transform:none;letter-spacing:0}
+.pane textarea{resize:vertical}
+.chgmsg{flex:1;text-align:center;color:#0b8a45;font-weight:800;text-transform:none;letter-spacing:0;font-size:.5rem;padding:0 .5em}
+.chgmsg.rem{color:#d63a3f}
+.chgl{background:rgba(16,185,129,.22);border-left:.25em solid #10b981;margin-left:-.8em;padding-left:.55em;animation:chgfl 1.6s ease-out}
+@keyframes chgfl{0%{background:rgba(16,185,129,.7)}100%{background:rgba(16,185,129,.22)}}
+
+.plus{display:inline-block;font-size:.85em;font-weight:800;background:color-mix(in srgb,var(--accent2) 22%,transparent);border:1px solid var(--accent2);border-radius:99px;padding:0 .6em;margin-right:.3em}
+.rl{display:block;margin-left:-.8em;padding-left:.55em;border-left:.25em solid transparent;white-space:pre;cursor:default}
+.rl.on{background:rgba(245,158,11,.22);border-left-color:#f59e0b}
+.rl.hv{background:rgba(37,99,235,.22);border-left-color:#2563eb}
+.tree .f.tr-sel{background:#bfdbfe;color:#14142b;font-weight:800}
+.tree .f.tr-par{background:#fed7aa;color:#14142b}
+.tree .f.tr-ch{background:#bbf7d0;color:#14142b}
+.tree .f.tr-gc{background:#dcfce7;color:#14142b}
+.tree .f.tr-sib{background:#e9d5ff;color:#14142b}
+.tree .f.tr-m{outline:3px solid #f59e0b;outline-offset:-2px}
+.exl{flex:1;min-height:0;display:grid;gap:1.2vh;overflow:auto;align-content:start}
+.exr{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em 1em;font-size:.85rem}
+.exg{font-weight:800;color:var(--accent)}
+.ext{margin:.2em 0}
+.exr details{margin:.2em 0}.exr summary{cursor:pointer;font-weight:700}
+.exh{padding:.3em .8em;background:var(--panel2);border-radius:.5em}
+.exs{margin:.3em 0;padding:.5em .8em;background:var(--code-bg);border:2px solid var(--line);border-radius:.6em;font-size:.75rem;overflow:auto;color:var(--c-text)}
+.slide.app .appbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.4vw;flex:1;min-height:0;overflow:hidden}
+.slide.app .appbox .c1,.slide.app .appbox .c2{display:flex;flex-direction:column;gap:1vh;min-height:0;min-width:0}
+.slide.app .appbox .c{font-size:.72rem;line-height:1.3;padding:.7vh .9vw;overflow:auto;min-height:0}
+.slide.app .appbox .c1 .c:last-child{flex:1}
+.slide.app .appbox h3{font-size:.8rem}.slide.app .appbox p{margin:0 0 .3em}.slide.app .appbox li{margin:.1em 0}
+.appprev{flex:1;min-height:0;display:flex}
+.appprev .pane{flex:1;color:var(--text)}.appprev .pane-h{color:#14183a}
+.slide.app .h{font-size:1.35rem}
+@media(max-aspect-ratio:1/1){.slide.app .appbox{grid-template-columns:1fr;overflow:visible}.appprev{min-height:40vh}.slide.app .appbox .c{overflow:visible}}
+
+/* C2: gerçek sayfa maketleri */
+.usebar{font-size:.8rem;background:color-mix(in srgb,#f59e0b 16%,transparent);border-left:.3em solid #f59e0b;padding:.25em .8em;border-radius:.5em}
+.infobar{font-size:.75rem;color:var(--muted);min-height:1.4em}
+.infobar b{color:var(--accent)}
+.cr.site{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.cr.site .pane{min-height:0;max-height:100%}
+.mockwrap{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-start;overflow:auto;background:#eef0f7}
+.mockbox{position:relative;flex:none}
+.mockbox iframe{position:absolute;left:0;top:0;transform-origin:0 0;background:#fff;flex:none;border:0}
+.sl{display:block;margin-left:-.8em;padding-left:.55em;border-left:.25em solid transparent;cursor:default}
+.sl.on{background:rgba(245,158,11,.22);border-left-color:#f59e0b}
+.sl.hv{background:rgba(37,99,235,.22);border-left-color:#2563eb}
+.mx{border-collapse:collapse;font-size:.7rem;width:100%}
+.mx th,.mx td{border:1px solid var(--line);padding:.2em .5em;text-align:center}
+.mx th{background:var(--panel2)}.mx td:first-child{text-align:left;font-family:ui-monospace,Consolas,monospace;font-weight:800;color:var(--c-tag)}
+.mx td.y{background:color-mix(in srgb,var(--ok) 22%,transparent);font-weight:800}
+.mx td.z{color:var(--bad);font-weight:800}
+.tblwrap{flex:1;min-height:0;overflow:auto;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:1vh 1vw}
+.fnote{font-size:.7rem;color:var(--muted)}
+@media(max-aspect-ratio:1/1){.cr.site{grid-template-columns:minmax(0,1fr);flex:none}.mockwrap{min-height:45vh}.ctrls .seg{flex-wrap:wrap}.slide .body,.usebar,.infobar{min-width:0;max-width:100%}.ctrls{max-width:100%}}
+@media(min-aspect-ratio:1/1){.cr.site{grid-template-columns:minmax(0,2.3fr) minmax(0,1fr)}.cr.site.vm,.cr.site.vk{grid-template-columns:minmax(0,1fr)}}
+.slide.sitesl{gap:.8vh}.slide.sitesl .h{font-size:1.35rem}.slide.sitesl .say{font-size:.72rem;line-height:1.3}
+.usebar{font-size:.72rem}.infobar{font-size:.68rem}.cr.site .pane pre{font-size:.62rem}.slide.sitesl .ctrls{font-size:.7rem}.slide.sitesl .seg button{font-size:.7rem}
+.pane pre,.pane textarea{font-size:.8rem}
+.cr.one .pane pre{font-size:.9rem}
+.defbox{flex:1;display:flex;flex-direction:column;justify-content:center;gap:3vh}
+.defbig{font-size:1.45rem;font-weight:600;background:var(--panel);border:2px solid var(--line);border-left:.5rem solid var(--accent);border-radius:1rem;padding:.6em 1em}
+.defrow{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5vw}
+.defrow>div{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.5em .8em;font-size:1.05rem;font-weight:700}
+.dk{display:block;font-size:.75rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.defnote{font-size:.95rem;color:var(--muted)}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:.95rem;background:var(--panel);border:2px solid var(--line);border-radius:1rem;overflow:hidden;margin:auto 0}
+.tbl th,.tbl td{padding:.45em .7em;border-bottom:2px solid var(--line);text-align:left;vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl th{background:var(--panel2);color:var(--accent);font-size:1rem}
+.tbl td:first-child{font-weight:800;color:var(--muted);white-space:nowrap}
+.tbl code{color:var(--c-tag);font-weight:700}
+.okb{background:color-mix(in srgb,var(--ok) 25%,var(--panel))!important;border-color:var(--ok)!important}
+.nob{background:color-mix(in srgb,var(--bad) 22%,var(--panel))!important;border-color:var(--bad)!important}
+.qz{flex:1;display:grid;gap:2vh;align-content:center}
+.qc{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.6em 1em;display:flex;flex-direction:column;gap:.6vh}
+.qq{font-size:1.05rem;font-weight:700}
+.qo{display:grid;grid-template-columns:1fr 1fr;gap:.6vh 1vw}
+.qb{text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:.7em;padding:.25em .7em;font-size:.88rem}
+.qb b{color:var(--accent);margin-right:.3em}
+.qa{font-size:.88rem;min-height:1.3em;color:var(--muted)}
+.qz.n1 .qq{font-size:1.25rem}.qz.n1 .qb{font-size:1.05rem;padding:.6em .9em}.qz.n1 .qa{font-size:1rem}
+.ozet{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.5vw;align-items:stretch}
+.oz{background:var(--panel);border:2px solid var(--line);border-top:.5rem solid var(--accent);border-radius:1rem;padding:.7em .9em;display:flex;flex-direction:column;gap:.6em;font-size:.95rem;justify-content:center}
+.oz h4{margin:0;font-size:1.15rem;color:var(--accent)}
+.oz code{color:var(--c-tag);font-weight:800}
+.oz.o2{border-top-color:var(--accent2)}.oz.o3{border-top-color:var(--pink)}
+.sozluk{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vh 1.2vw;align-content:center}
+.sozluk>div{background:var(--panel);border:2px solid var(--line);border-radius:.8rem;padding:.35em .7em;font-size:.82rem;color:var(--muted)}
+.sozluk b{display:block;font-size:.95rem;color:var(--text)}
+.kapanis{flex:1;display:grid;grid-template-columns:1fr 1.3fr;gap:2vw;align-items:center}
+.kc{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.8em 1em;display:flex;flex-direction:column;gap:.6em;font-size:.95rem}
+.kc h4{margin:0;font-size:1.15rem;color:var(--accent)}
+.kc.nx{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
+.kc code{color:var(--c-tag);font-weight:700}
+.slide.app .appbox .c{font-size:.74rem}
+.slide.app .kn{display:flex;flex-wrap:wrap;gap:.4em}
+.slide.app .kn span{background:#ffffff26;border-radius:.5em;padding:.1em .5em}
+.slide.app .appbox .c2 .knw{flex:none}
+.slide.app .appbtn{font-size:.9rem}
+.exr{font-size:.9rem}.exs{font-size:.8rem}
+.list .it{font-size:1.05rem}
+.pane-h,.cp{font-size:.62rem}
+.pane-h .seg button{font-size:.62rem}
+.mockwrap{align-items:center}
+
+.slide.app .appbox .c{font-size:.84rem}.slide.app .appbox h3{font-size:.9rem}
+.defbig code,.defnote code,.defrow code{color:var(--c-tag);font-weight:800}
+.cr .pane pre{font-size:.8rem}
+.duo{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+.duo>.col{min-height:0;gap:.8vh}
+.tri{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:1.4vw}
+.tri .pane pre{font-size:.72rem}
+.adno{font-size:.8rem;font-weight:800;color:var(--muted)}
+.col .pane.code pre{flex:none}
+.pane-h b{color:var(--accent)}
+.cr.gen{grid-template-columns:1.55fr 1fr}
+.hintbox.nb{border-color:var(--line)}
+.hintbox code,.try code{color:var(--c-tag);font-weight:800}
+/* tarayıcı penceresi (ölçekli iframe) */
+.ekr{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--panel2);border:2px solid var(--line);border-radius:1rem;padding:.5vh .5vw .6vh}
+.ekr-bar{flex:none;display:flex;justify-content:space-between;gap:1em;font-size:.65rem;font-weight:800;color:var(--muted);padding:0 .4em .4vh}
+.ekr-bar b{color:var(--accent)}
+.ekr-in{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-start}
+.ekr-box{position:relative;flex:none;background:#fff;border:3px solid #1f2937;border-radius:.5rem;overflow:hidden}
+.ekr-box iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fff}
+.fl1{flex:1;min-height:0}
+.fl1 code.i{align-self:flex-start;font-size:.75rem}
+/* ===== U4 S8 · konuya özel ===== */
+.say code,.defbig code,.defnote code,.hintbox code,.try code,.balloon code,.tbl code{color:var(--c-tag);font-weight:800}
+.balloon code{color:#7a1040}
+.adno{font-size:.8rem;font-weight:800;color:var(--muted)}
+.cr .pane pre{font-size:.8rem}
+.col .pane.code pre{flex:none}
+.pane-h b{color:var(--accent)}
+/* istek listesi */
+.istek{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:1.6vh 1.4vw}
+.istek button{display:flex;flex-direction:column;justify-content:center;gap:.5vh;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:1.1rem;padding:1vh 1.1vw;transition:border-color .3s,background .3s}
+.istek button .ie{font-size:2.2rem;line-height:1}
+.istek button b{font-size:1.05rem}
+.istek button .ic{font-size:.85rem;color:var(--muted)}
+.istek button .ib{display:none;font-size:.95rem;font-weight:800;color:var(--ok)}
+.istek button.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--panel))}
+.istek button.on .ib{display:block}
+/* bileşen tanımı */
+.bt3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5vw}
+.bt3>div{background:var(--panel);border:2px solid var(--line);border-top:.45rem solid var(--accent);border-radius:1rem;padding:.6em .9em;display:flex;flex-direction:column;gap:.4em}
+.bt3>div:nth-child(2){border-top-color:var(--accent2)}.bt3>div:nth-child(3){border-top-color:var(--pink)}
+.bt3 b{font-size:1.15rem}.bt3 span{font-size:.95rem;color:var(--muted)}
+.bt3 code{font-size:.9rem;color:var(--c-tag);font-weight:800;background:var(--panel2);border-radius:.3em;padding:.1em .4em;align-self:flex-start}
+/* beş grup haritası */
+.h5{flex:1;min-height:0;display:grid;grid-template-columns:1.1fr 1fr;gap:2vw}
+.wf{display:grid;gap:.7vh;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto 1.3fr auto 1.4fr 1.4fr;background:var(--panel2);border:2px solid var(--line);border-radius:1rem;padding:1vh;position:relative}
+.wf>div{border-radius:.6rem;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;color:#14142b;text-align:center;padding:.2em}
+.wf .g1{background:#ffd8a8}.wf .g2{background:#b2f2bb}.wf .g3{background:#a5d8ff}.wf .g4{background:#eebefa}.wf .g5{background:#ffec99}
+.wf .w-nav{grid-column:1/4}.wf .w-jum{grid-column:1/4}.wf .w-al{grid-column:1/4}.wf .w-gal{grid-column:1/3}
+.wf .w-mod{position:absolute;right:5%;top:30%;width:34%;height:30%;box-shadow:0 .5em 1.5em #0006;border:3px solid #fff}
+.lg5{display:flex;flex-direction:column;justify-content:center;gap:1.2vh}
+.lg5>div{display:flex;align-items:center;gap:.8em;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.45em .9em;font-size:.95rem}
+.lg5 i{flex:none;width:1.3em;height:1.3em;border-radius:.35em}
+.lg5 b{min-width:7.5em}.lg5 code{color:var(--c-tag);font-weight:700;font-size:.85rem}
+/* düğme kurucusu */
+.bk{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2vw}
+.bk .ayar{display:flex;flex-direction:column;justify-content:center;gap:1.4vh}
+.bk .sat{display:flex;flex-direction:column;gap:.4vh}
+.bk .sat>span{font-size:.75rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.bk .seg{flex-wrap:wrap}
+.bk .seg button{font-size:.78rem;padding:.15em .7em}
+.bk .rk button{display:inline-flex;align-items:center;gap:.3em}
+.bk .rk i{width:.8em;height:.8em;border-radius:.2em;display:inline-block;border:1px solid #0004}
+.bk .sag{display:flex;flex-direction:column;gap:1vh;min-height:0}
+.bk .sag .pane.code{flex:none}
+/* kapı zili benzetmesi */
+.zil{flex:1;min-height:0;display:grid;grid-template-columns:1fr auto 1fr;gap:1.5vw;align-items:center}
+.zil .zk{background:var(--panel);border:2px solid var(--line);border-radius:1.2rem;padding:1em 1.2em;display:flex;flex-direction:column;gap:1.2vh;align-items:center;text-align:center}
+.zil .zk .em{font-size:4rem;line-height:1}
+.zil .zk b{font-size:1.2rem}
+.zil .zk code{font-size:1rem;color:var(--c-tag);font-weight:800;background:var(--panel2);border-radius:.4em;padding:.15em .6em}
+.zil .ok{font-size:3rem;color:var(--accent)}
+.zil mark{background:#ffd43b;color:#14142b;border-radius:.2em;padding:0 .2em}
+/* F12 maketi */
+.dtm{flex:1;min-height:0;display:grid;grid-template-columns:1.15fr 1fr;gap:2vw}
+.dt{background:#202124;color:#e8eaed;border-radius:1rem;overflow:hidden;display:flex;flex-direction:column;font-family:ui-monospace,Consolas,monospace;font-size:.8rem}
+.dt-b{display:flex;gap:1.2em;background:#35363a;padding:.3em .8em;font-family:system-ui,Arial,sans-serif;font-size:.7rem}
+.dt-b .ac{color:#8ab4f8;border-bottom:2px solid #8ab4f8}
+.dt-e{flex:1;display:flex;flex-direction:column;gap:.35em;padding:.6em .9em}
+.dt-e span{white-space:pre}
+.dt-e .sel{background:#3c4043;border-radius:.3em}
+.dt-e .fl{background:#7c4dff;color:#fff;border-radius:.2em;padding:0 .2em;animation:dtf 1.4s ease-in-out infinite}
+@keyframes dtf{50%{background:#b39dff;color:#14142b}}
+.dt-e .tg{color:#f28b82}.dt-e .at{color:#fdd663}.dt-e .vl{color:#a8dab5}
+/* karar alıştırması */
+.kr{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:2vh}
+.kr .sn{font-size:1.3rem;font-weight:700;background:var(--panel);border:2px solid var(--line);border-left:.5rem solid var(--accent);border-radius:1rem;padding:.7em 1em}
+.kr .sc{display:flex;flex-wrap:wrap;gap:1vw}
+.kr .sc button{font-size:1.05rem;font-weight:800;background:var(--panel2);border:2px solid var(--line);border-radius:.9rem;padding:.4em 1.1em;font-family:ui-monospace,Consolas,monospace}
+.kr .cv{font-size:1.05rem;min-height:2.6em;color:var(--muted)}
+.kr .nx{align-self:flex-start}
+/* data-* tablosu, BS5 tablosu */
+.tbl td code,.tbl th code{white-space:nowrap}
+.tblw{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:1.5vh}
+/* ikon galerisi */
+.ik{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2vh 1.2vw}
+.ik>div{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em .6em;display:flex;align-items:center;gap:.6em}
+.ik .ig{font-size:1.9rem;width:1.4em;text-align:center;color:var(--accent);font-weight:900}
+.ik code{font-size:.85rem;color:var(--c-tag);font-weight:800}
+.ikw{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:2vh}
+.ikw .pane.code{flex:none}
+.ikw .pane.code pre{font-size:.8rem}
+/* sektör / kapanış */
+.cards.sk .card{text-align:left}.cards.sk .card .em{font-size:3.2rem}.cards.sk .card span{font-size:1rem}
+/* parçalı tam sayfa */
+.etk{font-size:.75rem;color:var(--muted)}
+.pal8{display:grid;grid-template-columns:repeat(4,1fr);gap:1vh .8vw}
+.pal8 button{border:2px solid;border-radius:.6rem;padding:.6em .3em;font-weight:800;font-size:.75rem;font-family:ui-monospace,Consolas,monospace}
+.pal8 button.on{outline:4px solid var(--accent);outline-offset:2px}
+.duo .pane.code{flex:none}
+
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<div id="stage"></div>
+<div id="menu" class="drawer"></div>
+<div id="bottom">
+  <button class="sbtn" id="bMenu" title="Slayt listesi (M)">&#9776;</button>
+  <div class="mid">
+    <button class="nbtn" id="prev">&larr; Geri</button>
+    <div id="counter"></div>
+    <button class="nbtn" id="next">İleri &rarr;</button>
+  </div>
+  <button class="sbtn" id="bTheme" title="Tema (T)">&#9680;</button>
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function escA(s){return esc(s).replace(/"/g,'&quot;')}
+const TIMERS=[];
+function clearTimers(){while(TIMERS.length)clearInterval(TIMERS.pop())}
+
+/* ---------- kod renklendirme ---------- */
+function hlCSS(css){
+  return esc(css).replace(/([^{}]+)\{([^{}]*)\}/g,(m,sel,body)=>(sel.match(/^\s*/)[0])+'<span class="t-tag">'+sel.replace(/^\s+/,'').replace(/\s+$/,'')+'</span>'+(sel.match(/\s*$/)[0])+'{'+body.replace(/([a-z-]+)(\s*:\s*)([^;]+)(;?)/g,(x,p,c,v,s)=>'<span class="t-cssp tk" data-k="c:'+p+'">'+p+'</span>'+c+'<span class="t-str">'+v+'</span>'+s)+'}').replace(/(@media)([^{<]*)/g,'<span class="t-tag">$1</span><span class="t-attr">$2</span>');
+}
+function hl2(code){
+  const parts=[];let i=0;
+  const re=/(<!--[\s\S]*?-->)|<(\/?)([a-zA-Z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;let m;
+  while((m=re.exec(code))){
+    parts.push(esc(code.slice(i,m.index)));
+    if(m[1]){parts.push('<span class="t-com">'+esc(m[1])+'</span>');i=re.lastIndex;continue}
+    let a=m[4],self='';
+    if(/\/\s*$/.test(a)){self='/';a=a.replace(/\/\s*$/,'')}
+    const nm=m[3].toLowerCase();
+    const at=a.replace(/([^\s=]+)(?:(=)("[^"]*"|'[^']*'|[^\s]+))?/g,(x,n,e,v)=>'<span class="t-attr tk" data-k="a:'+escA(n)+'">'+esc(n)+'</span>'+(v?'<span class="t-pun">'+esc(e)+'</span><span class="t-str tk" data-k="a:'+escA(n)+'">'+esc(v)+'</span>':''));
+    parts.push('<span class="t-pun">&lt;'+esc(m[2])+'</span><span class="t-tag tk" data-k="t:'+nm+'">'+m[3]+'</span>'+at+'<span class="t-pun">'+self+'&gt;</span>');
+    i=re.lastIndex;
+    if(nm==='style'&&!m[2]){const e=code.indexOf('</style>',i);if(e>-1){parts.push(hlCSS(code.slice(i,e)));i=e;re.lastIndex=e}}
+  }
+  parts.push(esc(code.slice(i)));
+  return parts.join('');
+}
+function copyText(t,btn){
+  const done=()=>{const o=btn.textContent;btn.textContent='Kopyalandı';btn.classList.add('ok');setTimeout(()=>{btn.textContent=o;btn.classList.remove('ok')},1200)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fb);else fb();
+  function fb(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done()}
+}
+
+/* ---------- sonuç penceresi ---------- */
+function pageCss(mode,fs){
+  if(mode==='bare')return '<style>body{font:'+fs+'vw/1.45 system-ui,"Segoe UI",Arial,sans-serif;color:#14183a;background:#fff;margin:.6em}</style>';
+  if(mode==='raw')return '<style>body{font:'+fs+'vw/1.45 system-ui,"Segoe UI",Arial,sans-serif;color:#14183a;background:#fff}img{max-width:100%}</style>';
+  const base=`body{font:${fs}vw/1.4 system-ui,"Segoe UI",Arial,sans-serif;margin:0;color:#14183a;background:#fff;scroll-behavior:smooth}img{max-width:100%}`+
+  `label{display:block;font-weight:700;margin:.35em 0 .1em}input,select,textarea,button{font:inherit;padding:.15em .4em;margin:.1em 0;max-width:100%}input[type=checkbox],input[type=radio]{padding:0;margin:.1em .4em .1em 0}label>input{font-weight:400}`+
+  `button{background:#6d4aff;color:#fff;border:0;border-radius:.4em;padding:.25em .9em;font-weight:700;cursor:pointer}button[type=reset]{background:#6b7390}`+
+  `fieldset{border:1px solid #aab2d6;border-radius:.5em;margin:.4em 0;padding:.2em .7em}legend{font-weight:800;color:#5b36f2;padding:0 .3em}`+
+  `a.dugme,button.dugme{display:inline-block;background:#6d4aff;color:#fff;padding:.25em .9em;border-radius:.5em;border:0;text-decoration:none;font:inherit;font-weight:700}`+
+  `:target{background:#fff3b0!important}.sol{color:#8a90ab;font-weight:400}`;
+  if(mode==='plain')return '<style>'+base+'body{margin:.5em}h2{margin:.15em 0;font-size:1.3em}p{margin:.15em 0}a{color:#5b36f2}</style>';
+  return '<style>'+base+`body{background:#f3f4fb}header,.ust{background:linear-gradient(135deg,#6d4aff,#a14bff);color:#fff;padding:.4em .8em}header h1{margin:0;font-size:1.4em;font-weight:800}header p{margin:0}nav{background:#fff;padding:.3em .8em;border-bottom:1px solid #e2e6f3}nav a{margin-right:.7em}a{color:#6d4aff;font-weight:700}main{display:block;padding:.2em .6em}section,article,details,.kart{background:#fff;border-radius:.5em;padding:.3em .7em;margin:.3em 0;box-shadow:0 1px 5px #0002}h2,h3{margin:.1em 0;font-size:1.15em}p{margin:.1em 0}aside{background:#fff4c9;margin:.3em .6em;padding:.3em .7em;border-radius:.5em}footer{background:#232846;color:#cfd4ef;padding:.4em .8em;font-size:.85em}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:.1em .5em}</style>`;
+}
+const RUN_JS='<script>(function(){'+
+ 'var t;function toast(m){var d=document.getElementById("__t");if(!d){d=document.createElement("div");d.id="__t";d.style.cssText="position:fixed;left:.4em;right:.4em;bottom:.4em;background:#232846;color:#fff;padding:.4em .7em;border-radius:.5em;font:700 12px/1.3 system-ui,Arial;z-index:9;box-shadow:0 2px 8px #0006";document.body.appendChild(d)}d.textContent=m;d.style.display="block";clearTimeout(t);t=setTimeout(function(){d.style.display="none"},3500)}'+
+ 'document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");if(!a)return;var h=a.getAttribute("href");if(h===null){toast("href yok: bu bir bağlantı değil, tıklayınca bir şey olmaz");e.preventDefault();return}if(h.charAt(0)==="#"&&h.length>1)return;e.preventDefault();'+
+ 'var m;if(/^mailto:/.test(h))m="E-posta programı açılırdı: "+h.slice(7);else if(/^tel:/.test(h))m="Telefon araması başlardı: "+h.slice(4);else if(a.hasAttribute("download"))m="Dosya indirilirdi: "+h;else m="Giderdi: "+h+(a.getAttribute("target")==="_blank"?" (YENİ sekmede)":" (aynı sekmede)");toast(m)},true);'+
+ 'document.addEventListener("submit",function(e){e.preventDefault();var f=e.target,d=new FormData(f),s=[];d.forEach(function(v,k){s.push(k+"="+(v&&v.name!==undefined?v.name:v))});var o=document.getElementById("__out");if(!o){o=document.createElement("pre");o.id="__out";o.style.cssText="background:#e8f8ee;color:#064;padding:.4em;border-radius:.4em;font:700 .85em ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:.3em .6em";f.parentNode.insertBefore(o,f.nextSibling)}o.textContent="Sunucuya giden: "+(s.join("&")||"(hiçbir şey: alanlarda name yok ya da hepsi boş)")},true);'+
+ '})()<\/script>';
+function runDoc(code,o){
+  const ol=o.outline?'<style>'+o.outline+'{outline:.2em dashed #f59e0b!important;outline-offset:-.1em;box-shadow:0 0 0 .3em #f59e0b66!important}</style>':'';
+  const sc=o.outline?'<script>try{var e=document.querySelector('+JSON.stringify(o.outline)+');if(e)e.scrollIntoView({block:"center"})}catch(x){}<\/script>':'';
+  return '<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">'+pageCss(o.css||'club',o.fs||3)+ol+'</head><body>'+prepImg(code)+RUN_JS+sc+(o.js?'<script>'+o.js+'<\/script>':'')+'</body></html>'}
+/* "Özellik yok / var" önce-sonra düğmesi */
+function ctl(html){const d=document.createElement('div');d.className='ctrls';d.innerHTML=html;return d}
+function offSeg(host,before,apply){
+  const c=ctl('<div class="seg"><button data-v="0">Özellik yok</button><button data-v="1" class="on">Özellik var</button></div>');
+  host.insertBefore(c,before||null);
+  $$('button',c).forEach(x=>x.onclick=()=>{$$('button',c).forEach(y=>y.classList.remove('on'));x.classList.add('on');apply(x.dataset.v==='1')});
+}
+
+/* ---------- kod/sonuç parçaları ---------- */
+function mkPane(code,o){
+  o=o||{};
+  const p=document.createElement('div');p.className='pane code';
+  p.innerHTML='<div class="pane-h"><span>'+esc(o.name||'Kod')+'</span><span class="chgmsg"></span><button class="cp">Kopyala</button></div>';
+  const pre=document.createElement('pre');p.appendChild(pre);
+  const msg=$('.chgmsg',p);let msgT=null;
+  const ta=document.createElement('textarea');ta.spellcheck=false;ta.style.display='none';p.appendChild(ta);
+  let cur=code,edit=false,onChange=null,first=true;
+  /* o.band: {s:'başlangıç satırı regex', e:'bitiş satırı regex (yoksa tek satır)'} ya da dizi */
+  const bands=()=>{const L=cur.split('\n'),R=[];
+    [].concat(o.band||[]).forEach(b=>{const rs=new RegExp(b.s);const a=L.findIndex(l=>rs.test(l));if(a<0)return;let z=a;
+      if(b.e){const re=new RegExp(b.e);for(let j=a;j<L.length;j++)if(re.test(L[j])){z=j;break}}
+      R.push([a,z])});
+    return R};
+  /* önceki ve yeni kod arasındaki değişen satır aralığı */
+  const diff=(a,b)=>{const A=a.split('\n'),B=b.split('\n');let s=0;while(s<A.length&&s<B.length&&A[s]===B[s])s++;let e=0;while(e<A.length-s&&e<B.length-s&&A[A.length-1-e]===B[B.length-1-e])e++;return {s:s,add:B.length-s-e,rem:A.length-s-e}};
+  const render=(prev)=>{
+    const keep=pre.scrollTop,keepL=pre.scrollLeft;
+    let h=(o.lang==='css'&&typeof hlCSS==='function')?hlCSS(cur):hl2(cur);
+    const R=bands();let D=null;
+    if(prev!=null&&prev!==cur){D=diff(prev,cur);if(!D.add&&!D.rem)D=null}
+    const isB=i=>R.some(r=>i>=r[0]&&i<=r[1]),isC=i=>D&&D.add>0&&i>=D.s&&i<D.s+D.add;
+    if(R.length||(D&&D.add>0)){const Ls=h.split('\n');h=Ls.map((l,i)=>{const c=(isB(i)?'reg ':'')+(isC(i)?'chgl':'');return c?'<span class="'+c.trim()+'" style="display:block">'+(l||' ')+'</span>':l+(i<Ls.length-1?'\n':'')}).join('')}
+    pre.innerHTML=h;(o.hl||[]).forEach(k=>$$('.tk[data-k="'+k+'"]',pre).forEach(x=>x.classList.add('hot')));
+    if(first){first=false;const r=$('.reg',pre);if(r)pre.scrollTop=Math.max(0,r.offsetTop-pre.clientHeight/3)}
+    else{pre.scrollTop=keep;pre.scrollLeft=keepL}
+    clearTimeout(msgT);
+    if(D){const t=D.add>0?'+ '+D.add+' satır eklendi (satır '+(D.s+1)+(D.add>1?'-'+(D.s+D.add):'')+', yeşil)':'− '+D.rem+' satır çıkarıldı (satır '+(D.s+1)+' civarı)';msg.textContent=t;msg.classList.toggle('rem',D.add===0);msgT=setTimeout(()=>{msg.textContent=''},7000)}
+    else msg.textContent='';
+  };
+  render();
+  $('.cp',p).onclick=e=>copyText(cur,e.target);
+  if(o.edit){
+    const b=document.createElement('button');b.className='cp';b.textContent='✎ Düzenle';$('.pane-h',p).insertBefore(b,$('.cp',p));
+    b.onclick=()=>{edit=!edit;
+      if(edit){
+        const rem=parseFloat(getComputedStyle(document.documentElement).fontSize)||16;
+        const ph=Math.max(p.getBoundingClientRect().height,13*rem);
+        p.style.minHeight=ph+'px';
+        ta.value=cur;ta.style.display='block';ta.style.flex='1 1 auto';ta.style.minHeight=(ph-2*rem)+'px';
+        const st=pre.scrollTop;pre.style.display='none';ta.scrollTop=st;b.textContent='✓ Bitti'}
+      else{const st=ta.scrollTop;cur=ta.value;ta.style.display='none';p.style.minHeight='';pre.style.display='block';b.textContent='✎ Düzenle';first=false;render();pre.scrollTop=st;onChange&&onChange(cur)}};
+    ta.addEventListener('input',()=>{cur=ta.value;onChange&&onChange(cur)});
+  }
+  return {el:p,set(c,h){const prev=cur;cur=c;if(h)o.hl=h;if(edit){const st=ta.scrollTop;ta.value=c;ta.scrollTop=st}render(prev)},get:()=>cur,onChange(f){onChange=f}};
+}
+function mkRes(code,o){
+  o=o||{};
+  const p=document.createElement('div');p.className='pane';
+  p.innerHTML='<div class="pane-h"><span>Sonuç'+(o.outline?' <small>(turuncu çerçeve = bu parça)</small>':'')+'</span></div>';
+  const fr=document.createElement('iframe');fr.setAttribute('sandbox','allow-scripts');fr.title='Sonuç';p.appendChild(fr);
+  const upd=c=>{fr.srcdoc=runDoc(c,o)};upd(code);
+  return {el:p,set:upd};
+}
+function codeRes(host,code,o){
+  o=o||{};
+  const cr=document.createElement('div');cr.className='cr'+(o.run===false?' one':'');
+  const left=document.createElement('div');left.className='col';
+  const cp=mkPane(code,o);left.appendChild(cp.el);
+  if(o.note){const b=document.createElement('div');b.className='balloon';b.innerHTML=o.note;left.appendChild(b)}
+  cr.appendChild(left);
+  let rs=null;
+  if(o.run!==false){rs=mkRes(code,o);cr.appendChild(rs.el)}
+  host.appendChild(cr);
+  if(o.edit&&rs)cp.onChange(c=>rs.set(c));
+  if(o.off&&rs){let saved=code;offSeg(host,cr,on=>{if(!on){saved=cp.get();const c=saved.replace(new RegExp(o.off,'g'),'');cp.set(c,[]);rs.set(c)}else{cp.set(saved,o.hl);rs.set(saved)}})}
+  return {set(c,h){cp.set(c,h);if(rs)rs.set(c)},cp,rs};
+}
+const IMG_DATA='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d4aff"/><stop offset="1" stop-color="#1b1b3a"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><circle cx="380" cy="70" r="32" fill="#ffd166"/><path d="M0 270 L140 160 L240 220 L340 140 L480 270Z" fill="rgba(255,255,255,.35)"/></svg>');
+function prepImg(c){return c.replace(/(src|poster)="[^"]+\.(jpg|jpeg|png|gif)"/g,'$1="'+IMG_DATA+'"').replace(/url\((['"]?)[^)'"]+\.(jpg|jpeg|png|gif)\1\)/g,'url("'+IMG_DATA+'")')}
+/* ---------- U4 S8 · Bootstrap 4.6 bağlantı adresleri ve internetsiz gösterim için alt küme (bileşenler dahil) ---------- */
+const BS_V='4.6.2';
+const CDN_CSS='https:'+'//cdn.jsdelivr.net/npm/bootstrap@'+BS_V+'/dist/css/bootstrap.min.css';
+const CDN_JQ='https:'+'//code.jquery.com/jquery-3.5.1.slim.min.js';
+const CDN_JS='https:'+'//cdn.jsdelivr.net/npm/bootstrap@'+BS_V+'/dist/js/bootstrap.bundle.min.js';
+const CDN_FA='https:'+'//use.fontawesome.com/releases/v5.7.0/css/all.css';
+const BP=[['',0],['sm',576],['md',768],['lg',992],['xl',1200]];
+const BS_RENK=[['primary','#007bff','#b8daff','#0062cc','#004085','#cce5ff'],['secondary','#6c757d','#d6d8db','#545b62','#383d41','#e2e3e5'],['success','#28a745','#c3e6cb','#1e7e34','#155724','#d4edda'],['info','#17a2b8','#bee5eb','#117a8b','#0c5460','#d1ecf1'],['warning','#ffc107','#ffeeba','#d39e00','#856404','#fff3cd'],['danger','#dc3545','#f5c6cb','#bd2130','#721c24','#f8d7da'],['light','#f8f9fa','#fdfdfe','#dae0e5','#818182','#fefefe'],['dark','#343a40','#c6c8ca','#1d2124','#1b1e21','#d6d8d9']];
+const BSCSS=(function(){
+ let c='*,*::before,*::after{box-sizing:border-box}'+
+ 'body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:1rem;font-weight:400;line-height:1.5;color:#212529;text-align:left;background-color:#fff}'+
+ 'h1,h2,h3,h4,h5,h6{margin-top:0;margin-bottom:.5rem;font-weight:500;line-height:1.2}h1{font-size:2.5rem}h2{font-size:2rem}h3{font-size:1.75rem}h4{font-size:1.5rem}h5{font-size:1.25rem}h6{font-size:1rem}'+
+ 'p,ul,ol,dl{margin-top:0;margin-bottom:1rem}dt{font-weight:700}dd{margin-bottom:.5rem;margin-left:0}b,strong{font-weight:bolder}small{font-size:80%;font-weight:400}'+
+ 'img{vertical-align:middle;border-style:none}a{color:#007bff;text-decoration:none}table{border-collapse:collapse}th{text-align:inherit}label{display:inline-block;margin-bottom:.5rem}button,input,select,textarea{margin:0;font-family:inherit;font-size:inherit;line-height:inherit}'+
+ '.container,.container-fluid{width:100%;padding-right:15px;padding-left:15px;margin-right:auto;margin-left:auto}'+
+ '@media(min-width:576px){.container{max-width:540px}}@media(min-width:768px){.container{max-width:720px}}@media(min-width:992px){.container{max-width:960px}}@media(min-width:1200px){.container{max-width:1140px}}'+
+ '.row{display:flex;flex-wrap:wrap;margin-right:-15px;margin-left:-15px}'+
+ '.col,[class^="col-"],[class*=" col-"]{position:relative;width:100%;padding-right:15px;padding-left:15px}';
+ const w=n=>(Math.round(n/12*1e6)/1e4)+'%';
+ BP.forEach(function(b){const p=b[0]?'-'+b[0]:'';let r='.col'+p+'{flex-basis:0;flex-grow:1;max-width:100%}';
+  for(let n=1;n<=12;n++)r+='.col'+p+'-'+n+'{flex:0 0 '+w(n)+';max-width:'+w(n)+'}';
+  c+=b[1]?'@media(min-width:'+b[1]+'px){'+r+'}':r});
+ BS_RENK.forEach(function(r){c+='.bg-'+r[0]+'{background-color:'+r[1]+'!important}.text-'+r[0]+'{color:'+r[1]+'!important}'});
+ c+='.bg-white{background-color:#fff!important}.text-white{color:#fff!important}.text-muted{color:#6c757d!important}';
+ c+='.rounded{border-radius:.25rem!important}.rounded-circle{border-radius:50%!important}.img-thumbnail{padding:.25rem;background-color:#fff;border:1px solid #dee2e6;border-radius:.25rem;max-width:100%;height:auto}.img-fluid{max-width:100%;height:auto}';
+ /* jumbotron */
+ c+='.jumbotron{padding:2rem 1rem;margin-bottom:2rem;background-color:#e9ecef;border-radius:.3rem}@media(min-width:576px){.jumbotron{padding:3rem 2rem}}';
+ /* alert */
+ c+='.alert{position:relative;padding:.75rem 1.25rem;margin-bottom:1rem;border:1px solid transparent;border-radius:.25rem}.alert-dismissible{padding-right:4rem}.alert-dismissible .close{position:absolute;top:0;right:0;z-index:2;padding:.75rem 1.25rem;color:inherit}';
+ c+='.close{float:right;font-size:1.5rem;font-weight:700;line-height:1;color:#000;text-shadow:0 1px 0 #fff;opacity:.5;background-color:transparent;border:0;padding:0;cursor:pointer}.close:hover{opacity:.75}';
+ BS_RENK.forEach(function(r){c+='.alert-'+r[0]+'{color:'+r[4]+';background-color:'+r[5]+';border-color:'+r[2]+'}'});
+ /* btn */
+ c+='.btn{display:inline-block;font-weight:400;color:#212529;text-align:center;vertical-align:middle;user-select:none;background-color:transparent;border:1px solid transparent;padding:.375rem .75rem;font-size:1rem;line-height:1.5;border-radius:.25rem;cursor:pointer;text-decoration:none}.btn:disabled,.btn.disabled{opacity:.65;cursor:default}';
+ BS_RENK.forEach(function(r){const yz=(r[0]==='warning'||r[0]==='light')?'#212529':'#fff';
+  c+='.btn-'+r[0]+'{color:'+yz+';background-color:'+r[1]+';border-color:'+r[1]+'}.btn-'+r[0]+':hover,.btn-'+r[0]+'.active{background-color:'+r[3]+';border-color:'+r[3]+'}.btn-'+r[0]+'.active{box-shadow:inset 0 3px 5px rgba(0,0,0,.25)}.btn-'+r[0]+':disabled{background-color:'+r[1]+';border-color:'+r[1]+'}';
+  c+='.btn-outline-'+r[0]+'{color:'+(r[0]==='light'?'#8a9097':r[1])+';border-color:'+(r[0]==='light'?'#c8ccd0':r[1])+'}.btn-outline-'+r[0]+':hover,.btn-outline-'+r[0]+'.active{color:'+yz+';background-color:'+r[1]+'}'});
+ c+='.btn-lg{padding:.5rem 1rem;font-size:1.25rem;line-height:1.5;border-radius:.3rem}.btn-sm{padding:.25rem .5rem;font-size:.875rem;line-height:1.5;border-radius:.2rem}.btn-block{display:block;width:100%}.btn-block+.btn-block{margin-top:.5rem}';
+ /* badge */
+ c+='.badge{display:inline-block;padding:.25em .4em;font-size:75%;font-weight:700;line-height:1;text-align:center;white-space:nowrap;vertical-align:baseline;border-radius:.25rem}.badge-pill{padding-right:.6em;padding-left:.6em;border-radius:10rem}.btn .badge{position:relative;top:-1px}';
+ BS_RENK.forEach(function(r){c+='.badge-'+r[0]+'{color:'+((r[0]==='warning'||r[0]==='light')?'#212529':'#fff')+';background-color:'+r[1]+'}'});
+ /* card */
+ c+='.card{position:relative;display:flex;flex-direction:column;min-width:0;word-wrap:break-word;background-color:#fff;background-clip:border-box;border:1px solid rgba(0,0,0,.125);border-radius:.25rem}.card-body{flex:1 1 auto;min-height:1px;padding:1.25rem}.card-title{margin-bottom:.75rem}.card-text:last-child{margin-bottom:0}.card-img-top{width:100%;border-top-left-radius:calc(.25rem - 1px);border-top-right-radius:calc(.25rem - 1px)}';
+ /* collapse */
+ c+='.collapse:not(.show){display:none}';
+ /* nav + dropdown */
+ c+='.nav{display:flex;flex-wrap:wrap;padding-left:0;margin-bottom:0;list-style:none}.nav-link{display:block;padding:.5rem 1rem}.nav-link.disabled{color:#6c757d;pointer-events:none;cursor:default}'+
+ '.nav-tabs{border-bottom:1px solid #dee2e6}.nav-tabs .nav-item{margin-bottom:-1px}.nav-tabs .nav-link{border:1px solid transparent;border-top-left-radius:.25rem;border-top-right-radius:.25rem}.nav-tabs .nav-link.active{color:#495057;background-color:#fff;border-color:#dee2e6 #dee2e6 #fff}'+
+ '.dropdown,.nav-item.dropdown{position:relative}.dropdown-toggle::after{display:inline-block;margin-left:.255em;vertical-align:.255em;content:"";border-top:.3em solid;border-right:.3em solid transparent;border-bottom:0;border-left:.3em solid transparent}'+
+ '.dropdown-menu{position:absolute;top:100%;left:0;z-index:1000;display:none;min-width:10rem;padding:.5rem 0;margin:.125rem 0 0;font-size:1rem;color:#212529;text-align:left;list-style:none;background-color:#fff;background-clip:padding-box;border:1px solid rgba(0,0,0,.15);border-radius:.25rem}.dropdown-menu.show{display:block}'+
+ '.dropdown-item{display:block;width:100%;padding:.25rem 1.5rem;clear:both;font-weight:400;color:#212529;text-align:inherit;white-space:nowrap;background-color:transparent;border:0}.dropdown-item:hover{background-color:#e9ecef}';
+ /* navbar */
+ const tIco=r=>'url("data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2730%27 height=%2730%27 viewBox=%270 0 30 30%27%3e%3cpath stroke=%27'+r+'%27 stroke-linecap=%27round%27 stroke-miterlimit=%2710%27 stroke-width=%272%27 d=%27M4 7h22M4 15h22M4 23h22%27/%3e%3c/svg%3e")';
+ c+='.navbar{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:.5rem 1rem}.navbar-brand{display:inline-block;padding-top:.3125rem;padding-bottom:.3125rem;margin-right:1rem;font-size:1.25rem;line-height:inherit;white-space:nowrap}'+
+ '.navbar-nav{display:flex;flex-direction:column;padding-left:0;margin-bottom:0;list-style:none}.navbar-nav .nav-link{padding-right:0;padding-left:0}.navbar-nav .dropdown-menu{position:static;float:none}'+
+ '.navbar-collapse{flex-basis:100%;flex-grow:1;align-items:center}.navbar-toggler{padding:.25rem .75rem;font-size:1.25rem;line-height:1;background-color:transparent;border:1px solid transparent;border-radius:.25rem;cursor:pointer}.navbar-toggler-icon{display:inline-block;width:1.5em;height:1.5em;vertical-align:middle;background:no-repeat center center;background-size:100% 100%}'+
+ '.navbar-dark .navbar-brand{color:#fff}.navbar-dark .navbar-nav .nav-link{color:rgba(255,255,255,.6)}.navbar-dark .navbar-nav .nav-link:hover,.navbar-dark .navbar-nav .nav-link.active{color:#fff}.navbar-dark .navbar-toggler{color:rgba(255,255,255,.6);border-color:rgba(255,255,255,.2)}.navbar-dark .navbar-toggler-icon{background-image:'+tIco('rgba%28255, 255, 255, 0.7%29')+'}'+
+ '.navbar-light .navbar-brand{color:rgba(0,0,0,.9)}.navbar-light .navbar-nav .nav-link{color:rgba(0,0,0,.55)}.navbar-light .navbar-nav .nav-link.active{color:rgba(0,0,0,.9)}.navbar-light .navbar-toggler{border-color:rgba(0,0,0,.15)}.navbar-light .navbar-toggler-icon{background-image:'+tIco('rgba%280, 0, 0, 0.55%29')+'}';
+ const ex=k=>'.navbar-expand'+k+'{flex-flow:row nowrap;justify-content:flex-start}.navbar-expand'+k+' .navbar-nav{flex-direction:row}.navbar-expand'+k+' .navbar-nav .nav-link{padding-right:.5rem;padding-left:.5rem}.navbar-expand'+k+' .navbar-nav .dropdown-menu{position:absolute}.navbar-expand'+k+' .navbar-collapse{display:flex!important;flex-basis:auto}.navbar-expand'+k+' .navbar-toggler{display:none}';
+ c+=ex('');BP.forEach(b=>{if(b[1])c+='@media(min-width:'+b[1]+'px){'+ex('-'+b[0])+'}'});
+ c+='.fixed-top{position:fixed;top:0;right:0;left:0;z-index:1030}.fixed-bottom{position:fixed;right:0;bottom:0;left:0;z-index:1030}';
+ /* modal */
+ c+='.modal{position:fixed;top:0;left:0;z-index:1050;display:none;width:100%;height:100%;overflow:hidden;outline:0}.modal.show{display:block;background-color:rgba(0,0,0,.5)}.modal-dialog{position:relative;width:auto;margin:.5rem;pointer-events:none}@media(min-width:576px){.modal-dialog{max-width:500px;margin:1.75rem auto}}'+
+ '.modal-content{position:relative;display:flex;flex-direction:column;width:100%;pointer-events:auto;background-color:#fff;background-clip:padding-box;border:1px solid rgba(0,0,0,.2);border-radius:.3rem;outline:0}.modal-header{display:flex;align-items:flex-start;justify-content:space-between;padding:1rem;border-bottom:1px solid #dee2e6}.modal-header .close{padding:1rem;margin:-1rem -1rem -1rem auto}.modal-title{margin-bottom:0;line-height:1.5}.modal-body{position:relative;flex:1 1 auto;padding:1rem}.modal-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;padding:.75rem;border-top:1px solid #dee2e6}.modal-footer>*{margin:.25rem}';
+ /* carousel */
+ const ok=d=>'url("data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 fill=%27%23fff%27 width=%278%27 height=%278%27 viewBox=%270 0 8 8%27%3e%3cpath d=%27'+d+'%27/%3e%3c/svg%3e")';
+ c+='.carousel{position:relative}.carousel-inner{position:relative;width:100%;overflow:hidden}.carousel-item{position:relative;display:none;width:100%}.carousel-item.active{display:block}.carousel-item img{display:block;width:100%;height:auto}'+
+ '.carousel-caption{position:absolute;right:15%;bottom:20px;left:15%;z-index:10;padding-top:20px;padding-bottom:20px;color:#fff;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.6)}'+
+ '.carousel-control-prev,.carousel-control-next{position:absolute;top:0;bottom:0;z-index:1;display:flex;align-items:center;justify-content:center;width:15%;color:#fff;text-align:center;opacity:.6}.carousel-control-prev:hover,.carousel-control-next:hover{opacity:.9}.carousel-control-prev{left:0}.carousel-control-next{right:0}'+
+ '.carousel-control-prev-icon,.carousel-control-next-icon{display:inline-block;width:20px;height:20px;background:no-repeat 50%/100% 100%}.carousel-control-prev-icon{background-image:'+ok('M5.25 0l-4 4 4 4 1.5-1.5L4.25 4l2.5-2.5L5.25 0z')+'}.carousel-control-next-icon{background-image:'+ok('M2.75 0l-1.5 1.5L3.75 4l-2.5 2.5L2.75 8l4-4-4-4z')+'}'+
+ '.carousel-indicators{position:absolute;right:0;bottom:0;left:0;z-index:15;display:flex;justify-content:center;padding-left:0;margin:0 15% 0;list-style:none}.carousel-indicators li{box-sizing:content-box;flex:0 1 auto;width:30px;height:3px;margin-right:3px;margin-left:3px;cursor:pointer;background-color:#fff;background-clip:padding-box;border-top:10px solid transparent;border-bottom:10px solid transparent;opacity:.5}.carousel-indicators .active{opacity:1}';
+ /* form */
+ c+='.form-group{margin-bottom:1rem}.form-control{display:block;width:100%;height:calc(1.5em + .75rem + 2px);padding:.375rem .75rem;font-size:1rem;font-weight:400;line-height:1.5;color:#495057;background-color:#fff;background-clip:padding-box;border:1px solid #ced4da;border-radius:.25rem}textarea.form-control{height:auto}.form-control:focus{border-color:#80bdff;outline:0;box-shadow:0 0 0 .2rem rgba(0,123,255,.25)}'+
+ '.form-check{position:relative;display:block;padding-left:1.25rem}.form-check-input{position:absolute;margin-top:.3rem;margin-left:-1.25rem}.form-check-label{margin-bottom:0}.form-check-inline{display:inline-flex;align-items:center;padding-left:0;margin-right:.75rem}.form-check-inline .form-check-input{position:static;margin-top:0;margin-right:.3125rem;margin-left:0}';
+ return c;
+})();
+/* Font Awesome yerine internetsiz benzer işaretler (yalnız önizleme için) */
+const FA_ISARET={home:'⌂',phone:'☎',star:'★',cloud:'☁',heart:'♥',car:'🚗',file:'🗎',bars:'☰',users:'👥',clock:'⏰','map-marker':'📍',envelope:'✉',calendar:'📅',dice:'🎲',check:'✔',ticket:'🎟',music:'♫',camera:'📷',bus:'🚌',tree:'🌲',robot:'🤖',trophy:'🏆',leaf:'🍃',info:'ℹ'};
+const FACSS='.fa,.fas{display:inline-block;font-style:normal;font-weight:900;line-height:1;min-width:1.1em;text-align:center}'+Object.keys(FA_ISARET).map(k=>'.fa-'+k+'::before{content:"'+FA_ISARET[k]+'"}').join('');
+/* Bootstrap'in JS dosyasının yaptığı işin küçük bir taklidi: data-* talimatlarını okur (yalnız önizleme için) */
+const BSJS='(function(){function g(e,n){return e.getAttribute("data-"+n)||e.getAttribute("data-bs-"+n)}'+
+ 'function hedef(t){var s=g(t,"target")||t.getAttribute("href");try{return s&&s.length>1&&s.charAt(0)==="#"?document.querySelector(s):null}catch(x){return null}}'+
+ 'function kapatDD(h){var m=document.querySelectorAll(".dropdown-menu.show");for(var i=0;i<m.length;i++)if(m[i]!==h)m[i].classList.remove("show")}'+
+ 'function kay(c,n){var it=c.querySelectorAll(".carousel-item");if(!it.length)return;var k=-1;for(var i=0;i<it.length;i++)if(it[i].classList.contains("active"))k=i;if(k<0)return;if(n==="next")n=(k+1)%it.length;else if(n==="prev")n=(k-1+it.length)%it.length;n=+n;if(!it[n])return;it[k].classList.remove("active");it[n].classList.add("active");var li=c.querySelectorAll(".carousel-indicators li");for(var j=0;j<li.length;j++)li[j].classList.toggle("active",j===n)}'+
+ 'document.addEventListener("click",function(e){var t=e.target.closest?e.target.closest("[data-toggle],[data-bs-toggle],[data-dismiss],[data-bs-dismiss],[data-slide],[data-bs-slide],[data-slide-to],[data-bs-slide-to]"):null;'+
+ 'if(!t){if(!(e.target.closest&&e.target.closest(".dropdown-menu")))kapatDD(null);if(e.target.classList&&e.target.classList.contains("modal"))e.target.classList.remove("show");return}e.preventDefault();'+
+ 'var tg=g(t,"toggle"),d=g(t,"dismiss");'+
+ 'if(d==="alert"){var a=t.closest(".alert");if(a)a.parentNode.removeChild(a);return}'+
+ 'if(d==="modal"){var m=t.closest(".modal");if(m)m.classList.remove("show");return}'+
+ 'if(tg==="collapse"){var h=hedef(t);if(h)h.classList.toggle("show");return}'+
+ 'if(tg==="dropdown"){var dm=t.parentNode.querySelector(".dropdown-menu");kapatDD(dm);if(dm)dm.classList.toggle("show");return}'+
+ 'if(tg==="modal"){var mo=hedef(t);if(mo)mo.classList.add("show");return}'+
+ 'var sl=g(t,"slide"),to=g(t,"slide-to");if(sl||to!==null){var c=hedef(t)||t.closest(".carousel");if(c)kay(c,sl||to)}});'+
+ 'var cs=document.querySelectorAll("[data-ride=carousel],[data-bs-ride=carousel]");for(var i=0;i<cs.length;i++)(function(c){setInterval(function(){kay(c,"next")},5000)})(cs[i]);'+
+ '})();';
+/* önizlemede gerçek CDN bağlantısı yerine gömülü alt küme kullanılır */
+function bsOniz(code){return code.replace(/<link[^>]*bootstrap[^>]*>/i,'<style>'+BSCSS+'</style>').replace(/<link[^>]*fontawesome[^>]*>/i,'<style>'+FACSS+'</style>').replace(/<link[^>]*>\s*/g,'').replace(/<script[^>]*bootstrap[^>]*><\/script>/i,'<script>'+BSJS+'<\/script>').replace(/<script[^>]*src=[^>]*><\/script>\s*/g,'')}
+
+const APPS=[
+{
+ ad:`1. Fidan Kampanyası`,
+ baslik:`Bir Fidan Bir Nefes · Fidan Dikim Şenliği`,
+ ozet:`Senaryo: Yeşilyurt Belediyesi ile ilçedeki okullar 21 Mart Dünya Ormancılık Günü'nde 3.000 fidan dikecek. Gönüllüleri toplamak için tek sayfalık bir kampanya sayfası gerekiyor. Sayfayı açan kişi önce büyük bir vitrinde kampanyayı ve iki ana düğmeyi görmeli; hemen altında kapatılabilen bir hava durumu uyarısı olmalı. Üç dikim noktası resimli kutular hâlinde sıralanacak: hangisinin dolduğu, hangisinde az yer kaldığı renkli küçük etiketlerle bir bakışta anlaşılmalı. Dolu noktanın düğmesine tıklanamamalı. En altta fidan bağışı için bir bilgi kutusu yer alacak.`,
+ haftalar:[`U4 S8: jumbotron`,`U4 S8: btn, btn-lg, btn-outline-*, btn-block, disabled`,`U4 S8: badge, badge-pill`,`U4 S8: alert, alert-dismissible, data-dismiss`,`U4 S8: card, card-img-top, card-body`,`U4 S7: container, row, col-12 col-md-4`,`U4 S7: rounded-circle`,`U3: sayfa içi bağlantı (#kimlik)`],
+ adimlar:[`Bootstrap 4.6 bağlantılarını ekle (CSS head içinde, iki JS dosyası &lt;/body&gt;'den önce); kendi stil.css dosyanı Bootstrap'ten sonra bağla. Bütün içerik kenarlarda boşluk bırakan bir konteynerin içinde dursun.`,`Sayfanın başına kampanyayı vurgulayan büyük vitrin kutusunu koy. İçinde daire biçiminde küçük bir fidan resmi, "Bir Fidan Bir Nefes" başlığı, bir cümlelik açıklama ve yan yana iki BÜYÜK düğme olsun: biri dolu yeşil ("Dikim noktasını seç"), diğeri yalnız çerçeveli yeşil ("Fidan bağışla"). Düğmeler sayfa içindeki ilgili bölümlere gitsin.`,`Vitrinin altına sarı bir uyarı kutusu ekle: "Sabah yağmur bekleniyor…". Kullanıcı sağdaki × işaretiyle bu kutuyu kapatabilmeli.`,`"Dikim noktaları" başlığının yanına, nokta sayısını gösteren köşeleri tam yuvarlak yeşil bir rozet koy.`,`Üç dikim noktasını resimli kutularla göster: telefonda alt alta, orta boy ekranda (768 px) ve üstünde üçü yan yana. Her kutuda resim, başlık, kısa bilgi ve kutuyu boydan boya kaplayan bir düğme olsun.`,`Başlıkların yanına durum rozetleri ekle: Kocadere "Dolu" (kırmızı), Okul bahçeleri "Son 12 yer" (sarı), Sahil Parkı "Aileler için" (açık mavi). Dolu noktanın düğmesi gri ve tıklanamaz olsun.`,`En alta mavi bir bilgi kutusuyla fidan bağışını anlat; altına iki düğme koy: bağış formu (dolu mavi) ve geçen yılın fotoğrafları (çerçeveli gri, küçük).`],
+ olcut:[`Bağlantılar doğru yerde, stil.css sonra`,`Vitrin jumbotron ile kurulmuş; resim rounded-circle`,`Vitrinde btn-lg dolu ve outline düğme`,`Uyarı alert-dismissible, × kapatıyor`,`Başlıkta badge-pill rozet var`,`Üç card telefonda alt alta, ≥768 px'de yan yana (col-12 col-md-4)`,`Durum rozetleri üç farklı badge rengiyle verilmiş`,`Dolu noktanın düğmesi disabled; kart düğmeleri btn-block`],
+ hatalar:[`Kapat düğmesine <code>data-dismiss="alert"</code> yazmamak: × görünür ama tıklayınca kutu kapanmaz. Kutuya <code>alert-dismissible</code> yazmayı unutmak da × işaretini yazının üstüne bindirir.`,`Yalnız <code>btn</code> yazıp renk sınıfını unutmak: düğme renksiz, çerçevesiz bir yazı gibi görünür. Her düğmede iki sınıf olur: <code>btn</code> + <code>btn-success</code>.`,`<code>disabled</code>'ı sınıf olarak yazmak (<code>class="btn disabled"</code>): button etiketinde görünüm değişir ama düğme yine tıklanabilir. button için <code>disabled</code> özniteliğini kullan.`],
+ ekstra:{metin:`Dikim noktası kartlarının en altına, kartın geri kalanından ince bir çizgiyle ayrılmış gri bir "alt bilgi" bölümü ekle (ör. "Son güncelleme: 18 Mart"). Bootstrap'in kart alt bilgisi sınıfını araştır.`,link:`https://developer.mozilla.org/en-US/docs/Web/HTML/Element/footer`,ad:`MDN: footer (alt bilgi kavramı)`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="${CDN_CSS}">
+  <link rel="stylesheet" href="stil.css">
+  <!-- stil.css içeriği (önizleme için burada gösteriliyor) -->
+  <style>
+    body { background: #f3f9f4; }
+    .jumbotron { background: #d6efdb; margin-top: 15px; }
+    .card { margin-bottom: 20px; }
+    .card-img-top { height: 150px; }
+  </style>`,
+ govde:`<div class="container">
+  <div class="jumbotron">
+    <img src="fidan.jpg" alt="Fidan" class="rounded-circle" style="width:90px;height:90px">
+    <h1>Bir Fidan Bir Nefes</h1>
+    <p>Yeşilyurt Belediyesi ve okullarımız 21 Mart Dünya Ormancılık Günü'nde 3.000 fidanı toprakla buluşturuyor. Sen de gönüllü ol!</p>
+    <a href="#noktalar" class="btn btn-success btn-lg">Dikim noktasını seç</a>
+    <a href="#bagis" class="btn btn-outline-success btn-lg">Fidan bağışla</a>
+  </div>
+
+  <div class="alert alert-warning alert-dismissible">
+    <button type="button" class="close" data-dismiss="alert">&times;</button>
+    <strong>Hava uyarısı!</strong> Sabah yağmur bekleniyor; lastik çizme ve yağmurluk getirin.
+  </div>
+
+  <h2 id="noktalar">Dikim noktaları <span class="badge badge-success badge-pill">3</span></h2>
+  <div class="row">
+    <div class="col-12 col-md-4">
+      <div class="card">
+        <img class="card-img-top" src="kocadere.jpg" alt="Kocadere Mesire Alanı">
+        <div class="card-body">
+          <h4 class="card-title">Kocadere <span class="badge badge-danger">Dolu</span></h4>
+          <p class="card-text">1.200 kızılçam fidanı · 09.00–13.00 · Servis belediye önünden kalkar.</p>
+          <button type="button" class="btn btn-secondary btn-block" disabled>Kontenjan doldu</button>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="card">
+        <img class="card-img-top" src="okul-bahcesi.jpg" alt="Okul bahçesi">
+        <div class="card-body">
+          <h4 class="card-title">Okul bahçeleri <span class="badge badge-warning">Son 12 yer</span></h4>
+          <p class="card-text">12 okulda ıhlamur ve çınar · 10.00–12.00 · Eldiven okuldan verilir.</p>
+          <button type="button" class="btn btn-success btn-block">Gönüllü ol</button>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="card">
+        <img class="card-img-top" src="sahil-parki.jpg" alt="Sahil Parkı">
+        <div class="card-body">
+          <h4 class="card-title">Sahil Parkı <span class="badge badge-info">Aileler için</span></h4>
+          <p class="card-text">800 zeytin fidanı · 13.00–16.00 · Çocuklar için boyama standı var.</p>
+          <button type="button" class="btn btn-success btn-block">Gönüllü ol</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert alert-info" id="bagis">
+    <strong>Fidan bağışı:</strong> Bir fidan 25 ₺. Bağış yapan herkesin adı, diktiği fidanın etiketine yazılır.
+  </div>
+  <p>
+    <a href="#" class="btn btn-primary">Bağış formuna git</a>
+    <a href="#" class="btn btn-outline-secondary btn-sm">Geçen yılın fotoğrafları</a>
+  </p>
+</div>
+<script src="${CDN_JQ}"><\/script>
+<script src="${CDN_JS}"><\/script>`
+},
+{
+ ad:`2. Çocuk Tiyatrosu`,
+ baslik:`Masal Sahnesi · Çocuk Tiyatrosu`,
+ ozet:`Senaryo: Kavaklı Kültür Merkezi'nin çocuk tiyatrosu "Masal Sahnesi" için bir tanıtım sayfası hazırlanacak. Velilerin çoğu sayfaya telefondan bakıyor; bu yüzden üstteki menü çubuğu geniş ekranda yan yana bağlantılar, telefonda tek bir ☰ düğmesi olmalı. Menüdeki "Oyunlar" bağlantısına tıklanınca bu ayın üç oyunu açılır listede görünmeli. Oyunlar kartlarla tanıtılacak; her oyunun uzun özeti başta gizli olacak, "Özeti oku" düğmesine basan veli okuyabilecek. Sayfanın sonunda sık sorulan sorular, tıklanınca cevabı açılan bağlantılar olarak yer alacak.`,
+ haftalar:[`U4 S8: navbar, navbar-expand-lg, navbar-light, navbar-brand`,`U4 S8: navbar-toggler, collapse navbar-collapse, navbar-nav`,`U4 S8: dropdown, dropdown-toggle, dropdown-menu, dropdown-item`,`U4 S8: collapse (a href ve button data-target)`,`U4 S8: card, badge, btn`,`U4 S7: row, col-12 col-md-4, bg-warning`,`U3: liste etiketleri ul-li`],
+ adimlar:[`Bootstrap bağlantılarını ve stil.css'i ekle.`,`Sayfanın en üstüne sarı zeminli, koyu yazılı bir menü çubuğu kur. Solda "🎭 Masal Sahnesi" marka yazısı olsun. Bağlantılar geniş ekranda (992 px ve üstü) yan yana, daha dar ekranlarda ☰ düğmesinin arkasında gizli dursun.`,`Menü bağlantıları: Ana Sayfa, Oyunlar, Atölyeler, İletişim. "Oyunlar"a tıklanınca üç oyunun adı açılır listede görünsün.`,`Menünün altında, kenarlarda boşluk bırakan bir konteyner içinde "Bu ay sahnede" başlığı olsun.`,`Üç oyunu kartlarla tanıt: telefonda alt alta, orta boy ve üstünde üçü yan yana. Başlığın yanında yaş sınırını gösteren bir rozet ("4+ yaş" gibi) olsun.`,`Her kartta "Özeti oku" düğmesi (küçük, çerçeveli) ve "Bilet al" düğmesi (sarı) bulunsun. Özet başta gizli olsun; "Özeti oku"ya basınca kartın içinde açılsın, tekrar basınca kapansın. Her özetin kimliği farklı olmalı.`,`"Sık sorulan sorular" bölümünde üç soru bağlantı olarak dursun; her bağlantı kendi cevabını açıp kapatsın.`],
+ olcut:[`Menü çubuğu navbar navbar-expand-lg bg-warning navbar-light`,`navbar-brand marka yazısı var`,`navbar-toggler'ın data-target değeri, menüyü saran navbar-collapse'ın id'siyle aynı`,`"Oyunlar" nav-item dropdown içinde; dropdown-menu'de üç dropdown-item`,`Kartlar col-12 col-md-4 ile dizilmiş; her başlıkta badge`,`"Özeti oku" düğmesi data-toggle="collapse" + data-target ile kendi özetini açıyor`,`Üç özetin id değerleri birbirinden farklı`,`SSS'de a href="#…" data-toggle="collapse" ile açılan üç cevap`],
+ hatalar:[`Bütün özetlere aynı id'yi vermek (<code>id="ozet"</code>): hangi düğmeye basılırsa basılsın yalnız ilk özet açılır. id sayfada tekildir (S1).`,`<code>data-target</code>'ta <code>#</code> işaretini unutmak: <code>data-target="menu"</code> hiçbir şeyi bulamaz, ☰ düğmesi çalışmaz.`,`<code>dropdown-menu</code> kutusunu <code>nav-item dropdown</code> elemanının DIŞINA yazmak: liste yanlış yerde açılır ya da hiç açılmaz.`],
+ ekstra:{metin:`Menüde o an bulunulan sayfanın bağlantısını vurgula ve "İletişim" bağlantısını menünün sağ ucuna yasla. Bootstrap'te bağlantıyı "etkin" gösteren sınıfı ve kenar boşluğu yardımcı sınıflarını (ml-auto) araştır.`,link:`https://developer.mozilla.org/en-US/docs/Web/CSS/margin-left`,ad:`MDN: margin-left (auto değeri)`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="${CDN_CSS}">
+  <link rel="stylesheet" href="stil.css">
+  <!-- stil.css içeriği (önizleme için burada gösteriliyor) -->
+  <style>
+    body { background: #fffaf0; }
+    h2 { margin-top: 20px; }
+    .card { margin-bottom: 20px; }
+    .card-img-top { height: 140px; }
+    .ozet { margin-top: 10px; font-size: 0.95rem; }
+  </style>`,
+ govde:`<nav class="navbar navbar-expand-lg bg-warning navbar-light">
+  <a class="navbar-brand" href="#">🎭 Masal Sahnesi</a>
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#anaMenu">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+  <div class="collapse navbar-collapse" id="anaMenu">
+    <ul class="navbar-nav">
+      <li class="nav-item"><a class="nav-link" href="#">Ana Sayfa</a></li>
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#">Oyunlar</a>
+        <div class="dropdown-menu">
+          <a class="dropdown-item" href="#keloglan">Keloğlan ile Dev</a>
+          <a class="dropdown-item" href="#ayi">Uykucu Ayı</a>
+          <a class="dropdown-item" href="#ruzgar">Rüzgârın Şarkısı</a>
+        </div>
+      </li>
+      <li class="nav-item"><a class="nav-link" href="#">Atölyeler</a></li>
+      <li class="nav-item"><a class="nav-link" href="#">İletişim</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="container">
+  <h2>Bu ay sahnede</h2>
+  <div class="row">
+    <div class="col-12 col-md-4" id="keloglan">
+      <div class="card">
+        <img class="card-img-top" src="keloglan.jpg" alt="Keloğlan ile Dev">
+        <div class="card-body">
+          <h4 class="card-title">Keloğlan ile Dev <span class="badge badge-success">6+ yaş</span></h4>
+          <p class="card-text">Cumartesi 11.00 · 50 dakika</p>
+          <button class="btn btn-outline-primary btn-sm" data-toggle="collapse" data-target="#ozet1">Özeti oku</button>
+          <a href="#" class="btn btn-warning btn-sm">Bilet al</a>
+          <div class="collapse ozet" id="ozet1">Keloğlan, köyün suyunu kesen devin karşısına korkusuzca çıkar. Ama dev aslında yalnız ve üzgündür…</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4" id="ayi">
+      <div class="card">
+        <img class="card-img-top" src="uykucu-ayi.jpg" alt="Uykucu Ayı">
+        <div class="card-body">
+          <h4 class="card-title">Uykucu Ayı <span class="badge badge-info">4+ yaş</span></h4>
+          <p class="card-text">Pazar 11.00 · 40 dakika</p>
+          <button class="btn btn-outline-primary btn-sm" data-toggle="collapse" data-target="#ozet2">Özeti oku</button>
+          <a href="#" class="btn btn-warning btn-sm">Bilet al</a>
+          <div class="collapse ozet" id="ozet2">Kış uykusuna yatamayan ayı, ormandaki arkadaşlarından yardım ister. Her hayvan ona başka bir ninni öğretir.</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4" id="ruzgar">
+      <div class="card">
+        <img class="card-img-top" src="ruzgar.jpg" alt="Rüzgârın Şarkısı">
+        <div class="card-body">
+          <h4 class="card-title">Rüzgârın Şarkısı <span class="badge badge-danger">8+ yaş</span></h4>
+          <p class="card-text">Pazar 15.00 · 60 dakika</p>
+          <button class="btn btn-outline-primary btn-sm" data-toggle="collapse" data-target="#ozet3">Özeti oku</button>
+          <a href="#" class="btn btn-warning btn-sm">Bilet al</a>
+          <div class="collapse ozet" id="ozet3">Sesini kaybeden rüzgâr, şarkısını bulmak için dağları, denizleri ve şehirleri dolaşır. Müzikli bir yolculuk.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Sık sorulan sorular</h2>
+  <ul>
+    <li><a href="#cevap1" data-toggle="collapse">Bilet kaç lira?</a>
+      <div class="collapse" id="cevap1">Çocuk 80 ₺, yetişkin 100 ₺. Okul gruplarına %30 indirim.</div></li>
+    <li><a href="#cevap2" data-toggle="collapse">Oyun başladıktan sonra salona girilebilir mi?</a>
+      <div class="collapse" id="cevap2">İlk 10 dakika içinde görevli eşliğinde girilebilir.</div></li>
+    <li><a href="#cevap3" data-toggle="collapse">Bebek arabası için yer var mı?</a>
+      <div class="collapse" id="cevap3">Evet, fuayede bebek arabası park alanı bulunur.</div></li>
+  </ul>
+</div>
+<script src="${CDN_JQ}"><\/script>
+<script src="${CDN_JS}"><\/script>`
+},
+{
+ ad:`3. Yayla Şenliği`,
+ baslik:`Pokut Yayla Şenliği · Tanıtım ve Kayıt`,
+ ozet:`Senaryo: Rize Çamlıhemşin'deki Pokut Yaylası'nda her temmuz yapılan şenlik için tanıtım ve kayıt sayfası hazırlanacak. Sayfa, kendiliğinden kayan büyük bir fotoğraf galerisiyle açılmalı; her fotoğrafın üstünde kısa bir başlık ve açıklama olmalı. Altında solda ikonlu bir program, sağda kayıt formu yer alacak. Ulaşım bilgisi uzun olduğu için sayfada yer kaplamasın: "Ulaşım bilgisi" düğmesine basınca sayfanın üstünde bir pencerede açılsın ve × ya da "Tamam" ile kapansın. Form; ad, telefon, konaklama türü, kişi sayısı, atölye seçimleri, geliş şekli ve not alanlarından oluşacak.`,
+ haftalar:[`U4 S8: carousel, carousel-indicators, carousel-inner, carousel-item, carousel-caption, carousel-control-*`,`U4 S8: modal, modal-dialog, modal-content, modal-header/body/footer`,`U4 S8: form-group, form-control, form-check, form-check-inline`,`U4 S8: Font Awesome ikonları (fa)`,`U4 S8: btn, btn-block`,`U4 S7: row, col-12 col-lg-7 / col-lg-5`,`U3: form, input türleri, select, textarea`],
+ adimlar:[`Bootstrap bağlantılarına ek olarak Font Awesome bağlantısını head içine ekle; stil.css'i en sona bağla.`,`Sayfanın başına üç fotoğraflı bir galeri koy: sayfa açılınca kendiliğinden kaysın; altta üç işaret çizgisi, iki yanda önceki/sonraki düğmeleri olsun. Fotoğrafların boyutları birbirinin aynı olmalı. Her fotoğrafın üstünde bir başlık ve tek satırlık açıklama yazsın.`,`Galerinin altına konteyner içinde iki sütun aç: geniş ekranda (992 px ve üstü) solda 7 birimlik program, sağda 5 birimlik kayıt formu; daha dar ekranda alt alta.`,`Programda her satırın başında saat ikonu olsun (09.00 Sis yürüyüşü … 20.00 Kemençe ve horon). Başlığın altında konum ve takvim ikonlarıyla "Pokut Yaylası · 18–19 Temmuz" yaz.`,`Programın altına "Ulaşım bilgisi" düğmesi koy. Düğmeye basınca sayfanın üstünde bir pencere açılsın: başlık bölümü (başlık + ×), içerik bölümü (ulaşım seçenekleri listesi) ve alt bölüm ("Tamam" düğmesi). × ve "Tamam" pencereyi kapatsın.`,`Kayıt formunda her alan, etiketiyle birlikte boşluklu bir grupta dursun ve tam genişlikte olsun: Ad Soyad (yazı), Telefon (telefon), Konaklama (açılır liste: Çadır, Yayla evi, Günübirlik), Kişi sayısı (sayı), Not (çok satırlı).`,`Atölye seçimlerini (Horon atölyesi, Fotoğraf yürüyüşü) yan yana onay kutularıyla; geliş şeklini (Kendi aracımla, Servisle) alt alta seçenek düğmeleriyle yaz. Formun sonunda boydan boya yeşil bir "Kaydol" düğmesi olsun.`],
+ olcut:[`Font Awesome bağlı; en az üç fa ikonu`,`carousel + data-ride; ilk öğe active`,`İşaretçiler ve prev/next galeri id'sini gösteriyor`,`Her fotoğrafta carousel-caption`,`Düğmenin data-target değeri modal'ın id'siyle aynı; modal-dialog > modal-content > header/body/footer`,`× ve "Tamam" düğmelerinde data-dismiss="modal"`,`Bütün metin alanları form-group içinde ve form-control sınıflı (select, textarea dahil)`,`Onay kutuları form-check-inline, seçenek düğmeleri form-check ve aynı name`],
+ hatalar:[`Hiçbir <code>carousel-item</code>'a <code>active</code> yazmamak: galeri boş görünür. Birden çok öğeye yazmak da galeriyi bozar; yalnız ilkine yazılır.`,`modal'ın katmanlarından birini atlamak (<code>modal-dialog</code> ya da <code>modal-content</code>): pencere beyaz kutusuz, kenarlara yapışık çıkar.`,`Radio düğmelerine farklı <code>name</code> vermek: ikisi birden seçilebilir. Aynı soruya ait seçenekler aynı name'i taşır (U3).`],
+ ekstra:{metin:`Telefonda galeri fotoğraflarının üstündeki açıklama metni yer kaplıyor. Açıklamayı yalnız orta boy ve üstü ekranlarda göster. Bootstrap'in "d-none d-md-block" görünürlük sınıflarını araştır; S6'daki medya sorgusu + display: none fikrinin hazır hâlidir.`,link:`https://developer.mozilla.org/en-US/docs/Web/CSS/display`,ad:`MDN: display`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="${CDN_CSS}">
+  <link rel="stylesheet" href="${CDN_FA}">
+  <link rel="stylesheet" href="stil.css">
+  <!-- stil.css içeriği (önizleme için burada gösteriliyor) -->
+  <style>
+    body { background: #f2f6f3; }
+    h2 { margin-top: 20px; color: #1e6b3a; }
+    .program li { margin-bottom: 6px; }
+    .kayit { background: white; padding: 15px; border-radius: 8px; margin-top: 20px; }
+  </style>`,
+ govde:`<div id="galeri" class="carousel slide" data-ride="carousel">
+  <ul class="carousel-indicators">
+    <li data-target="#galeri" data-slide-to="0" class="active"></li>
+    <li data-target="#galeri" data-slide-to="1"></li>
+    <li data-target="#galeri" data-slide-to="2"></li>
+  </ul>
+  <div class="carousel-inner">
+    <div class="carousel-item active">
+      <img src="pokut-sis.jpg" alt="Sisli yayla" width="1100" height="450">
+      <div class="carousel-caption">
+        <h3>Bulutların üstünde</h3>
+        <p>Sabah sisi dağılınca Kaçkarlar karşınızda.</p>
+      </div>
+    </div>
+    <div class="carousel-item">
+      <img src="horon.jpg" alt="Horon" width="1100" height="450">
+      <div class="carousel-caption">
+        <h3>Kemençe ve horon</h3>
+        <p>Akşam ateşinin etrafında hep birlikte.</p>
+      </div>
+    </div>
+    <div class="carousel-item">
+      <img src="yayla-evleri.jpg" alt="Ahşap yayla evleri" width="1100" height="450">
+      <div class="carousel-caption">
+        <h3>Ahşap yayla evleri</h3>
+        <p>Yüz yıllık evlerde konaklama imkânı.</p>
+      </div>
+    </div>
+  </div>
+  <a class="carousel-control-prev" href="#galeri" data-slide="prev">
+    <span class="carousel-control-prev-icon"></span>
+  </a>
+  <a class="carousel-control-next" href="#galeri" data-slide="next">
+    <span class="carousel-control-next-icon"></span>
+  </a>
+</div>
+
+<div class="container">
+  <div class="row">
+    <div class="col-12 col-lg-7">
+      <h2>Şenlik programı</h2>
+      <p><i class="fa fa-map-marker"></i> Pokut Yaylası, Çamlıhemşin &nbsp; <i class="fa fa-calendar"></i> 18–19 Temmuz</p>
+      <ul class="program">
+        <li><i class="fa fa-clock"></i> 09.00 · Sis yürüyüşü (rehberli, 2 saat)</li>
+        <li><i class="fa fa-clock"></i> 12.00 · Muhlama ve kuymak tadımı</li>
+        <li><i class="fa fa-clock"></i> 15.00 · Çocuklar için doğa oyunları</li>
+        <li><i class="fa fa-clock"></i> 20.00 · Kemençe dinletisi ve horon</li>
+      </ul>
+      <button type="button" class="btn btn-info" data-toggle="modal" data-target="#ulasim">
+        <i class="fa fa-bus"></i> Ulaşım bilgisi
+      </button>
+    </div>
+    <div class="col-12 col-lg-5">
+      <form class="kayit" action="#">
+        <h4>Kayıt formu</h4>
+        <div class="form-group">
+          <label>Ad Soyad:</label> <input type="text" class="form-control" name="ad">
+        </div>
+        <div class="form-group">
+          <label>Telefon:</label> <input type="tel" class="form-control" name="tel">
+        </div>
+        <div class="form-group">
+          <label>Konaklama:</label>
+          <select class="form-control" name="konaklama">
+            <option>Çadır</option> <option>Yayla evi</option> <option>Günübirlik</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Kişi sayısı:</label> <input type="number" class="form-control" name="kisi" min="1" max="8">
+        </div>
+        <p>Atölyeler:</p>
+        <div class="form-check-inline">
+          <label class="form-check-label"><input type="checkbox" class="form-check-input" name="atolye" value="horon">Horon atölyesi</label>
+        </div>
+        <div class="form-check-inline">
+          <label class="form-check-label"><input type="checkbox" class="form-check-input" name="atolye" value="foto">Fotoğraf yürüyüşü</label>
+        </div>
+        <p>Geliş şekli:</p>
+        <div class="form-check">
+          <label class="form-check-label"><input type="radio" class="form-check-input" name="gelis" value="arac">Kendi aracımla</label>
+        </div>
+        <div class="form-check">
+          <label class="form-check-label"><input type="radio" class="form-check-input" name="gelis" value="servis">Servisle</label>
+        </div>
+        <div class="form-group">
+          <label>Not:</label> <textarea class="form-control" rows="2" name="not"></textarea>
+        </div>
+        <button type="submit" class="btn btn-success btn-block">Kaydol</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="ulasim">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">Pokut'a nasıl gidilir?</h4>
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <ul>
+          <li>Çamlıhemşin'den Sal köyüne minibüs (40 dk)</li>
+          <li>Sal köyünden patikayla yürüyüş (1,5 saat)</li>
+          <li>Şenlik günlerinde 4×4 servis aracı: kişi başı 150 ₺</li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-success" data-dismiss="modal">Tamam</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="${CDN_JQ}"><\/script>
+<script src="${CDN_JS}"><\/script>`
+},
+{
+ ad:`🏁 Mini proje · Robotik Takımı`,
+ baslik:`Demir Pençe · Okul Robotik Takımı`,
+ ozet:`Senaryo: Akıncılar Anadolu Lisesi'nin robotik takımı "Demir Pençe", yeni sezon için tanıtım sitesinin ana sayfasını istiyor. Menü çubuğu sayfa kaydırılsa da ekranın üstünde kalmalı ve telefonda ☰ düğmesine katlanmalı; "Takım" bağlantısı açılır liste olmalı. Ana sayfa bir vitrinle başlar: takımın adı, geçen yılki başarısı ve "Takıma katıl" düğmesi. Altında seçme tarihini duyuran, kapatılabilir bir uyarı yer alır. Dört takım üyesi kartla tanıtılır. Robotun teknik özellikleri istenince açılan bir kutuda durur. "Sponsor ol" düğmesi, içinde kısa bir form bulunan bir pencere açar. Sayfada konuya uygun ikonlar kullanılır. Sayfa 375, 768 ve 1280 px'de denenecek.`,
+ haftalar:[`U4 S8: navbar + fixed-top + dropdown`,`U4 S8: jumbotron, badge, btn`,`U4 S8: alert-dismissible`,`U4 S8: card`,`U4 S8: collapse`,`U4 S8: modal + form sınıfları`,`U4 S8: Font Awesome`,`U4 S7: grid (col-12 col-sm-6 col-lg-3)`,`U4 S4: fixed konumlandırma fikri`],
+ adimlar:[`Bootstrap ve Font Awesome bağlantılarını, ardından stil.css'i ekle. Menü sabit olacağı için içeriğin menünün altında kalmaması gerekir: stil.css'te body'ye üstten yeterli iç boşluk ver.`,`Koyu zeminli, açık yazılı, ekranın üstüne sabitlenmiş bir menü çubuğu kur. Marka yazısının başında robot ikonu olsun. Orta boy (768 px) ve üstünde bağlantılar açık, altında ☰ düğmesine katlanmış olsun. Bağlantılar: Ana Sayfa, Takım (açılır liste: Üyeler, Mentorlar, Robotumuz), Yarışmalar, İletişim.`,`Vitrin kutusunda takımın adı, adın yanında sarı bir "2026 bölge ikincisi" rozeti, bir cümlelik tanıtım ve büyük mavi bir "Takıma katıl" düğmesi olsun. Düğmenin başında bir ikon bulunsun.`,`Vitrinin altına açık mavi, kapatılabilir bir uyarı ekle: "Seçmeler 15 Ekim Çarşamba 15.30'da robotik atölyesinde."`,`"Takımımız" başlığı altında dört üye kartı: telefonda bir, küçük ekranda iki, geniş ekranda dört sütun. Kartta fotoğraf, ad, görev ve görevi gösteren renkli bir rozet (Yazılım, Mekanik, Elektronik, Tasarım) olsun.`,`"Robotumuz: Pençe-3" başlığının altında çerçeveli koyu bir düğme olsun; basınca robotun teknik özellikleri (ağırlık, motor, sensörler, pil) bir kutuda açılsın, tekrar basınca kapansın.`,`Sayfanın sonunda yeşil bir "Sponsor ol" düğmesi bir pencere açsın. Pencerenin içinde Kurum adı, E-posta ve Destek türü (açılır liste) alanlarından oluşan bir form; alt bölümde "Gönder" ve kapatan "Vazgeç" düğmeleri olsun.`],
+ olcut:[`navbar-expand-md, koyu, fixed-top; içerik görünür`,`"Takım" dropdown; toggler hedefi doğru`,`jumbotron + badge + btn-lg + ikon`,`Duyuru alert-dismissible, kapanıyor`,`Dört üye card'ı 1 → 2 → 4 sütun (col-12 col-sm-6 col-lg-3), her birinde badge`,`Teknik özellikler collapse ile açılıp kapanıyor`,`"Sponsor ol" modal açıyor; modal-body'de form-group + form-control alanlar`,`"Vazgeç" data-dismiss="modal" ile kapatıyor; en az dört farklı fa ikonu`],
+ hatalar:[`<code>fixed-top</code> kullanıp body'ye üst boşluk vermemek: vitrin kutusunun üst kısmı menünün arkasında kalır.`,`Modal'ın kodunu menünün ya da bir kartın içine yazmak: modal sayfanın en dışında, genellikle &lt;/body&gt;'den hemen önce durur.`,`Collapse düğmesi ile kutunun id'sini farklı yazmak (<code>#ozellik</code> / <code>id="ozellikler"</code>): düğme hiçbir şey yapmaz, hata mesajı da çıkmaz.`],
+ ekstra:{metin:`Takım üyesi kartlarının üstüne gelince kart hafifçe yukarı kalksın ve gölgesi büyüsün. Bootstrap'te bu yok; S4'teki box-shadow, S5'teki transition ve :hover ile kendi stil.css'inde yaz. Ardından Bootstrap'in "shadow" yardımcı sınıflarını araştır.`,link:`https://developer.mozilla.org/en-US/docs/Web/CSS/transition`,ad:`MDN: transition`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="${CDN_CSS}">
+  <link rel="stylesheet" href="${CDN_FA}">
+  <link rel="stylesheet" href="stil.css">
+  <!-- stil.css içeriği (önizleme için burada gösteriliyor) -->
+  <style>
+    body { padding-top: 70px; background: #f1f3f8; }
+    .jumbotron { background: #dfe7f5; }
+    .card { margin-bottom: 20px; }
+    .card-img-top { height: 140px; }
+    .ozellik { background: white; padding: 12px 15px; border-radius: 6px; margin-top: 10px; }
+    footer { margin-top: 30px; padding: 15px 0; color: #6c757d; }
+  </style>`,
+ govde:`<nav class="navbar navbar-expand-md bg-dark navbar-dark fixed-top">
+  <a class="navbar-brand" href="#"><i class="fa fa-robot"></i> Demir Pençe</a>
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#menu">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+  <div class="collapse navbar-collapse" id="menu">
+    <ul class="navbar-nav">
+      <li class="nav-item"><a class="nav-link" href="#">Ana Sayfa</a></li>
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#">Takım</a>
+        <div class="dropdown-menu">
+          <a class="dropdown-item" href="#uyeler">Üyeler</a>
+          <a class="dropdown-item" href="#">Mentorlar</a>
+          <a class="dropdown-item" href="#robot">Robotumuz</a>
+        </div>
+      </li>
+      <li class="nav-item"><a class="nav-link" href="#">Yarışmalar</a></li>
+      <li class="nav-item"><a class="nav-link" href="#">İletişim</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="jumbotron">
+    <h1>Demir Pençe <span class="badge badge-warning">2026 bölge ikincisi</span></h1>
+    <p>Akıncılar Anadolu Lisesi'nin robotik takımıyız. Tasarlıyor, kodluyor, yarışıyoruz.</p>
+    <a href="#" class="btn btn-primary btn-lg"><i class="fa fa-users"></i> Takıma katıl</a>
+  </div>
+
+  <div class="alert alert-info alert-dismissible">
+    <button type="button" class="close" data-dismiss="alert">&times;</button>
+    <strong>Seçmeler:</strong> 15 Ekim Çarşamba 15.30'da robotik atölyesinde.
+  </div>
+
+  <h2 id="uyeler">Takımımız</h2>
+  <div class="row">
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="card">
+        <img class="card-img-top" src="elif.jpg" alt="Elif Arslan">
+        <div class="card-body">
+          <h5 class="card-title">Elif Arslan</h5>
+          <p class="card-text">Kaptan · 12. sınıf <span class="badge badge-primary">Yazılım</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="card">
+        <img class="card-img-top" src="baran.jpg" alt="Baran Demir">
+        <div class="card-body">
+          <h5 class="card-title">Baran Demir</h5>
+          <p class="card-text">11. sınıf <span class="badge badge-secondary">Mekanik</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="card">
+        <img class="card-img-top" src="asya.jpg" alt="Asya Kurt">
+        <div class="card-body">
+          <h5 class="card-title">Asya Kurt</h5>
+          <p class="card-text">11. sınıf <span class="badge badge-danger">Elektronik</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="card">
+        <img class="card-img-top" src="ozan.jpg" alt="Ozan Tekin">
+        <div class="card-body">
+          <h5 class="card-title">Ozan Tekin</h5>
+          <p class="card-text">10. sınıf <span class="badge badge-success">Tasarım</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="robot">Robotumuz: Pençe-3</h2>
+  <button class="btn btn-outline-dark" data-toggle="collapse" data-target="#ozellik">
+    <i class="fa fa-info"></i> Teknik özellikler
+  </button>
+  <div class="collapse ozellik" id="ozellik">
+    <ul>
+      <li>Ağırlık: 18 kg · Boyut: 60 × 60 × 90 cm</li>
+      <li>4 adet fırçasız motor, 2 kademeli kol</li>
+      <li>Sensörler: mesafe, renk, jiroskop</li>
+      <li>Pil: 12 V, yarışma başına 2 dakika 30 saniye</li>
+    </ul>
+  </div>
+
+  <p style="margin-top:20px">
+    <button type="button" class="btn btn-success" data-toggle="modal" data-target="#sponsor">
+      <i class="fa fa-heart"></i> Sponsor ol
+    </button>
+  </p>
+  <footer><i class="fa fa-envelope"></i> demirpence@akincilarlisesi.k12.tr</footer>
+</div>
+
+<div class="modal" id="sponsor">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">Demir Pençe'ye destek ol</h4>
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form action="#">
+          <div class="form-group">
+            <label>Kurum adı:</label> <input type="text" class="form-control" name="kurum">
+          </div>
+          <div class="form-group">
+            <label>E-posta:</label> <input type="email" class="form-control" name="eposta">
+          </div>
+          <div class="form-group">
+            <label>Destek türü:</label>
+            <select class="form-control" name="tur">
+              <option>Malzeme</option> <option>Yol ve konaklama</option> <option>Tişört baskısı</option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-success">Gönder</button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Vazgeç</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="${CDN_JQ}"><\/script>
+<script src="${CDN_JS}"><\/script>`
+}
+];
+
+
+APPS.forEach(a=>{if(a.sayfalar&&!a.govde)a.govde=a.sayfalar[0].govde});
+/* sunumdaki küçük önizleme internetsiz: CDN yerine gömülü alt küme */
+APPS.forEach(a=>{a.css=bsOniz(a.css);a.govde=bsOniz(a.govde)});
+
+
+const CKJS=`(function(){var R=[];
+function sz(){parent.postMessage({ck:1,h:Math.max(document.body.scrollHeight,document.documentElement.scrollHeight)},'*')}
+function mark(a,sel){var x=document.querySelectorAll('['+a+']');for(var i=0;i<x.length;i++)x[i].removeAttribute(a);var n=0;if(sel){try{var q=document.querySelectorAll(sel);n=q.length;for(var j=0;j<q.length;j++)q[j].setAttribute(a,'')}catch(e){}}return n}
+addEventListener('message',function(e){var d=e.data||{};if(d.rules)R=d.rules;if('hi' in d)mark('data-hl',d.hi);if('hv' in d){var n=mark('data-hv',d.hv);parent.postMessage({ck:1,n:n,k:d.k},'*')}});
+document.addEventListener('mouseover',function(e){var el=e.target,idx=[];for(var i=0;i<R.length;i++){try{if(el.matches(R[i]))idx.push(i)}catch(x){}}var c=typeof el.className==='string'&&el.className.trim()?'.'+el.className.trim().split(/\\s+/).join('.'):'';parent.postMessage({ck:1,over:idx,el:el.tagName.toLowerCase()+c},'*')});
+document.documentElement.addEventListener('mouseleave',function(){parent.postMessage({ck:1,over:[],el:''},'*')});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(a)e.preventDefault()},true);
+document.addEventListener('submit',function(e){e.preventDefault()},true);
+addEventListener('load',sz);var t=0,iv=setInterval(function(){sz();if(++t>14)clearInterval(iv)},300);
+})();`;
+function ckDoc(style,html){return '<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">'+style+'<style>[data-hl]{outline:3px dashed #f59e0b!important;outline-offset:-3px}[data-hv]{outline:3px solid #2563eb!important;outline-offset:-3px;background-image:linear-gradient(rgba(37,99,235,.2),rgba(37,99,235,.2))!important}</style></head><body>'+prepImg(html)+'<script>'+CKJS+'<\/script></body></html>'}
+const CKS=[];
+addEventListener('message',e=>{const d=e.data;if(!d||!d.ck)return;const m=CKS.find(x=>x.fr.contentWindow===e.source);if(m)m.onMsg(d)});
+function mkFrame(doc,LW,title,est){
+  const el=document.createElement('div');el.className='pane mock';
+  el.innerHTML='<div class="pane-h"><span>'+title+'</span></div><div class="mockwrap"><div class="mockbox"><iframe sandbox="allow-scripts" title="Sayfa maketi"></iframe></div></div>';
+  const wrap=$('.mockwrap',el),box=$('.mockbox',el),fr=$('iframe',el);let ch=0,got=false;est=est||Math.round(LW*.62);
+  const fit=()=>{const W=wrap.clientWidth,Hh=wrap.clientHeight;if(!W||!Hh)return;const h=ch||est;const sc=Math.min(W/LW,Hh/h,3);box.style.width=LW*sc+'px';box.style.height=h*sc+'px';fr.style.width=LW+'px';fr.style.height=h+'px';fr.style.transform='scale('+sc+')'};
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(wrap);
+  const api={el,fr,fit,send(m){try{fr.contentWindow.postMessage(m,'*')}catch(e){}},onMsg:null,ready:null};
+  api.onMsg=d=>{if(d.h&&d.h!==ch){const first=!got;got=true;ch=d.h;fit();if(first&&api.ready)api.ready()}if(api.extra)api.extra(d)};
+  fr.style.width=LW+'px';fr.style.height=est+'px';fr.style.transform='scale(.25)';box.style.width=LW*.25+'px';box.style.height=est*.25+'px';
+  CKS.push(api);fr.srcdoc=doc;return api;
+}
+
+/* ---------- ağaç yardımcıları ---------- */
+function parseBody(html){const d=new DOMParser().parseFromString('<!DOCTYPE html><html><head></head><body>'+html+'</body></html>','text/html');let n=0;const all=[d.body,...d.body.querySelectorAll('*')];all.forEach(e=>e.setAttribute('data-n',n++));return {doc:d,body:d.body,all}}
+function nodeLab(e){let t='';for(const c of e.childNodes)if(c.nodeType===3)t+=c.nodeValue;t=t.replace(/\s+/g,' ').trim();return t.length>13?t.slice(0,12)+'…':t}
+function treeHTML(root,vis){
+  const rec=e=>{const n=+e.getAttribute('data-n');if(vis&&!vis(n))return '';const kids=[...e.children].map(rec).filter(Boolean);
+    const cl=e.className?'.'+String(e.className).split(' ')[0]:'';
+    return '<li><span class="nd" data-n="'+n+'">'+e.tagName.toLowerCase()+(cl?'<i>'+esc(cl)+'</i>':'')+(nodeLab(e)?'<small>'+esc(nodeLab(e))+'</small>':'')+'</span>'+(kids.length?'<ul>'+kids.join('')+'</ul>':'')+'</li>'};
+  return '<ul>'+rec(root)+'</ul>';
+}
+function miniOf(P){const m=document.createElement('div');m.className='mini';m.innerHTML=P.body.innerHTML;return m}
+function lines(code,on){return code.split('\n').map((l,i)=>'<span class="sl'+(on&&on.includes(i)?' on':'')+'">'+(hl2(l)||' ')+'</span>').join('')}
+
+/* ölçekli tarayıcı penceresi: iframe mantıksal W piksel genişliğinde, kutuya sığdırılır */
+function ekran(host,o){
+  const el=document.createElement('div');el.className='ekr'+(o.cls?' '+o.cls:'');
+  el.innerHTML='<div class="ekr-bar"><span>🔒 '+(o.url||'zarvepul.com')+'</span><b class="ekr-w"></b></div><div class="ekr-in"><div class="ekr-box"><iframe sandbox="allow-scripts" title="Önizleme"></iframe></div></div>';
+  host.appendChild(el);
+  const inn=$('.ekr-in',el),box=$('.ekr-box',el),fr=$('iframe',el);
+  let W=o.W||375;
+  const api={el:el,fr:fr,H:o.H||600,sc:1};
+  const fit=()=>{const bw=inn.clientWidth,bh=inn.clientHeight;if(!bw||!bh)return;
+    const ref=o.maxW||W;const sc=Math.min((bw-6)/ref,o.H?(bh-6)/o.H:9,o.maxSc||1.5);
+    const h=o.H||Math.floor((bh-6)/sc);
+    fr.style.width=W+'px';fr.style.height=h+'px';fr.style.transform='scale('+sc+')';
+    box.style.width=Math.floor(W*sc+6)+'px';box.style.height=Math.floor(h*sc+6)+'px';
+    $('.ekr-w',el).textContent=(o.lab?o.lab+' · ':'')+W+(o.H?' × '+o.H:'')+' px';
+    api.H=h;api.sc=sc;if(api.onfit)api.onfit()};
+  api.fit=fit;api.setW=w=>{W=w;fit()};api.setH=h=>{o.H=h;fit()};api.setDoc=d=>{fr.srcdoc=d};api.setLab=l=>{o.lab=l;fit()};
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(inn);
+  fr.srcdoc=o.doc;setTimeout(fit,0);
+  return api;
+}
+
+/* ---------- U4 S8 · koşan örnek: Zar & Pul Oyun Kafe (Eskişehir, Odunpazarı) ---------- */
+const svgD=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+function oyunResim(a,b,yazi){return svgD('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient></defs><rect width="480" height="270" fill="url(#g)"/><rect x="335" y="38" width="92" height="92" rx="16" fill="#ffffffd9" transform="rotate(12 381 84)"/><g fill="'+b+'"><circle cx="360" cy="62" r="9"/><circle cx="381" cy="84" r="9"/><circle cx="402" cy="106" r="9"/></g><rect x="40" y="70" width="70" height="70" rx="12" fill="#ffffff55" transform="rotate(-10 75 105)"/><text x="30" y="236" font-family="Arial" font-weight="700" font-size="34" fill="#fff">'+yazi+'</text></svg>')}
+const RESIM={kervan:['#f4a259','#bc4b51','Kervan Yolu'],kule:['#5b8e7d','#264653','Kule Muhafızları'],kelime:['#8e7dbe','#3d348b','Kelime Avcısı'],turnuva:['#2a9d8f','#1d3557','Turnuva gecesi'],masa:['#e9c46a','#a1682b','Oyun masası'],atolye:['#e76f51','#6a040f','Çocuk atölyesi'],
+ dizi1:['#3a0ca3','#14213d','Sis Vadisi'],dizi2:['#d00000','#370617','Son Durak'],dizi3:['#2b9348','#00241b','Orman Bekçisi'],dizi4:['#f77f00','#6a040f','Mutfak Savaşı'],vitrin:['#7209b7','#10002b','Yeni sezon']};
+function resimler(h){Object.keys(RESIM).forEach(k=>{h=h.split('src="'+k+'.jpg"').join('src="'+oyunResim.apply(null,RESIM[k])+'"')});return h}
+/* koşan örneğin kendi stil.css'i (Bootstrap'ten sonra bağlı) */
+const ZP_CSS='body{padding:10px 14px}.card-img-top{height:110px;object-fit:cover}';
+function bsDoc(html,o){o=o||{};
+ const css=o.bs===false?'body{margin:10px}':BSCSS+FACSS+(o.zp===false?'':ZP_CSS);
+ return '<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><style>html{font-size:'+(o.fs||20)+'px}'+css+(o.css||'')+'</style></head><body>'+prepImg(resimler(html.replace(/<link[^>]*>\s*/g,'').replace(/<script[\s\S]*?<\/script>\s*/g,'')))+
+  '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");if(a)e.preventDefault()},true);'+(o.bs===false?'':BSJS)+'<\/script></body></html>'}
+const ZP_NAV=`<nav class="navbar navbar-expand-md bg-dark navbar-dark">
+  <a class="navbar-brand" href="#">🎲 Zar & Pul</a>
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#menu">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+  <div class="collapse navbar-collapse" id="menu">
+    <ul class="navbar-nav">
+      <li class="nav-item"><a class="nav-link active" href="#">Ana Sayfa</a></li>
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#">Oyunlar</a>
+        <div class="dropdown-menu">
+          <a class="dropdown-item" href="#">Strateji</a>
+          <a class="dropdown-item" href="#">Parti</a>
+          <a class="dropdown-item" href="#">Çocuk</a>
+        </div>
+      </li>
+      <li class="nav-item"><a class="nav-link" href="#">Etkinlikler</a></li>
+      <li class="nav-item"><a class="nav-link" href="#">Masa Ayırt</a></li>
+    </ul>
+  </div>
+</nav>`;
+const ZP_KART=(r,ad,rozet,bilgi)=>`<div class="col-4"><div class="card"><img class="card-img-top" src="${r}.jpg" alt=""><div class="card-body"><h5 class="card-title">${ad} ${rozet}</h5><p class="card-text">${bilgi}</p></div></div></div>`;
+const ZP_KARTLAR=`<div class="row">`+ZP_KART('kervan','Kervan Yolu','<span class="badge badge-success">Yeni</span>','2–4 kişi · 30 dk')+ZP_KART('kule','Kule Muhafızları','<span class="badge badge-warning">Popüler</span>','2–5 kişi · 45 dk')+ZP_KART('kelime','Kelime Avcısı','<span class="badge badge-info">Parti</span>','4–8 kişi · 20 dk')+`</div>`;
+const ZP_GALERI=`<div id="galeri" class="carousel slide">
+  <ul class="carousel-indicators">
+    <li data-target="#galeri" data-slide-to="0" class="active"></li>
+    <li data-target="#galeri" data-slide-to="1"></li>
+    <li data-target="#galeri" data-slide-to="2"></li>
+  </ul>
+  <div class="carousel-inner">
+    <div class="carousel-item active"><img src="turnuva.jpg" alt=""><div class="carousel-caption"><h3>Kervan Yolu Turnuvası</h3><p>Ocak şampiyonları: Defne ve Arda</p></div></div>
+    <div class="carousel-item"><img src="masa.jpg" alt=""><div class="carousel-caption"><h3>Aile gecesi</h3><p>Her perşembe 19.00'da</p></div></div>
+    <div class="carousel-item"><img src="atolye.jpg" alt=""><div class="carousel-caption"><h3>Çocuk atölyesi</h3><p>Kendi oyununu tasarla</p></div></div>
+  </div>
+  <a class="carousel-control-prev" href="#galeri" data-slide="prev"><span class="carousel-control-prev-icon"></span></a>
+  <a class="carousel-control-next" href="#galeri" data-slide="next"><span class="carousel-control-next-icon"></span></a>
+</div>`;
+const ZP_MODAL=`<div class="modal" id="oyunDetay">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">Kule Muhafızları</h4>
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <ul><li>2–5 oyuncu · 10 yaş ve üstü</li><li>Süre: 45 dakika</li><li>Masa ücreti: kişi başı 60 ₺</li></ul>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-info">Masaya getir</button>
+        <button class="btn btn-danger" data-dismiss="modal">İptal</button>
+      </div>
+    </div>
+  </div>
+</div>`;
+/* bileşen adı etiketleri (tam sayfa ve gerçek site maketinde) */
+const ETIKET_CSS=[['navbar','navbar','#e8590c'],['jumbotron','jumbotron','#e8590c'],['alert','alert','#2b8a3e'],['card','card','#2b8a3e'],['badge','badge','#e8590c'],['btn','btn','#e8590c'],['carousel','carousel','#9c36b5'],['modal-content','modal','#9c36b5'],['form','form-group · form-control','#1971c2'],['dropdown-menu','dropdown','#1971c2']]
+ .map(e=>'.'+e[0]+'{outline:3px dashed '+e[2]+'!important;outline-offset:2px;position:relative}.'+e[0]+'::after{content:"'+e[1]+'";position:absolute;top:-2px;right:-2px;background:'+e[2]+';color:#fff;font:700 15px/1.3 system-ui,Arial;padding:1px 7px;border-radius:0 0 0 6px;z-index:20;pointer-events:none}').join('')+'.btn::after,.badge::after{display:none}';
+
+/* tam sayfa: üç parça */
+const ZP_PARCA=[
+ {ad:'Üst kısım',html:ZP_NAV+`
+<div class="container">
+  <div class="jumbotron"><h1>Cuma akşamı turnuva!</h1><p>Kervan Yolu turnuvası 20.00'de. Kayıt ücretsiz.</p>
+    <button class="btn btn-success btn-lg">Kayıt ol</button> <a href="#" class="btn btn-outline-dark btn-lg">Kurallar</a></div>
+  <div class="alert alert-warning alert-dismissible"><button type="button" class="close" data-dismiss="alert">&times;</button><strong>Dikkat!</strong> Cumartesi masalar dolu olabilir.</div>
+</div>`,css:'body{padding:0}.jumbotron{padding:1.4rem 2rem;margin:12px 0}'},
+ {ad:'Oyunlar',html:`<div class="container"><h2>Oyunlarımız <span class="badge badge-dark badge-pill">48</span></h2>`+ZP_KARTLAR+`
+  <p style="margin-top:12px"><button class="btn btn-primary" data-toggle="modal" data-target="#oyunDetay">Kule Muhafızları: detay</button> <a href="#kurallar" class="btn btn-outline-secondary" data-toggle="collapse">Kuralları göster</a></p>
+  <div id="kurallar" class="collapse">Her oyuncu 3 deveyle başlar; vahaya ilk ulaşan kazanır.</div></div>`+ZP_MODAL,css:'body{padding:12px 0}'},
+ {ad:'Etkinlik ve masa',html:`<div class="container"><div class="row"><div class="col-7"><h3>Etkinliklerden</h3>`+ZP_GALERI+`</div>
+  <div class="col-5"><h3>Masa ayırt</h3><form><div class="form-group"><label>Ad Soyad:</label><input type="text" class="form-control"></div><div class="form-group"><label>Kişi sayısı:</label><select class="form-control"><option>3–4 kişi</option></select></div>
+  <button type="submit" class="btn btn-success btn-block"><i class="fa fa-calendar"></i> Ayırt</button></form>
+  <p style="margin-top:10px"><i class="fa fa-phone"></i> 0222 555 47 47 <br><i class="fa fa-map-marker"></i> Odunpazarı</p></div></div></div>`,css:'body{padding:12px 0}.carousel-caption h3{font-size:1.3rem}.carousel-caption p{margin:0}'}];
+
+/* gerçek site maketi: dizi-film izleme platformu */
+const PERDE=[{ad:'Ana sayfa',html:`<nav class="navbar navbar-expand-md bg-dark navbar-dark"><a class="navbar-brand" href="#">▶ Perde</a><button class="navbar-toggler" data-toggle="collapse" data-target="#pm"><span class="navbar-toggler-icon"></span></button><div class="collapse navbar-collapse" id="pm"><ul class="navbar-nav"><li class="nav-item"><a class="nav-link active" href="#">Ana Sayfa</a></li><li class="nav-item dropdown"><a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#">Türler</a><div class="dropdown-menu"><a class="dropdown-item" href="#">Belgesel</a><a class="dropdown-item" href="#">Komedi</a><a class="dropdown-item" href="#">Çocuk</a></div></li><li class="nav-item"><a class="nav-link" href="#">Listem</a></li></ul></div></nav>
+<div class="alert alert-info alert-dismissible" style="margin:10px 14px"><button type="button" class="close" data-dismiss="alert">&times;</button>İlk 7 gün ücretsiz. İstediğin zaman iptal et.</div>
+<div class="container-fluid"><div class="row"><div class="col-6"><div class="carousel slide"><div class="carousel-inner"><div class="carousel-item active"><img src="vitrin.jpg" alt=""><div class="carousel-caption"><h3>Sis Vadisi 2. sezon</h3><p>Her cuma yeni bölüm</p></div></div></div><a class="carousel-control-prev" href="#"><span class="carousel-control-prev-icon"></span></a><a class="carousel-control-next" href="#"><span class="carousel-control-next-icon"></span></a></div></div>
+<div class="col-6"><div class="row">`+[['dizi2','Son Durak','badge-danger','Yeni bölüm'],['dizi3','Orman Bekçisi','badge-success','Belgesel'],['dizi4','Mutfak Savaşı','badge-warning','Popüler'],['dizi1','Sis Vadisi','badge-info','1. sezon']].map(d=>`<div class="col-6"><div class="card"><img class="card-img-top" src="${d[0]}.jpg" alt=""><div class="card-body"><b>${d[1]}</b> <span class="badge ${d[2]}">${d[3]}</span></div></div></div>`).join('')+`</div></div></div></div>`,
+ css:'body{padding:0;background:#141414;color:#eee}.card{background:#222;border-color:#333;margin-bottom:12px}.card-body{padding:.5rem .7rem}.card-img-top{height:70px}.carousel-caption{bottom:6px}.carousel-caption h3{font-size:1.4rem}'}];
+
+/* ---------- slayt tanımları ---------- */
+const S=[];
+const add=o=>S.push(o);
+const MG='Giriş',MA='A. Vitrin ve düğmeler',MB='B. Uyarı ve kart',MC='C. Gezinme',MD='D. Pencere ve galeri',ME='E. Form ve ikon',MR='F. Gerçek hayatta',MP='G. Pekiştirme',MK='Kapanış';
+const K=x=>'<code class="i">'+esc(x)+'</code>';
+const PLUS=src=>'<span class="plus">➕ Kitabın ötesinde · '+src+'</span>';
+function bs(mod,h,say,code,o){add(Object.assign({t:'demo',build:'bscr',mod:mod,h:h,say:say,code:code},o||{}))}
+function adim(mod,h,say,steps,o){add(Object.assign({t:'demo',build:'adimkur',mod:mod,h:h,say:say,steps:steps},o||{}))}
+
+/* ===== GİRİŞ ===== */
+add({t:'hero',mod:'Web Tabanlı Uygulama Geliştirme · U4 · S8',h:'Hazır parçalarla site kurmak:<br>Bootstrap bileşenleri',say:'Kitap 4.4.3.7–4.4.3.17 (s. 154–163) · Koşan örnek: Zar & Pul Oyun Kafe'});
+add({t:'list',mod:MG,h:'🎯 Bu sunumun sonunda…',items:[
+ ['🧱','<b>Jumbotron, uyarı, düğme, rozet ve kart</b> ile içerik kutuları kuracaksın'],
+ ['🧭','<b>Açılır kutu, sekmeli menü, açılır liste</b> ve telefonda katlanan <b>menü çubuğu</b> yapacaksın'],
+ ['🪟','<b>Modal pencere</b> ve kayan <b>resim galerisi</b> ekleyeceksin'],
+ ['📝','Formu Bootstrap sınıflarıyla düzenleyip sayfaya <b>ikon</b> koyacaksın']]});
+add({t:'cards',mod:MG,h:'🔗 Ön bilgi: önceki konulardan hatırla',n:3,items:[
+ ['🔗','Bootstrap bağlantısı (S7)','CSS <code>link</code> head içinde, JS <code>script</code> body sonunda'],
+ ['🧱','Grid (S7)','<code>row</code> içinde <code>col-*</code>, toplam 12 birim'],
+ ['📋','Form ve liste (U3)','input, select, textarea, label · ul-li · a href="#id"']]});
+add({t:'demo',mod:MG,h:'❓ Sorun: kafenin sahibi bir istek listesi getirdi',say:'Zar & Pul\'un sahibi siteden altı şey istiyor. Her isteğe tıkla: elle yazsak ne gerekir, Bootstrap\'te karşılığı ne?',build:'istek'});
+add({t:'html',mod:MG,h:'Bileşen: işi belli, hazır bir arayüz parçası',html:`<div class="defbox"><div class="defbig"><b>Bileşen</b> (component, okunuşu "kımpónınt"): hazır HTML iskeleti ve sınıf adlarıyla kurulan, menü ya da pencere gibi belli bir işi yapan parça.</div>
+<div class="bt3"><div><b>🦴 İskelet</b><span>Etiketlerin iç içe sırası. Sıra bozulursa parça bozulur.</span><code>card › card-body › card-title</code></div><div><b>🏷️ Sınıf adları</b><span>Görünümü verir. S7'deki hazır CSS.</span><code>class="btn btn-success"</code></div><div><b>🔌 data-* talimatı</b><span>Yalnız hareketli parçalarda: açılır, kapanır, kayar.</span><code>data-toggle="collapse"</code></div></div></div>`});
+add({t:'html',mod:MG,h:'Sunumun haritası: beş grup, tek site',html:`<div class="h5"><div class="wf"><div class="g3 w-nav">navbar · dropdown</div><div class="g1 w-jum">jumbotron · btn</div><div class="g2 w-al">alert</div><div class="g2">card</div><div class="g2">card</div><div class="g2">card</div><div class="g4 w-gal">carousel</div><div class="g5">form</div><div class="g4 w-mod">modal</div></div>
+<div class="lg5"><div><i style="background:#ffd8a8"></i><b>A. Vitrin</b><code>jumbotron · btn · badge</code></div><div><i style="background:#b2f2bb"></i><b>B. Uyarı, kart</b><code>alert · card</code></div><div><i style="background:#a5d8ff"></i><b>C. Gezinme</b><code>collapse · nav · dropdown · navbar</code></div><div><i style="background:#eebefa"></i><b>D. Pencere</b><code>modal · carousel</code></div><div><i style="background:#ffec99"></i><b>E. Form, ikon</b><code>form-control · fa</code></div></div></div>`});
+
+/* ===== A. VİTRİN VE DÜĞMELER ===== */
+add({t:'sec',mod:MA,em:'🪧',h:'A. Vitrin ve düğmeler',say:'jumbotron · btn · badge — Kitap 4.4.3.7, 4.4.3.9, 4.4.3.10 (s. 154–156)'});
+bs(MA,'jumbotron: sayfanın vitrini','Vurgulanacak özel içerik için büyük, varsayılan rengi gri bir kutu. İçine neredeyse her HTML elemanı konabilir.',`<div class="jumbotron">
+  <img src="turnuva.jpg" class="img-thumbnail"
+       style="width:110px">
+  <h1>Cuma akşamı turnuva!</h1>
+  <p>Kervan Yolu turnuvası 20.00'de
+     başlıyor. Kayıt ücretsiz.</p>
+</div>`,{W:560,fs:20,edit:true,note:'🕰️ Bootstrap 5\'te jumbotron kaldırıldı; aynı kutu yardımcı sınıflarla kurulur.',try:'<code>img-thumbnail</code> yerine <code>rounded-circle</code> yaz (S7); p\'nin içine bir cümle daha ekle.'});
+bs(MA,'btn: üç farklı etiket, aynı düğme görünümü','button, input ve a etiketine <code>btn</code> sınıfı verilir. Renk için ikinci bir sınıf gerekir: <code>btn-primary</code>, <code>btn-info</code>…',`<button type="button" class="btn btn-primary">
+  Masa ayırt</button>
+<input type="button" class="btn btn-info"
+       value="Oyun listesi">
+<a href="#" class="btn btn-warning">
+  Menüye git</a>`,{W:560,fs:20,edit:true,css:'body{padding:16px}.btn{margin:0 6px 12px 0}',try:'Birinden <code>btn-primary</code>\'yi sil: geriye ne kalıyor? Sonra <code>btn-danger</code> dene.'});
+add({t:'demo',mod:MA,h:'Düğme kurucusu: beş karar, bir sınıf listesi',say:'Kitaptaki on düğme çeşidi beş karardan doğar. Seç; sınıf adını ve sonucu izle.',build:'btnkur'});
+bs(MA,'Zar & Pul: vitrine düğmeler','Kayıt ana iş: büyük ve dolu. Kurallar ikincil: çerçeveli. Masa yoksa düğme pasif.',`<div class="jumbotron">
+  <h1>Cuma akşamı turnuva!</h1>
+  <button class="btn btn-success btn-lg">
+    Kayıt ol</button>
+  <a href="#" class="btn btn-outline-dark">
+    Kurallar</a>
+  <button class="btn btn-secondary btn-sm"
+          disabled>Masa kalmadı</button>
+</div>`,{W:560,fs:20,edit:true,note:'<code>disabled</code> bir öznitelik; <code>active</code> ise sınıf.',try:'Son düğmeye <code>btn-block</code> ekle: ne kadar genişledi?'});
+bs(MA,'badge: küçük renkli rozet','Dikkat çekilecek bilgiyi işaretler. <code>badge-pill</code> köşeleri tam yuvarlar; rozet düğmenin içine de konabilir.',`<h4>Kervan Yolu
+  <span class="badge badge-success">Yeni</span>
+</h4>
+<p>Oyuncu sayısı:
+  <span class="badge badge-info">2–4 kişi</span></p>
+<button class="btn btn-primary">
+  Sepetim
+  <span class="badge badge-light badge-pill">3</span>
+</button>`,{W:520,fs:22,edit:true,css:'body{padding:16px}',try:'"Yeni" rozetini <code>badge-danger</code> yap; "2–4 kişi"ye <code>badge-pill</code> ekle.'});
+
+/* ===== B. UYARI VE KART ===== */
+add({t:'sec',mod:MB,em:'📢',h:'B. Uyarı mesajı ve kart',say:'alert · alert-dismissible · card — Kitap 4.4.3.8, 4.4.3.11 (s. 155–157)'});
+add({t:'demo',mod:MB,h:'alert: sekiz renkte mesaj kutusu',say:'<code>alert</code> + renk sınıfı. Rengi mesajın anlamına göre seç: başarı yeşil, tehlike kırmızı. Bir renge tıkla.',build:'alertler'});
+adim(MB,'Kapatılabilir uyarı: düğmeye talimat yazmak','<code>alert-dismissible</code> kutuyu kapatılabilir yapar. Kapatma için bir button eklenir. Adım adım ilerle, her adımda × düğmesine bas.',[
+ {code:`<div class="alert alert-warning
+            alert-dismissible">
+  <strong>Dikkat!</strong> Cumartesi
+  masalar dolu olabilir.
+</div>`,hl:['a:class'],txt:'1) <code>alert-dismissible</code>: sağda kapat düğmesine yer açar. Henüz düğme yok.'},
+ {code:`<div class="alert alert-warning
+            alert-dismissible">
+  <button type="button" class="close">
+    &times;</button>
+  <strong>Dikkat!</strong> Cumartesi
+  masalar dolu olabilir.
+</div>`,hl:['t:button'],txt:'2) <code>close</code> sınıflı düğme × gösterir. Bas: hiçbir şey olmuyor!'},
+ {code:`<div class="alert alert-warning
+            alert-dismissible">
+  <button type="button" class="close"
+          data-dismiss="alert">&times;</button>
+  <strong>Dikkat!</strong> Cumartesi
+  masalar dolu olabilir.
+</div>`,hl:['a:data-dismiss'],txt:'3) <code>data-dismiss="alert"</code>: "bu uyarıyı kapat" talimatı. Artık kapanıyor. × yerine "kapat" da yazılabilir.'}],{W:560,fs:20});
+add({t:'html',mod:MB,h:'data-* öznitelikleri: Bootstrap\'in JavaScript\'ine talimat',html:`<div class="defbox"><div class="defbig"><b>data-*</b> (veri öznitelikleri): adı <code>data-</code> ile başlayan, HTML'e kendi bilgimizi ekleyen öznitelikler. Bootstrap'in JS dosyası bunları okuyup harekete geçer.</div>
+<div class="defrow"><div><span class="dk">Ne yapılsın?</span><code>data-dismiss</code> · <code>data-toggle</code></div><div><span class="dk">Kime yapılsın?</span><code>data-target="#id"</code></div><div><span class="dk">Kim okur?</span>S7'de body sonuna bağladığın <code>script</code> dosyası</div></div>
+<div class="hintbox">⚠️ Script bağlantısı yoksa görünüm yine doğru gelir ama hiçbir şey açılmaz, kapanmaz.</div></div>`});
+adim(MB,'card: kartı dıştan içe kur','Kart; resim, başlık, içerik ve istenen elemanların konduğu özel kutu. İçe doğru katman katman ekle.',[
+ {code:`<div class="card" style="width:300px">
+
+</div>`,txt:'1) <code>card</code>: kenarlıklı, köşeleri yuvarlak boş kutu.',hl:['a:class']},
+ {code:`<div class="card" style="width:300px">
+  <img class="card-img-top" src="kule.jpg">
+</div>`,txt:'2) <code>card-img-top</code>: resim kartın üstüne, tam genişlikte.',hl:['a:class']},
+ {code:`<div class="card" style="width:300px">
+  <img class="card-img-top" src="kule.jpg">
+  <div class="card-body">
+    <h4 class="card-title">Kule Muhafızları</h4>
+    <p class="card-text">Kaleni 5 turda koru.
+      2–5 kişi · 45 dk</p>
+  </div>
+</div>`,txt:'3) <code>card-body</code> iç boşluk verir; içinde <code>card-title</code> ve <code>card-text</code>.',band:{s:'card-body',e:'^  </div>'}},
+ {code:`<div class="card" style="width:300px">
+  <img class="card-img-top" src="kule.jpg">
+  <div class="card-body">
+    <h4 class="card-title">Kule Muhafızları</h4>
+    <p class="card-text">Kaleni 5 turda koru.
+      2–5 kişi · 45 dk</p>
+    <a href="#" class="btn btn-primary">Detaylar</a>
+  </div>
+</div>`,txt:'4) Düğme de card-body içine. Kart hazır.',band:{s:'btn-primary'}}],{W:520,fs:18,css:'.card-img-top{height:120px}'});
+bs(MB,'Kartlar grid içinde: S7 ile birleşti','Kart <code>col</code>\'un içine konunca genişlik yazmaya gerek kalmaz: sütunu doldurur. Genişlik düğmelerine bas.',`<div class="row">
+  <div class="col-12 col-sm-6 col-lg-4">
+    <div class="card">
+      <img class="card-img-top" src="kervan.jpg">
+      <div class="card-body">…</div>
+    </div>
+  </div>
+  <!-- 2 kart daha, aynı sınıflarla -->
+</div>`,{W:1000,fs:28,prev:'<div class="row">'+[['kervan','Kervan Yolu','success','Yeni'],['kule','Kule Muhafızları','warning','Popüler'],['kelime','Kelime Avcısı','info','Parti']].map(k=>'<div class="col-12 col-sm-6 col-lg-4"><div class="card"><img class="card-img-top" src="'+k[0]+'.jpg" alt=""><div class="card-body"><h5 class="card-title">'+k[1]+'</h5><span class="badge badge-'+k[2]+'">'+k[3]+'</span></div></div></div>').join('')+'</div>',css:'.card{margin-bottom:14px}.card-body{padding:.7rem 1rem}.card-title{margin-bottom:.4rem}',wsec:[['📟 700 px',700],['💻 1000 px',1000]],note:'700 px: 2 kart + 1 alt satırda · 1000 px: 3 kart yan yana'});
+add({t:'app',mod:MB,n:1,app:0,h:'🛠️ Uygulama 1 · Fidan Kampanyası',goal:'Fidan dikim şenliği sayfası: vitrin, kapatılabilir hava uyarısı, durum rozetli üç dikim noktası kartı.',time:'25–30 dakika',
+ know:[['jumbotron','vitrin'],['btn-lg · outline','düğmeler'],['alert-dismissible','uyarı'],['badge','durum'],['card','noktalar'],['col-md-4','grid']]});
+
+/* ===== C. GEZİNME ===== */
+add({t:'sec',mod:MC,em:'🧭',h:'C. Gezinme: açılır kutu, menü, menü çubuğu',say:'collapse · nav · dropdown · navbar — Kitap 4.4.3.12–4.4.3.13 (s. 157–159)'});
+bs(MC,'collapse: uzun metni kutuya sakla','Kurallar uzun, herkes okumak istemez. <code>collapse</code> sınıflı eleman gizlenir; bağlantıya tıklayınca açılır, yine tıklayınca kapanır.',`<h4>Kervan Yolu</h4>
+<a href="#kurallar" data-toggle="collapse">
+  Kuralları göster</a>
+<div id="kurallar" class="collapse">
+  Her oyuncu 3 deveyle başlar. Sırası
+  gelen zar atar, çıkan sayı kadar
+  ilerler. Vahaya ilk ulaşan kazanır.
+</div>`,{W:520,fs:22,edit:true,css:'body{padding:16px}',note:'href ile id aynı olmalı: #kurallar → id="kurallar"',try:'Bağlantıya iki kez tıkla. Sonra href\'teki <code>#</code> işaretini sil, yeniden dene.'});
+add({t:'html',mod:MC,h:'Benzetme: kapı zili ve daire numarası',html:`<div class="zil"><div class="zk"><div class="em">🔔</div><b>Zil paneli = düğme</b><code>data-target="#<mark>kurallar</mark>"</code><span>Zilin üstünde hangi dairenin numarası yazıyor?</span></div><div class="ok">⟶</div><div class="zk"><div class="em">🚪</div><b>Kapı = gizli kutu</b><code>id="<mark>kurallar</mark>"</code><span>Kapıdaki numara zildekiyle aynıysa kapı açılır.</span></div></div>
+<div class="hintbox">Numara tutmazsa (<code>#Kurallar</code> ≠ <code>kurallar</code>) zil boşa çalar: hata mesajı çıkmaz, hiçbir şey açılmaz. <b>a</b> için <code>href</code>, <b>button</b> için <code>data-target</code> numarayı taşır.</div>`});
+adim(MC,'Düğmeyle collapse ve görünmeyen sınıf: show',PLUS('Bootstrap 4.6 docs: Collapse')+' Tıklayınca ne değişiyor? Bootstrap\'in JS\'i hedef kutunun sınıf listesini değiştirir.',[
+ {code:`<button class="btn btn-info"
+        data-toggle="collapse"
+        data-target="#kurallar">
+  Kuralları göster</button>
+<div id="kurallar" class="collapse">
+  Her oyuncu 3 deveyle başlar…
+</div>`,hl:['a:data-target','a:id'],txt:'1) button\'da href yok; hedef <code>data-target</code> ile yazılır.'},
+ {code:`<button class="btn btn-info"
+        data-toggle="collapse"
+        data-target="#kurallar">
+  Kuralları göster</button>
+<div id="kurallar" class="collapse show">
+  Her oyuncu 3 deveyle başlar…
+</div>`,band:{s:'collapse show'},prev:'show',txt:'2) Tıklandı: JS hedefe <code>show</code> sınıfını ekledi. CSS: collapse yalnız show yokken gizli.'},
+ {code:`<button class="btn btn-info"
+        data-toggle="collapse"
+        data-target="#kurallar">
+  Kuralları göster</button>
+<div id="kurallar" class="collapse">
+  Her oyuncu 3 deveyle başlar…
+</div>`,band:{s:'class="collapse"'},txt:'3) Yeniden tıklandı: <code>show</code> silindi, kutu kapandı.'}],{W:520,fs:22,css:'body{padding:16px}#kurallar{margin-top:12px}'});
+add({t:'html',mod:MC,h:'🔍 F12 görevi: show sınıfını canlı yakala',html:`<div class="dtm"><div class="dt"><div class="dt-b"><span class="ac">Elements</span><span>Console</span><span>Sources</span></div>
+<div class="dt-e"><span><span class="tg">&lt;button</span> <span class="at">class</span>=<span class="vl">"btn btn-info"</span> …&gt;</span><span class="sel"><span class="tg">&lt;div</span> <span class="at">id</span>=<span class="vl">"kurallar"</span> <span class="at">class</span>=<span class="fl">"collapse show"</span><span class="tg">&gt;</span></span><span>  Her oyuncu 3 deveyle…</span><span><span class="tg">&lt;/div&gt;</span></span></div></div>
+<div class="list"><div class="it"><span class="em">1️⃣</span><span>Önceki slaytın önizlemesinde düğmeye sağ tıkla → <b>İncele</b></span></div><div class="it"><span class="em">2️⃣</span><span>Elements'te <code>id="kurallar"</code> olan div'i bul</span></div><div class="it"><span class="em">3️⃣</span><span>Düğmeye bas: class değeri <b>mor yanıp söner</b>, show gelir-gider</span></div><div class="it"><span class="em">4️⃣</span><span>Açıkken <b>show</b>'u çift tıklayıp elle sil: ne oldu?</span></div></div></div>`});
+bs(MC,'nav ve nav-tabs: sekmeli menü','<code>ul</code>\'ye <code>nav</code>, her <code>li</code>\'ye <code>nav-item</code>, her bağlantıya <code>nav-link</code>. <code>nav-tabs</code> sekme görünümü verir.',`<ul class="nav nav-tabs bg-light">
+  <li class="nav-item"><a class="nav-link
+      active" href="#">Ana Sayfa</a></li>
+  <li class="nav-item"><a class="nav-link"
+      href="#">Oyunlar</a></li>
+  <li class="nav-item"><a class="nav-link"
+      href="#">Etkinlikler</a></li>
+  <li class="nav-item"><a class="nav-link
+      disabled" href="#">Mağaza</a></li>
+</ul>`,{W:560,fs:20,edit:true,note:'<code>disabled</code>: gri ve tıklanmaz (mağaza yakında). <code>active</code>: bulunulan sayfa.',try:'<code>nav-tabs</code>\'ı sil: ne değişti? <code>bg-light</code>\'ı <code>bg-warning</code> yap.'});
+bs(MC,'dropdown: menüde açılır liste','Liste maddesine <code>dropdown</code>, bağlantıya <code>dropdown-toggle</code> ve <code>data-toggle="dropdown"</code>; seçenekler <code>dropdown-menu</code> kutusunda.',`<li class="nav-item dropdown">
+  <a class="nav-link dropdown-toggle"
+     data-toggle="dropdown" href="#">
+    Oyunlar</a>
+  <div class="dropdown-menu">
+    <a class="dropdown-item" href="#">Strateji</a>
+    <a class="dropdown-item" href="#">Parti</a>
+    <a class="dropdown-item" href="#">Çocuk</a>
+  </div>
+</li>`,{W:560,fs:20,prev:`<ul class="nav nav-tabs bg-light"><li class="nav-item"><a class="nav-link" href="#">Ana Sayfa</a></li><li class="nav-item dropdown"><a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#">Oyunlar</a><div class="dropdown-menu show"><a class="dropdown-item" href="#">Strateji</a><a class="dropdown-item" href="#">Parti</a><a class="dropdown-item" href="#">Çocuk</a></div></li><li class="nav-item"><a class="nav-link" href="#">Etkinlikler</a></li></ul>`,note:'Önizleme: kod bir nav-tabs menüsünün içinde. Liste açık başlıyor; dışarı tıkla, sonra "Oyunlar"a bas.'});
+add({t:'demo',mod:MC,h:'Telefonda menü sığmaz: navbar',say:'Menü çubuğu, ekran daralınca bağlantıları ☰ düğmesinin arkasına saklar. Pencereyi daralt; dar ekranda ☰ düğmesine bas.',build:'navgen'});
+adim(MC,'navbar\'ı parça parça kur','Kitabın duyarlı menü çubuğu dört parçadan oluşur. İleri\'ye bas; önizleme 420 px genişliğinde (telefon).',[
+ {code:`<nav class="navbar navbar-expand-md
+            bg-dark navbar-dark">
+  <a class="navbar-brand" href="#">
+    🎲 Zar & Pul</a>
+</nav>`,hl:['a:class'],txt:'1) <code>navbar-expand-md</code>: 768 px ve üstünde açık menü. <code>navbar-dark</code>: koyu zemine açık yazı. <code>navbar-brand</code>: logo ya da marka.'},
+ {code:`<nav class="navbar navbar-expand-md
+            bg-dark navbar-dark">
+  <a class="navbar-brand" href="#">
+    🎲 Zar & Pul</a>
+  <button class="navbar-toggler" type="button"
+     data-toggle="collapse" data-target="#menu">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+</nav>`,band:{s:'navbar-toggler"',e:'</button>'},txt:'2) <code>navbar-toggler</code>: ☰ düğmesi. Tanıdık talimat: collapse + data-target.'},
+ {code:`<nav class="navbar navbar-expand-md …">
+  <a class="navbar-brand" …>🎲 Zar & Pul</a>
+  <button class="navbar-toggler" …
+     data-target="#menu"> … </button>
+  <div class="collapse navbar-collapse"
+       id="menu">
+    <ul class="navbar-nav">
+      <li class="nav-item"><a class="nav-link"
+          href="#">Oyunlar</a></li>
+    </ul>
+  </div>
+</nav>`,band:{s:'navbar-collapse',e:'^  </div>'},prev:'full',txt:'3) Bağlantılar <code>id="menu"</code> kutusunda. ☰\'a bas. Kutuya açılır liste de eklenebilir.'},
+ {code:`<nav class="navbar navbar-expand-md
+     bg-dark navbar-dark fixed-top">
+  …
+</nav>`,hl:['a:class'],prev:'fixed',txt:'4) <code>fixed-top</code>: sayfa kaysa da çubuk üstte kalır (S4 fixed). <code>fixed-bottom</code> alta sabitler.'}],{W:420,fs:18,navbar:true});
+add({t:'html',mod:MC,h:'navbar-expand-*: menü hangi genişlikte açılsın?',html:`<div class="tblw"><table class="tbl"><tr><th>Sınıf</th><th>Bağlantılar yan yana</th><th>Daha darda</th></tr>
+<tr><td><code>navbar-expand-sm</code></td><td>576 px ve üstü</td><td>☰ düğmesi</td></tr>
+<tr><td><code>navbar-expand-md</code></td><td>768 px ve üstü (kitaptaki)</td><td>☰ düğmesi</td></tr>
+<tr><td><code>navbar-expand-lg</code></td><td>992 px ve üstü</td><td>☰ düğmesi</td></tr>
+<tr><td><code>navbar-expand-xl</code></td><td>1200 px ve üstü</td><td>☰ düğmesi</td></tr>
+<tr><td><code>navbar-expand</code></td><td>her genişlikte</td><td>hiç katlanmaz</td></tr></table>
+<div class="hintbox">${PLUS('Bootstrap 4.6 docs: Navbar')} Bağlantı çoksa geniş kırılma noktası seç: 6 bağlantı tablete sığmıyorsa <code>lg</code>.</div></div>`});
+add({t:'app',mod:MC,n:2,app:1,h:'🛠️ Uygulama 2 · Çocuk Tiyatrosu',goal:'Masal Sahnesi: telefonda katlanan menü çubuğu, oyunlar açılır listesi, özeti gizli oyun kartları, açılır SSS.',time:'30–35 dakika',
+ know:[['navbar-expand-lg','menü'],['navbar-toggler','☰'],['dropdown','oyunlar'],['collapse','özet · SSS'],['card · badge','oyunlar']]});
+
+/* ===== D. PENCERE VE GALERİ ===== */
+add({t:'sec',mod:MD,em:'🪟',h:'D. Modal pencere ve resim galerisi',say:'modal · carousel — Kitap 4.4.3.15–4.4.3.16 (s. 160–162)'});
+adim(MD,'modal: sayfanın üstünde açılan pencere','Sayfadan ayrılmadan bilgi gösterir ya da bilgi ister: ürün detayı, anket sorusu. Pencereyi katman katman kur.',[
+ {code:`<div class="modal" id="oyunDetay">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      …
+    </div>
+  </div>
+</div>`,hl:['a:class'],prev:'m1',txt:'1) Üç katman: <code>modal</code> karartılmış örtü (başta gizli), <code>modal-dialog</code> pencerenin yeri, <code>modal-content</code> beyaz kutu.'},
+ {code:`<div class="modal-content">
+  <div class="modal-header">
+    <h4 class="modal-title">
+      Kule Muhafızları</h4>
+    <button type="button" class="close"
+            data-dismiss="modal">&times;</button>
+  </div>
+  …
+</div>`,band:{s:'modal-header',e:'^  </div>'},prev:'m2',txt:'2) <code>modal-header</code>: başlık ve ×. <code>data-dismiss="modal"</code> pencereyi kapatır.'},
+ {code:`  <div class="modal-body">
+    <ul>
+      <li>2–5 oyuncu · 10 yaş ve üstü</li>
+      <li>Süre: 45 dakika</li>
+      <li>Masa ücreti: kişi başı 60 ₺</li>
+    </ul>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-info">Masaya getir</button>
+    <button class="btn btn-danger"
+            data-dismiss="modal">İptal</button>
+  </div>`,band:[{s:'modal-body'},{s:'modal-footer'}],prev:'m3',txt:'3) <code>modal-body</code> içerik, <code>modal-footer</code> alt düğmeler.'},
+ {code:`<button type="button" class="btn btn-primary"
+        data-toggle="modal"
+        data-target="#oyunDetay">
+  Oyun detayı
+</button>
+<!-- data-target = modal'ın id'si -->`,hl:['a:data-toggle','a:data-target'],prev:'m4',txt:'4) Pencereyi açan düğme. Bas, sonra × ya da İptal ile kapat; karartılmış alana tıklamak da kapatır.'}],{W:560,fs:18,modal:true});
+adim(MD,'carousel: kayan resim galerisi','Galerideki resimlerin boyutları birbirine uymalı. Turuncu çerçeve, koddaki parçanın galerideki yeri.',[
+ {code:`<div id="galeri" class="carousel slide"
+     data-ride="carousel">
+  <ul class="carousel-indicators">…</ul>
+  <div class="carousel-inner">…</div>
+  <a class="carousel-control-prev" …>…</a>
+  <a class="carousel-control-next" …>…</a>
+</div>`,hl:['a:data-ride'],vurgu:'.carousel',txt:'1) Dış kutu: <code>carousel slide</code>. <code>data-ride="carousel"</code>: sayfa açılınca kendiliğinden kaymaya başlar.'},
+ {code:`<ul class="carousel-indicators">
+  <li data-target="#galeri" data-slide-to="0"
+      class="active"></li>
+  <li data-target="#galeri"
+      data-slide-to="1"></li>
+  <li data-target="#galeri"
+      data-slide-to="2"></li>
+</ul>`,hl:['a:data-slide-to'],vurgu:'.carousel-indicators',txt:'2) İşaretçiler: her resme bir <code>li</code>. Çizgiye basınca o resme gider (0\'dan sayılır).'},
+ {code:`<div class="carousel-inner">
+  <div class="carousel-item active">
+    <img src="turnuva.jpg" width="1100"
+         height="500">
+    <div class="carousel-caption">
+      <h3>Kervan Yolu Turnuvası</h3>
+      <p>Ocak şampiyonları: Defne ve Arda</p>
+    </div>
+  </div>
+  <div class="carousel-item"> … </div>
+  <div class="carousel-item"> … </div>
+</div>`,band:{s:'carousel-item active'},vurgu:'.carousel-item.active',txt:'3) Her resim bir <code>carousel-item</code>; ilkine <code>active</code>. <code>carousel-caption</code>: başlık ve açıklama.'},
+ {code:`<a class="carousel-control-prev"
+   href="#galeri" data-slide="prev">
+  <span class="carousel-control-prev-icon">
+  </span>
+</a>
+<a class="carousel-control-next"
+   href="#galeri" data-slide="next">
+  <span class="carousel-control-next-icon">
+  </span>
+</a>`,hl:['a:data-slide','a:href'],vurgu:'.carousel-control-prev,.carousel-control-next',txt:'4) Önceki/sonraki düğmeleri: href galerinin id\'si. İşaretçilerle birlikte üç değiştirme noktası. Bas, dene.'}],{W:620,fs:20,galeri:true});
+add({t:'html',mod:MD,h:'Bir bakışta: data-* talimatları',html:`<div class="tblw"><table class="tbl"><tr><th>Öznitelik</th><th>Ne yapar?</th><th>Nerede?</th></tr>
+<tr><td><code>data-toggle</code></td><td>aç / kapat: collapse · dropdown · modal</td><td>a, button</td></tr>
+<tr><td><code>data-target</code></td><td>hedefin id'si: <code>"#menu"</code> (a'da href de olur)</td><td>button, li</td></tr>
+<tr><td><code>data-dismiss</code></td><td>kapat: alert · modal</td><td>× düğmesi</td></tr>
+<tr><td><code>data-ride</code></td><td>galeriyi kendiliğinden kaydır</td><td>carousel</td></tr>
+<tr><td><code>data-slide</code></td><td>prev (önceki) · next (sonraki)</td><td>galeri düğmeleri</td></tr>
+<tr><td><code>data-slide-to</code></td><td>şu sıradaki resme git (0, 1, 2…)</td><td>işaretçi li</td></tr></table>
+<div class="defnote">🕰️ Bootstrap 5'te hepsinin adına <code>bs-</code> eklendi: <code>data-bs-toggle</code>, <code>data-bs-target</code>…</div></div>`});
+
+/* ===== E. FORM VE İKON ===== */
+add({t:'sec',mod:ME,em:'📝',h:'E. Form sınıfları ve ikonlar',say:'form-group · form-control · form-check · Font Awesome — Kitap 4.4.3.14, 4.4.3.17 (s. 159–163)'});
+bs(ME,'form-group + form-control: düzgün kutular','<code>form-control</code> kutuyu tam genişlik ve yuvarlak köşeli yapar; <code>form-group</code> etiket-kutu çiftine alt boşluk verir. Önce sınıfsız hâline bak.',`<form>
+  <div class="form-group">
+    <label>Ad Soyad:</label>
+    <input type="text" class="form-control">
+  </div>
+  <div class="form-group">
+    <label>Tarih:</label>
+    <input type="date" class="form-control">
+  </div>
+</form>`,{W:520,fs:20,edit:true,off:' class="form-(group|control)"',note:'text, password, date, time, number, email, url, search, tel, color… hepsine uygulanır.'});
+bs(ME,'select ve textarea da form-control alır','Açılır liste ve çok satırlı kutu aynı sınıfla öbür kutulara benzer. <code>rows</code> satır sayısıdır (U3).',`<div class="form-group">
+  <label>Kişi sayısı:</label>
+  <select class="form-control">
+    <option>2 kişi</option>
+    <option>3–4 kişi</option>
+    <option>5–8 kişi</option>
+  </select>
+</div>
+<div class="form-group">
+  <label>Not:</label>
+  <textarea class="form-control" rows="3">
+  </textarea>
+</div>`,{W:520,fs:20,edit:true});
+bs(ME,'form-check: onay kutusu ve seçenek düğmesi','<code>form-check-inline</code> kutuları yan yana, <code>form-check</code> alt alta dizer. Aynı <code>name</code> = tek seçim (U3).',`<div class="form-check-inline">
+  <label class="form-check-label"><input
+   type="checkbox" class="form-check-input">
+   Pasta</label>
+</div>
+<div class="form-check-inline"> …Süsleme… </div>
+<div class="form-check">
+  <label class="form-check-label"><input
+   type="radio" class="form-check-input"
+   name="yer">Salon</label>
+</div>
+<div class="form-check"> …Bahçe… </div>`,{W:520,fs:22,prev:`<p><b>Doğum günü ekstraları:</b></p><div class="form-check-inline"><label class="form-check-label"><input type="checkbox" class="form-check-input">Pasta</label></div><div class="form-check-inline"><label class="form-check-label"><input type="checkbox" class="form-check-input">Süsleme</label></div><p style="margin-top:14px"><b>Masa yeri:</b></p><div class="form-check"><label class="form-check-label"><input type="radio" class="form-check-input" name="yer">Salon</label></div><div class="form-check"><label class="form-check-label"><input type="radio" class="form-check-input" name="yer">Bahçe</label></div>`,css:'body{padding:16px}input{transform:scale(1.3)}'});
+add({t:'html',mod:ME,h:'İkonlar: Font Awesome',html:`<div class="ikw"><div class="pane code"><div class="pane-h"><span>1) head içine bağlantı</span></div><pre>${hl2('<link rel="stylesheet"'+String.fromCharCode(10)+'      href="'+CDN_FA+'">')}</pre></div>
+<div class="pane code"><div class="pane-h"><span>2) body içinde: i etiketi + fa sınıfları</span></div><pre>${hl2('<i class="fa fa-home"></i>')}</pre></div>
+<div class="ik">${[['home','⌂'],['phone','☎'],['star','★'],['cloud','☁'],['heart','♥'],['car','🚗'],['file','🗎'],['bars','☰']].map(i=>'<div><span class="ig">'+i[1]+'</span><code>fa fa-'+i[0]+'</code></div>').join('')}</div>
+<div class="defnote">Onlarca kategoride yüzlerce ikon var; adlarına sitesinden bakılır. Sunum internetsiz olduğu için ikonlar benzer işaretlerle gösterildi.</div></div>`});
+bs(ME,'İkonları sayfada kullanmak','İkon yazının önüne konur, yazıyla aynı boyda ve renkte görünür. '+PLUS('MDN: aria-label')+' Yalnız ikondan oluşan düğmeye <code>aria-label</code> yaz: ekran okuyucu onu okur.',`<a href="#" class="btn btn-success">
+  <i class="fa fa-phone"></i> Bizi arayın</a>
+<p><i class="fa fa-home"></i>
+   Odunpazarı, Eskişehir</p>
+<p><i class="fa fa-star"></i>
+   <i class="fa fa-star"></i>
+   <i class="fa fa-star"></i> 4,8 puan</p>
+<button class="btn btn-dark"
+        aria-label="Menüyü aç">
+  <i class="fa fa-bars"></i></button>`,{W:520,fs:22,edit:true,css:'body{padding:16px}.btn{margin-bottom:12px}',try:'<code>fa-phone</code>\'u <code>fa-heart</code> yap; p\'ye <code>class="text-danger"</code> ver: ikon da renk değiştirir mi?'});
+add({t:'app',mod:ME,n:3,app:2,h:'🛠️ Uygulama 3 · Yayla Şenliği',goal:'Pokut Yayla Şenliği: kendiliğinden kayan galeri, ikonlu program, pencerede ulaşım bilgisi, kayıt formu.',time:'35–40 dakika',
+ know:[['carousel','galeri'],['modal','ulaşım'],['form-control','form'],['form-check','seçimler'],['fa','ikonlar']]});
+
+/* ===== F. GERÇEK HAYATTA ===== */
+add({t:'demo',mod:MR,h:'Zar & Pul tamamlandı',say:'Bütün bileşenler tek sayfada. Parça düğmeleriyle sayfayı gez; "Adları göster" ile hangi bileşen nerede, gör. Düğmelere basmayı dene.',build:'hepsi',cfg:'zp'});
+add({t:'demo',mod:MR,h:'🌐 Gerçek sitede: dizi-film izleme platformu',say:'İzleme sitelerinin ana sayfası bu bileşenlerden kurulur: menü çubuğu, vitrin galerisi, rozetli kartlar, kapatılabilir duyuru.',build:'hepsi',cfg:'perde'});
+add({t:'cards',mod:MR,cls:'sk',h:'🏢 Sektörde nasıl yapılıyor?',n:3,items:[
+ ['⚡','Önce hazır bileşen','Yönetim panelleri ve ilk denemeler hazır bileşenlerle günler içinde kurulur.'],
+ ['🎨','Kendi görünümü','Ekip renkleri ve köşeleri markasına göre değiştirir; iskelet ve sınıf adları aynı kalır.'],
+ ['♿','Erişilebilirlik testi','Menü ve pencereler klavyeyle ve ekran okuyucuyla denenir; aria öznitelikleri kontrol edilir.']]});
+add({t:'html',mod:MR,h:'🕰️ Kitapta Bootstrap 4, bugün Bootstrap 5',html:`<div class="tblw"><table class="tbl"><tr><th>Kitapta (4.6)</th><th>Bugün (5)</th></tr>
+<tr><td><code>data-toggle</code>, <code>data-target</code></td><td><code>data-bs-toggle</code>, <code>data-bs-target</code></td></tr>
+<tr><td><code>jumbotron</code></td><td>kaldırıldı: <code>p-5 bg-light rounded</code></td></tr>
+<tr><td><code>badge-success</code></td><td><code>badge bg-success</code></td></tr>
+<tr><td><code>btn-block</code></td><td>düğmeyi <code>d-grid</code> kutusuna almak</td></tr>
+<tr><td><code>close</code> + <code>&amp;times;</code></td><td><code>btn-close</code> (içi boş)</td></tr>
+<tr><td><code>form-group</code></td><td>kaldırıldı: <code>mb-3</code></td></tr></table>
+<div class="defnote">Bootstrap 5 jQuery istemez. Fikir aynı: iskelet + sınıf + data talimatı. Derste 4.6 ile devam ediyoruz.</div></div>`});
+add({t:'demo',mod:MR,h:'🤔 Karar ver: bu iş için hangi bileşen?',say:'Collapse, dropdown ve modal üçü de "gizle-göster" yapar; fark, içeriğin nerede açıldığıdır. Senaryoyu oku, bileşeni seç.',build:'karar'});
+
+/* ===== G. PEKİŞTİRME ===== */
+add({t:'list',mod:MP,cls:'bad',h:'⚠️ Sık hatalar (1): talimat ve hedef',items:[
+ ['❌','<code>data-target="kurallar"</code>: <code>#</code> yok, hedef bulunamaz. Hata mesajı da çıkmaz.'],
+ ['❌','<code>data-target="#Kurallar"</code> ama <code>id="kurallar"</code>: büyük-küçük harf farkı bile bağı koparır.'],
+ ['❌','Bootstrap\'in script dosyası bağlı değil: görünüm doğru, ama hiçbir şey açılmaz, × kapatmaz.'],
+ ['❌','İnternette bulunan Bootstrap 5 kodunu (<code>data-bs-toggle</code>) 4.6 sayfasına yapıştırmak.']]});
+add({t:'list',mod:MP,cls:'bad',h:'⚠️ Sık hatalar (2): iskelet',items:[
+ ['❌','Hiçbir <code>carousel-item</code>\'a <code>active</code> yazmamak: galeri bomboş görünür.'],
+ ['❌','<code>dropdown-menu</code>\'yü <code>nav-item dropdown</code> elemanının dışına yazmak: liste yanlış yerde açılır.'],
+ ['❌','<code>navbar-dark</code> yazıp <code>bg-dark</code>\'ı unutmak: beyaz zeminde açık renk yazı okunmaz.'],
+ ['❌','<code>modal-dialog</code> ya da <code>modal-content</code> katmanını atlamak: pencere kutusuz çıkar.']]});
+add({t:'ex',mod:MP,h:'✍️ Alıştırma (1): kitabın Sıra Sizde\'leri',items:[
+ {g:'1. Altı il kartı',t:'Altı turistik yer kartı: en küçük ekranda alt alta, küçük ve orta ekranda dört, geniş ve en geniş ekranda altı kart yan yana. Kartı saran div\'e hangi sınıflar yazılır?',h:'Dört kart: 12 ÷ 4. Altı kart: 12 ÷ 6.',c:'<div class="col-12 col-sm-3 col-lg-2">'},
+ {g:'2. Açılır listeli menü',t:'Kitaplar konulu bir sekmeli menüde "Roman" bağlantısı açılır liste olsun. İskeleti yaz.',h:'li\'ye dropdown, a\'ya dropdown-toggle ve talimat.',c:'<li class="nav-item dropdown">\n  <a class="nav-link dropdown-toggle"\n     data-toggle="dropdown" href="#">Roman</a>\n  <div class="dropdown-menu"> … </div>\n</li>'}]});
+add({t:'ex',mod:MP,h:'✍️ Alıştırma (2): form ve hata ayıklama',items:[
+ {g:'3. İletişim formu',t:'Ad, soyad, e-posta, adres, telefon ve öğrenim durumu alanları. Her alan için etiket ve hangi sınıflar?',h:'Adres çok satırlı, öğrenim açılır liste.',c:'Her alan: form-group içinde label + form-control\ninput: text, text, email, tel\ntextarea (adres) · select (öğrenim)'},
+ {g:'4. Neden açılmıyor?',t:'<code>&lt;button data-toggle="collapse" data-target="menu"&gt;</code> … <code>&lt;div id="Menu" class="collapse"&gt;</code>. İki hata bul.',h:'Hedefin başına ne gelir? Harfleri karşılaştır.',c:'1) data-target="#menu" (# eksik)\n2) id="menu" (büyük M farklı)'}]});
+add({t:'quiz',mod:MP,h:'📝 Kendini test et (1/3)',qs:[
+ {q:'Kapatılabilir uyarı kutusunda × düğmesine hangi öznitelik yazılır?',o:['data-dismiss="alert"','data-toggle="alert"','class="alert-dismissible"','data-target="#alert"'],c:0,a:'alert-dismissible kutuya yazılır ve düğmeye yer açar; kapatma talimatı düğmedeki data-dismiss="alert".'},
+ {q:'Her oyunun resmini, adını ve "Detaylar" düğmesini aynı kutuda göstermek için hangi bileşen kullanılır?',o:['card','jumbotron','badge','alert'],c:0,a:'card; card-img-top, card-body, card-title ve card-text ile.'}]});
+add({t:'quiz',mod:MP,h:'📝 Kendini test et (2/3)',qs:[
+ {q:'<code>navbar-expand-lg</code> sınıflı menü çubuğu <b>800 px</b> genişlikte nasıl görünür?',o:['Bağlantılar gizli, ☰ düğmesi görünür','Bağlantılar yan yana açık','Menü tamamen kaybolur','Bağlantılar alt alta, hep açık'],c:0,a:'lg = 992 px ve üstü açık. 800 < 992: bağlantılar collapse içinde gizli, ☰ görünür.'},
+ {q:'Galeride hiçbir resim görünmüyor. En olası neden hangisidir?',o:['Hiçbir carousel-item\'da active yok','carousel-caption eksik','data-ride yazılmamış','img etiketinde width yok'],c:0,a:'İlk görünecek öğe active sınıfıyla belirtilir; yoksa hepsi gizli kalır.'}]});
+add({t:'quiz',mod:MP,h:'📝 Kendini test et (3/3)',qs:[
+ {q:'Bootstrap düğmeleri için hangisi <b>yanlıştır</b>?',o:['btn sınıfı yalnız button etiketine verilebilir','btn-outline-* yalnız çerçeveli düğme yapar','disabled öznitelikle, active sınıfla verilir','btn-lg büyük, btn-sm küçük düğme yapar'],c:0,a:'btn; button, input ve a etiketlerine verilebilir.'}]});
+add({t:'app',mod:MP,n:4,app:3,h:'🏁 Mini proje · Robotik Takımı',goal:'Demir Pençe takımının ana sayfası: sabit menü, vitrin, duyuru, üye kartları, açılır teknik bilgi, sponsor penceresi.',time:'40 dakika + evde tamamlama',
+ know:[['navbar · fixed-top','menü'],['jumbotron · alert','vitrin'],['card · badge','üyeler'],['collapse','teknik'],['modal + form','sponsor'],['fa','ikonlar']]});
+
+/* ===== KAPANIŞ ===== */
+add({t:'html',mod:MK,h:'🧭 Özet şeması',html:`<div class="ozet">
+<div class="oz o1"><h4>🧱 İçerik kutuları</h4><span><code>jumbotron</code> vitrin</span><span><code>alert-*</code> · <code>alert-dismissible</code></span><span><code>btn btn-*</code> · outline · lg · sm · block</span><span><code>badge-*</code> · <code>badge-pill</code> · <code>card</code></span></div>
+<div class="oz o2"><h4>🧭 Gezinme</h4><span><code>collapse</code> + hedef id</span><span><code>nav nav-tabs</code> · <code>nav-item</code> · <code>nav-link</code></span><span><code>dropdown</code> · <code>dropdown-menu</code></span><span><code>navbar-expand-md</code> · toggler · <code>fixed-top</code></span></div>
+<div class="oz o3"><h4>🪟 Pencere, galeri, form</h4><span><code>modal</code> › dialog › content</span><span><code>carousel</code>: indicators · inner · item active</span><span><code>form-group</code> · <code>form-control</code> · <code>form-check</code></span><span><code>&lt;i class="fa fa-…"&gt;</code></span></div>
+</div><div class="hintbox nb">🔌 Hareketli her parçada bağ aynı: <code>data-toggle</code> ne yapılacağını, <code>data-target="#id"</code> kime yapılacağını söyler.</div>`});
+add({t:'html',mod:MK,h:'📖 Sözlük',html:`<div class="sozluk">
+<div><b>component</b>bileşen, hazır arayüz parçası</div>
+<div><b>jumbotron</b>dev ekran: vitrin kutusu</div>
+<div><b>alert</b>uyarı mesajı</div>
+<div><b>dismissible</b>kapatılabilir</div>
+<div><b>badge · pill</b>rozet · hap biçimli</div>
+<div><b>outline</b>yalnız çerçeveli</div>
+<div><b>collapse</b>katlanmak, açılır kutu</div>
+<div><b>dropdown</b>açılır liste</div>
+<div><b>toggler</b>aç-kapa düğmesi (☰)</div>
+<div><b>modal</b>sayfanın üstünde açılan pencere</div>
+<div><b>carousel · caption</b>atlıkarınca galerisi · alt yazı</div>
+<div><b>indicator</b>işaretçi çizgi</div></div>`});
+add({t:'html',mod:MK,h:'📚 Kaynaklar ve gelecek ünite',html:`<div class="kapanis"><div class="kc"><h4>Kaynaklar</h4><span>Ders kitabı: Web Tabanlı Uygulama Geliştirme 11, s. 154–163</span><span>Bootstrap 4.6 belgeleri: Components (Alerts, Buttons, Badge, Card, Collapse, Navs, Dropdowns, Navbar, Forms, Carousel, Modal)</span><span>MDN Web Docs: aria-label</span><span>Font Awesome 5 ikon listesi</span></div>
+<div class="kc nx"><h4>Ünite sonu ve U5: JavaScript</h4><span>Kitabın ünite sonu görevi: ilgi alanına göre <b>en az yedi sayfalık, her ekrana uyumlu</b> bir site tasarla ve tanıt (s. 163). Ölçme ve Değerlendirme soruları s. 164'te.</span><span>Bu sunumda açılan-kapanan her şeyi Bootstrap'in JS dosyası yaptı. U5'te o işi yapan JavaScript kodunu <b>kendin</b> yazacaksın.</span></div></div>`});
+
+/* ---------- etkileşimli bileşenler ---------- */
+function adimci(b,n,cb,ilk){
+  let i=ilk||0;
+  const c=ctl('<button class="btn" data-a="b">⟲ Baştan</button><button class="btn" data-a="p">&larr; Geri</button><button class="btn pri" data-a="n">İleri &rarr;</button><span class="adno"></span>');b.appendChild(c);
+  const draw=()=>{$('.adno',c).textContent='Adım '+(i+1)+' / '+n;cb(i)};
+  c.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const a=t.dataset.a;i=a==='b'?0:Math.max(0,Math.min(n-1,i+(a==='n'?1:-1)));draw()});
+  return {draw:draw,go:k=>{i=k;draw()}};
+}
+function segc(vals,on,cls){return '<div class="seg '+(cls||'')+'">'+vals.map((v,i)=>'<button data-i="'+i+'"'+(i===on?' class="on"':'')+'>'+v+'</button>').join('')+'</div>'}
+function segBind(c,sel,f){$$(sel+' button',c).forEach(x=>x.onclick=()=>{$$(sel+' button',c).forEach(y=>y.classList.toggle('on',y===x));f(+x.dataset.i)})}
+function codeBox(name){const d=document.createElement('div');d.className='pane code';d.innerHTML='<div class="pane-h"><span>'+name+'</span></div><pre></pre>';return {el:d,set:t=>{$('pre',d).innerHTML=hlCSS(t)}}}
+function kolon(g,lbl,cls){const c=document.createElement('div');c.className='col';c.innerHTML='<span class="lbl '+(cls||'neu')+'">'+lbl+'</span>';g.appendChild(c);return c}
+
+/* ---------- U4 S8 · etkileşimli gösterimler ---------- */
+/* adım adım kurma: önizlemede gösterilecek hazır sayfalar */
+const ARKA='<div class="container" style="padding-top:14px"><h3>Oyunlarımız</h3><p>Kervan Yolu · Kule Muhafızları · Kelime Avcısı</p><button class="btn btn-primary">Oyun detayı</button></div>';
+const PREVS={
+ full:ZP_NAV+'<div style="padding:14px"><h4>Bu hafta</h4><p>Cuma 20.00 · Kervan Yolu turnuvası</p></div>',
+ fixed:ZP_NAV.replace('navbar-dark">','navbar-dark fixed-top">')+'<div style="padding:72px 14px 0"><h4>Bu hafta</h4><p>Cuma 20.00 · Kervan Yolu turnuvası</p><p>Perşembe 19.00 · Aile gecesi</p><p>Pazar 14.00 · Çocuk atölyesi</p></div>',
+ m1:ARKA+'<div class="modal show"><div class="modal-dialog"><div class="modal-content" style="min-height:140px;display:flex;align-items:center;justify-content:center;color:#868e96;font-size:1.6rem">…</div></div></div>',
+ m2:ARKA+'<div class="modal show"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><h4 class="modal-title">Kule Muhafızları</h4><button type="button" class="close" data-dismiss="modal">&times;</button></div><div style="padding:1rem;color:#868e96;font-size:1.6rem">…</div></div></div></div>',
+ m3:ARKA+ZP_MODAL.replace('class="modal"','class="modal show"'),
+ m4:ARKA.replace('<button class="btn btn-primary">','<button class="btn btn-primary" data-toggle="modal" data-target="#oyunDetay">')+ZP_MODAL
+};
+function bilesenOniz(st,s){
+ if(s.galeri)return ZP_GALERI;
+ if(st.prev&&PREVS[st.prev])return PREVS[st.prev];
+ return st.code.replace(/…/g,'');
+}
+const DEMOS={
+ istek(b){
+  const L=[['📱','Telefonda katlanan menü','medya sorgusu + JS','navbar'],['📢','Kapatılabilir duyuru','kutu stili + JS','alert'],['🃏','Resimli oyun kutuları','kenarlık, köşe, boşluk','card'],
+   ['🪟','Açılan oyun penceresi','örtü, konum, z-index, JS','modal'],['🖼️','Kayan fotoğraflar','konum, geçiş, zamanlayıcı JS','carousel'],['📝','Düzgün form','genişlik, kenarlık, odak','form-control']];
+  const g=document.createElement('div');g.className='istek';b.appendChild(g);
+  g.innerHTML=L.map(x=>'<button><span class="ie">'+x[0]+'</span><b>'+x[1]+'</b><span class="ic">Elle: '+x[2]+'</span><span class="ib">Bootstrap: '+x[3]+'</span></button>').join('');
+  $$('button',g).forEach(x=>x.onclick=()=>x.classList.toggle('on'));
+  b.insertAdjacentHTML('beforeend','<div class="hintbox nb">JavaScript\'i henüz bilmiyoruz (U5). Bootstrap bu işleri hazır getirir: doğru <b>iskelet</b> + <b>sınıf adı</b> + gerekiyorsa bir <b>talimat</b>.</div>');
+ },
+ bscr(b,s){
+  let code=s.code,off=false;
+  const o={fs:s.fs||20,css:s.css,zp:s.zp};
+  let e=null;
+  if(s.off){const c=ctl(segc(['Sınıfsız','Sınıflı'],1));b.appendChild(c);segBind(c,'.seg',i=>{off=!i;p.set(off?code.replace(new RegExp(s.off,'g'),''):code);upd()})}
+  if(s.wsec){const c=ctl(segc(s.wsec.map(w=>w[0]),s.wsec.findIndex(w=>w[1]===s.W)));b.appendChild(c);segBind(c,'.seg',i=>e.setW(s.wsec[i][1]))}
+  const cr=document.createElement('div');cr.className='cr';b.appendChild(cr);
+  const L=document.createElement('div');L.className='col';cr.appendChild(L);
+  const p=mkPane(code,{name:'HTML',edit:s.edit,hl:s.hl});L.appendChild(p.el);
+  if(s.note){const n=document.createElement('div');n.className='balloon';n.innerHTML=s.note;L.appendChild(n)}
+  const R=document.createElement('div');R.className='col';cr.appendChild(R);
+  e=ekran(R,{W:s.W||560,maxW:s.wsec?Math.max.apply(null,s.wsec.map(w=>w[1])):0,url:s.url||'zarvepul.com',doc:''});
+  const src=()=>{let h=(s.prev&&code===s.code)?s.prev:code;if(off)h=h.replace(new RegExp(s.off,'g'),'');return h};
+  const upd=()=>e.setDoc(bsDoc(src(),o));
+  p.onChange(v=>{code=v;upd()});upd();
+  if(s.try)b.insertAdjacentHTML('beforeend','<div class="try">🧪 <b>Dene:</b> '+s.try+'</div>');
+ },
+ btnkur(b){
+  const R=BS_RENK.map(r=>r[0]);
+  const st={r:2,s:0,z:1,d:0,bl:0};
+  const w=document.createElement('div');w.className='bk';b.appendChild(w);
+  const sol=document.createElement('div');sol.className='ayar';w.appendChild(sol);
+  const sat=(ad,html)=>{const d=document.createElement('div');d.className='sat';d.innerHTML='<span>'+ad+'</span>'+html;sol.appendChild(d);return d};
+  const rk=sat('1. Renk','<div class="seg rk">'+BS_RENK.map((r,i)=>'<button data-i="'+i+'"'+(i===st.r?' class="on"':'')+'><i style="background:'+r[1]+'"></i>'+r[0]+'</button>').join('')+'</div>');
+  const s2=sat('2. Dolgu',segc(['dolu','yalnız çerçeve (outline)'],0));
+  const s3=sat('3. Boyut',segc(['büyük (lg)','normal','küçük (sm)'],1));
+  const s4=sat('4. Durum',segc(['normal','active','disabled'],0));
+  const s5=sat('5. Genişlik',segc(['içeriği kadar','boydan boya (block)'],0));
+  const sag=document.createElement('div');sag.className='sag';w.appendChild(sag);
+  const p=mkPane('<button type="button" class="\n  btn\n  btn-success\n">Masa ayırt</button>',{name:'HTML'});sag.appendChild(p.el);
+  const e=ekran(sag,{W:520,url:'zarvepul.com',doc:''});
+  const hb=document.createElement('div');hb.className='hintbox';b.appendChild(hb);
+  const draw=()=>{
+   const L=['btn','btn-'+(st.s?'outline-':'')+R[st.r]];if(st.z!==1)L.push(st.z?'btn-sm':'btn-lg');if(st.d===1)L.push('active');if(st.bl)L.push('btn-block');
+   p.set('<button type="button" class="\n  '+L.join('\n  ')+'\n"'+(st.d===2?' disabled':'')+'>Masa ayırt</button>');
+   e.setDoc(bsDoc('<p>Sonuç:</p><button type="button" class="'+L.join(' ')+'"'+(st.d===2?' disabled':'')+'>Masa ayırt</button><p style="margin-top:16px">Karşılaştır: <button class="btn btn-primary">Normal düğme</button></p>',{fs:22,css:'body{padding:16px}'}));
+   hb.innerHTML=(st.s?'<code>btn-outline-'+R[st.r]+'</code>: yalnız çerçeve ve yazı renkli; üstüne gelince dolar. ':'<code>btn-'+R[st.r]+'</code>: dolu düğme. ')+(st.d===2?'<code>disabled</code> sınıf değil <b>öznitelik</b>: düğme tıklanmaz. ':st.d===1?'<code>active</code>: basılı görünüm. ':'')+(st.bl?'<code>btn-block</code>: kapsayıcının tamamı kadar geniş.':'');
+  };
+  segBind(rk,'.seg',i=>{st.r=i;draw()});segBind(s2,'.seg',i=>{st.s=i;draw()});segBind(s3,'.seg',i=>{st.z=i;draw()});segBind(s4,'.seg',i=>{st.d=i;draw()});segBind(s5,'.seg',i=>{st.bl=i;draw()});
+  draw();
+ },
+ alertler(b){
+  const M={primary:'Yeni oyunlar rafta: 12 kutu oyunu eklendi.',secondary:'Kafe pazartesi günleri kapalıdır.',success:'Rezervasyonunuz alındı. Cuma 20.00\'de görüşmek üzere!',info:'Masalarımız 4 ve 6 kişiliktir.',warning:'Cumartesi masalar dolu olabilir.',danger:'Eksik oyun parçası için 50 ₺ ücret alınır.',light:'Wi-Fi şifresi kasada yazılıdır.',dark:'Gece turnuvası 22.00\'de başlar.'};
+  const w=document.createElement('div');w.className='duo';b.appendChild(w);
+  const sol=document.createElement('div');sol.className='col';w.appendChild(sol);
+  sol.innerHTML='<div class="pal8">'+BS_RENK.map(r=>'<button data-r="'+r[0]+'" style="background:'+r[5]+';color:'+r[4]+';border-color:'+r[2]+'">alert-'+r[0]+'</button>').join('')+'</div>';
+  const p=mkPane('<div class="alert alert-warning">\n  '+M.warning+'\n</div>',{name:'HTML'});sol.appendChild(p.el);
+  const sag=document.createElement('div');sag.className='col';w.appendChild(sag);
+  const e=ekran(sag,{W:520,url:'zarvepul.com',doc:''});
+  const sec=n=>{$$('.pal8 button',sol).forEach(x=>x.classList.toggle('on',x.dataset.r===n));
+   p.set('<div class="alert alert-'+n+'">\n  '+M[n]+'\n</div>');
+   e.setDoc(bsDoc('<h4>Zar & Pul</h4><div class="alert alert-'+n+'"><strong>Not:</strong> '+M[n]+'</div><p>Sekiz rengin hepsi aynı yapıdadır: <b>alert</b> + <b>alert-renk</b>.</p>',{fs:22,css:'body{padding:16px}'}))};
+  $$('.pal8 button',sol).forEach(x=>x.onclick=()=>sec(x.dataset.r));sec('warning');
+ },
+ adimkur(b,s){
+  const n=s.steps.length;let e=null;
+  if(s.wsec){const c=ctl(segc(s.wsec.map(w=>w[0]),0));b.appendChild(c);segBind(c,'.seg',i=>e.setW(s.wsec[i][1]))}
+  const cr=document.createElement('div');cr.className='cr';b.appendChild(cr);
+  const L=document.createElement('div');L.className='col';cr.appendChild(L);
+  const p=mkPane(s.steps[0].code,{name:'HTML'});L.appendChild(p.el);
+  const bl=document.createElement('div');bl.className='balloon';L.appendChild(bl);
+  const R=document.createElement('div');R.className='col';cr.appendChild(R);
+  e=ekran(R,{W:s.W||560,url:s.url||'zarvepul.com',doc:''});
+  const css=(s.css||'')+(s.navbar||s.modal?'body{padding:0}':'');
+  adimci(b,n,i=>{const st=s.steps[i];
+   p.set(st.code,st.hl||[]);
+   const pre=$('pre',p.el);if(st.band){const B=[].concat(st.band),Ls=st.code.split('\n');const idx=[];B.forEach(x=>{const a=Ls.findIndex(l=>new RegExp(x.s).test(l));if(a<0)return;let z=a;if(x.e){for(let j=a+1;j<Ls.length;j++)if(new RegExp(x.e).test(Ls[j])){z=j;break}}for(let k=a;k<=z;k++)idx.push(k)});
+    pre.innerHTML=hl2(st.code).split('\n').map((l,k)=>idx.includes(k)?'<span class="reg" style="display:block">'+(l||' ')+'</span>':l+'\n').join('');(st.hl||[]).forEach(k=>$$('.tk[data-k="'+k+'"]',pre).forEach(x=>x.classList.add('hot')))}
+   bl.innerHTML=st.txt;
+   const v=st.vurgu?st.vurgu+'{outline:4px solid #f59e0b!important;outline-offset:-4px;box-shadow:0 0 0 4px #f59e0b88!important}':'';
+   e.setDoc(bsDoc(bilesenOniz(st,s),{fs:s.fs||20,css:css+v,zp:s.galeri?false:undefined}))}).draw();
+ },
+ navgen(b){
+  const W0=420;
+  const ct=ctl('<label>Pencere: <input type="range" min="340" max="1100" step="10" value="'+W0+'" class="rw"> <b class="vw"></b></label>'+segc(['📱 375','📟 600','💻 800','🖥️ 1100'],0));b.appendChild(ct);
+  const e=ekran(b,{W:W0,maxW:1100,url:'zarvepul.com',doc:bsDoc(PREVS.full,{fs:18,css:'body{padding:0}'})});
+  const hb=document.createElement('div');hb.className='hintbox';b.appendChild(hb);
+  const rw=$('.rw',ct),vw=$('.vw',ct);
+  const set=W=>{rw.value=W;vw.textContent=W+' px';e.setW(W);
+   hb.innerHTML=W<768?'📱 <b>'+W+' px &lt; 768</b>: bağlantılar <code>collapse</code> kutusunda gizli, <b>☰</b> (navbar-toggler) görünür. ☰\'a basınca alt alta açılır.':'💻 <b>'+W+' px ≥ 768</b>: <code>navbar-expand-md</code> çalışıyor. Bağlantılar yan yana, ☰ gizli. "Oyunlar"a bas.'};
+  rw.oninput=()=>set(+rw.value);
+  segBind(ct,'.seg',i=>set([375,600,800,1100][i]));set(375);
+ },
+ hepsi(b,s){
+  const P=s.cfg==='perde'?PERDE:ZP_PARCA;let i=0,lab=s.cfg==='perde';
+  const ct=ctl((P.length>1?segc(P.map(x=>x.ad),0)+' ':'')+'<label><input type="checkbox" class="lb"'+(lab?' checked':'')+'> Bileşen adlarını göster</label>');b.appendChild(ct);
+  const e=ekran(b,{W:1280,url:s.cfg==='perde'?'perde.tv':'zarvepul.com',doc:''});
+  const upd=()=>e.setDoc(bsDoc(P[i].html,{fs:20,css:P[i].css+(lab?ETIKET_CSS:''),zp:true}));
+  if(P.length>1)segBind(ct,'.seg',k=>{i=k;upd()});
+  $('.lb',ct).onchange=x=>{lab=x.target.checked;upd()};upd();
+ },
+ karar(b){
+  const SC=[['SSS sayfasında her sorunun cevabı, soruya tıklanınca hemen altında açılsın.','collapse','Cevap sayfanın içinde, sorunun altında açılıyor: collapse.'],
+   ['Menüdeki "Oyunlar" bağlantısının altında kategoriler listelensin.','dropdown','Seçenekler bir bağlantının altında küçük bir listede: dropdown.'],
+   ['"Sepete ekle"den önce ürünün ayrıntıları sayfanın üstünde bir pencerede görünsün.','modal','Sayfa kararır, üstünde pencere açılır: modal (kitabın e-ticaret örneği).'],
+   ['Ana sayfada üç turnuva fotoğrafı sırayla, kendiliğinden kaysın.','carousel','Sırayla değişen resimler: carousel + data-ride.'],
+   ['Rezervasyon tamamlanınca yeşil bir "Rezervasyonunuz alındı" mesajı çıksın; kullanıcı kapatabilsin.','alert','Renkli mesaj kutusu: alert-success + alert-dismissible.'],
+   ['Ziyaretçiye sayfadan ayrılmadan bir memnuniyet anketi sorusu sorulsun.','modal','Kullanıcıdan bilgi isteyen pencere: modal (kitabın anket örneği).']];
+  const O=['collapse','dropdown','modal','carousel','alert'];let i=0;
+  const k=document.createElement('div');k.className='kr';b.appendChild(k);
+  k.innerHTML='<div class="sn"></div><div class="sc">'+O.map(o=>'<button>'+o+'</button>').join('')+'</div><div class="cv"></div><button class="btn pri nx">Sonraki senaryo →</button>';
+  const sn=$('.sn',k),cv=$('.cv',k);
+  const draw=()=>{sn.innerHTML='<b>'+(i+1)+' / '+SC.length+'</b> · '+SC[i][0];cv.textContent='';$$('.sc button',k).forEach(x=>x.classList.remove('okb','nob'))};
+  $$('.sc button',k).forEach(x=>x.onclick=()=>{const ok=x.textContent===SC[i][1];$$('.sc button',k).forEach(y=>y.classList.toggle('okb',y.textContent===SC[i][1]));if(!ok)x.classList.add('nob');cv.innerHTML=(ok?'✅ ':'❌ ')+SC[i][2]});
+  $('.nx',k).onclick=()=>{i=(i+1)%SC.length;draw()};draw();
+ }
+};
+
+
+/* ---------- slaytları oluştur ---------- */
+const stage=$('#stage');
+S.forEach((s,idx)=>{
+  const el=document.createElement('section');el.className='slide '+(s.t==='hero'?'hero':s.t==='sec'?'sec':s.t==='app'?'app':'')+(s.t==='csite'||s.t==='app'?' sitesl':'')+' t-'+s.t;
+  el.dataset.title=(s.h||'').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');el.dataset.mod=s.mod;
+  let h='<span class="mod">'+esc(s.mod)+'</span>';
+  if(s.t==='sec')h+='<div class="big">'+s.em+'</div>';
+  h+='<h2 class="h">'+s.h+'</h2>';
+  if(s.say)h+='<p class="say">'+s.say+'</p>';
+  if(s.bn)h+='<p class="bn">'+s.bn+'</p>';
+  el.innerHTML=h;
+  const body=document.createElement('div');body.className='body';
+  el.appendChild(body);if(s.t==='hero'||s.t==='sec')body.style.display='none';
+  s.el=el;s.body=body;s.built=false;
+  stage.appendChild(el);
+});
+const EKFILE='ek-uygulamalar.html';
+function buildSlide(s){
+  if(s.built)return;s.built=true;const b=s.body;
+  if(s.t==='cards'){b.innerHTML='<div class="cards" style="--n:'+Math.min(s.n,3)+'">'+s.items.map(i=>'<div class="card"><div class="em">'+i[0]+'</div><b>'+i[1]+'</b><span>'+i[2]+'</span></div>').join('')+'</div>'}
+  else if(s.t==='list'){b.innerHTML='<div class="list '+(s.cls||'')+'">'+s.items.map(i=>'<div class="it"><span class="em">'+i[0]+'</span><span>'+i[1]+'</span></div>').join('')+'</div>'}
+  else if(s.t==='html'){b.innerHTML=s.html}
+  else if(s.t==='cr'){
+    codeRes(b,s.code,{hl:s.hl,note:s.note,css:s.css||'raw',run:s.run,fs:s.fs||3,band:s.band,edit:s.edit,off:s.off});
+    if(s.try)b.insertAdjacentHTML('beforeend','<div class="try">🧪 <b>Dene:</b> '+s.try+'</div>');
+  }
+  else if(s.t==='quiz'){
+    b.innerHTML='<div class="qz n'+s.qs.length+'">'+s.qs.map((q,k)=>'<div class="qc" data-q="'+k+'"><div class="qq">'+q.q+'</div><div class="qo">'+q.o.map((o,j)=>'<button class="qb" data-j="'+j+'"><b>'+'ABCD'[j]+'</b> '+(/<code>/.test(o)?o:esc(o))+'</button>').join('')+'</div><div class="qa"></div></div>').join('')+'</div>';
+    b.addEventListener('click',e=>{const t=e.target.closest('.qb');if(!t)return;const c=t.closest('.qc'),q=s.qs[+c.dataset.q];
+      $$('.qb',c).forEach(x=>{x.classList.remove('okb','nob');if(+x.dataset.j===q.c)x.classList.add('okb')});
+      const ok=+t.dataset.j===q.c;if(!ok)t.classList.add('nob');
+      $('.qa',c).innerHTML=(ok?'✅ Doğru. ':'❌ Doğru cevap '+'ABCD'[q.c]+'. ')+q.a});
+  }
+  else if(s.t==='app'){
+    const a=APPS[s.app];
+    b.innerHTML='<div class="appbox"><div class="c1"><div class="c"><h3>🎯 Senaryo</h3><p>'+s.goal+'</p></div><div class="c"><h3>✅ Bitti sayılması için</h3><ul>'+a.olcut.slice(0,4).map(x=>'<li>'+x+'</li>').join('')+'<li>… tamamı ('+a.olcut.length+' madde) ek dosyada</li>'+'</ul></div></div><div class="c2"><div class="c knw"><h3>🧰 Kullanacakların · ⏱️ '+s.time+'</h3><div class="kn">'+s.know.map(k=>'<span><code>'+esc(k[0])+'</code> '+k[1]+'</span>').join('')+'</div></div><div class="appprev"></div></div></div><a class="appbtn" target="_blank" rel="noopener" href="'+EKFILE+'#uygulama-'+s.n+'">Ek uygulamalar dosyasında aç &rarr; '+s.n+'. sekme</a>';
+    const mk=mkFrame(ckDoc(a.css+(a.onizCss||''),a.govde),1000,'Hedef sayfa (küçük önizleme)');
+    mk.ready=()=>{};
+    $('.appprev',b).appendChild(mk.el);mk.fit();
+  }
+  else if(s.t==='ex'){
+    b.innerHTML='<div class="exl">'+s.items.map(x=>'<div class="exr"><span class="exg">'+x.g+'</span><div class="ext">'+x.t+'</div><details><summary>💡 İpucu</summary><div class="exh">'+x.h+'</div></details><details><summary>✅ Çözümü göster</summary><pre class="exs">'+esc(x.c)+'</pre></details></div>').join('')+'</div>';
+  }
+  else if(s.t==='cmp'){
+    const g=document.createElement('div');g.className='cr';b.appendChild(g);
+    [s.a,s.b].forEach(x=>{
+      const col=document.createElement('div');col.className='col';
+      col.innerHTML='<span class="lbl '+x.cls+'">'+(x.cls==='bad'?'✗ ':x.cls==='good'?'✓ ':'')+x.lbl+'</span>';
+      col.appendChild(mkPane(x.code,{name:x.name||'Kod',lang:x.lang}).el);
+      if(s.run!==false){const r=mkRes(x.code,{css:x.css||s.css||'raw',fs:4});col.appendChild(r.el)}
+      g.appendChild(col);
+    });
+  }
+  else if(s.t==='csite')buildCSite(b,s);
+  else if(s.t==='demo'){DEMOS[s.build](b,s)}
+}
+
+/* ---------- gezinme ---------- */
+
+/* ---------- gezinme ---------- */
+let cur=0;
+const KEY='web-u4s8-son-slayt-v1';
+function buildMenu(){
+  const m=$('#menu');m.innerHTML='';let last='';
+  S.forEach((s,i)=>{if(s.mod!==last){last=s.mod;m.insertAdjacentHTML('beforeend','<div class="mh">'+esc(last)+'</div>')}
+    const b=document.createElement('button');b.className='mi'+(i===cur?' cur':'');b.innerHTML='<span class="n">'+(i+1)+'</span><span>'+esc(S[i].el.dataset.title)+'</span>';
+    b.onclick=()=>{go(i);m.classList.remove('open')};m.appendChild(b)});
+}
+function go(i){
+  i=Math.max(0,Math.min(S.length-1,i));
+  clearTimers();
+  S.forEach((s,k)=>{s.el.classList.toggle('active',k===i);s.el.classList.toggle('past',k<i)});
+  cur=i;buildSlide(S[i]);if(S[i+1])setTimeout(()=>buildSlide(S[i+1]),400);
+  $('#counter').textContent=(i+1)+' / '+S.length;
+  $('#prog').style.width=((i+1)/S.length*100)+'%';
+  $('#prev').disabled=i===0;$('#next').disabled=i===S.length-1;
+  document.title='U4 S8 · '+S[i].el.dataset.title;
+  try{localStorage.setItem(KEY,String(i))}catch(e){}
+  $$('.mi').forEach((x,k)=>x.classList.toggle('cur',k===i));
+}
+$('#next').onclick=()=>go(cur+1);$('#prev').onclick=()=>go(cur-1);
+$('#bMenu').onclick=()=>$('#menu').classList.toggle('open');
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea,select'))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ')go(cur+1);
+  else if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(S.length-1);
+  else if(e.key==='m'||e.key==='M')$('#bMenu').click();
+  else if(e.key==='t'||e.key==='T')$('#bTheme').click();
+  else if(e.key==='Escape')$('#menu').classList.remove('open');
+});
+let tx=null;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;
+  if(e.target.closest('textarea,input,iframe,pre,.mediabox,.tree,.drawer,.mockwrap'))return;if(Math.abs(dx)>70)go(cur+(dx<0?1:-1))},{passive:true});
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('web-tema',t)}catch(e){}}
+let th=null;try{th=localStorage.getItem('web-tema')}catch(e){}
+if(!th)th=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+setTheme(th);
+$('#bTheme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+buildMenu();
+let start=0;try{start=parseInt(localStorage.getItem(KEY)||'0',10)||0}catch(e){}
+go(start);
+window.__S=S;
+
+</script>
+</body>

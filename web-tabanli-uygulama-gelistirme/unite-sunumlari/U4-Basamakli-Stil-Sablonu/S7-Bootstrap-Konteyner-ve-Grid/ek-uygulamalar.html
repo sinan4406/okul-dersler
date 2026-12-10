@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U4 S7 · Ek Uygulamalar (Bootstrap: Bağlantı, Konteyner ve Grid)</title>
+<style>
+:root{--bg:#f4f5fb;--panel:#fff;--text:#14183a;--muted:#5d6385;--line:#dfe3f3;--accent:#6d4aff;--ok:#10955a;--code:#12122b;--codet:#e9ebff}
+:root[data-theme=dark]{--bg:#12132a;--panel:#1c1e3b;--text:#eef0ff;--muted:#a3a8d0;--line:#34376a;--accent:#9b82ff;--ok:#3ddc97}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,"Segoe UI",Arial,sans-serif}
+header.top{background:linear-gradient(135deg,#6d4aff,#a14bff);color:#fff;padding:18px 16px}
+header.top h1{margin:0;font-size:1.4rem}header.top p{margin:4px 0 0;opacity:.9}
+.wrap{max-width:1500px;margin:0 auto;padding:16px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tabs button,.btn{border:2px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.card h2{margin:0 0 6px;font-size:1.15rem}
+.weeks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.weeks span{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent);border-radius:99px;padding:2px 10px;font-size:.82rem;font-weight:700}
+ol.steps{margin:6px 0 0;padding-left:22px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:14px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.pane.prev{order:-1}.codepane{position:static!important}}
+.codepane{position:sticky;top:8px}
+.pv{overflow:hidden;background:#fff;width:100%}
+.pv iframe{transform-origin:0 0;display:block;max-width:none}
+.hh{margin:6px 0 8px;font-size:1.1rem}
+.pane{border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel);display:flex;flex-direction:column}
+.pane-h{display:flex;justify-content:space-between;align-items:center;gap:8px;background:color-mix(in srgb,var(--accent) 8%,var(--panel));padding:6px 12px;font-weight:800;font-size:.85rem;border-bottom:2px solid var(--line)}
+.pane-h .btn{padding:2px 10px;font-size:.8rem}
+.cw{position:relative;height:460px;overflow:hidden;background:var(--code)}
+.cw textarea{position:absolute;inset:0;width:100%;height:100%;border:0;outline:0;resize:none;background:transparent;color:var(--codet);font:14px/21px ui-monospace,Consolas,monospace;padding:10px;tab-size:2;white-space:pre;overflow:auto}
+.ov{position:absolute;left:0;right:0;top:0;pointer-events:none}
+.ov div{position:absolute;left:0;right:0}
+.ov .gr{background:rgba(16,185,129,.13);border-left:4px solid #10b981}
+.ov .fl{background:rgba(16,185,129,.35);border-left:4px solid #10b981;animation:flf 3s ease-out forwards}
+@keyframes flf{0%,40%{opacity:1}100%{opacity:0}}
+.ov .bd{background:rgba(245,158,11,.28);border-left:4px solid #f59e0b}
+.info{padding:6px 12px;font-size:.85rem;background:color-mix(in srgb,#f59e0b 12%,var(--panel));border-bottom:2px solid var(--line);min-height:2.4em}
+.info code{background:#f59e0b;color:#1a1200;border-radius:6px;padding:0 6px;font-weight:800}
+.grid.hc{grid-template-columns:1fr}.grid.hc .codepane{display:none}
+iframe{border:0;background:#fff}
+.leg i{display:inline-block;width:1.6em;height:.9em;vertical-align:middle;border-radius:3px;margin:0 .3em}
+ul.chk{list-style:none;margin:0;padding:8px 12px}
+ul.chk li{padding:3px 0;font-size:.92rem}
+ul.chk li::before{content:"\25CB  ";color:var(--muted)}
+ul.chk li.ok::before{content:"\2714  ";color:var(--ok);font-weight:800}
+ul.chk li.ok{color:var(--ok)}
+ul.chk small{color:var(--muted)}
+.note{color:var(--muted);font-size:.9rem}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.card.hata{border-color:#f59e0b}.card.ek{border-color:#10b981}
+ul.chk label{cursor:pointer;display:flex;gap:8px;align-items:flex-start}
+ul.chk input{margin-top:.3em}
+ul.chk li::before{content:""}
+ul.chk li.ok{color:var(--ok)}
+.card ul{margin:6px 0 0;padding-left:20px}
+.card ul.chk{padding-left:0}
+.ov .rb{background:rgba(37,99,235,.2);border-left:4px solid #2563eb}
+.gw{display:inline-flex;gap:4px;margin-left:8px;flex-wrap:wrap}.gw .btn{padding:1px 8px;font-size:.78rem}.gw .btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap" style="padding:0 16px">
+    <h1>U4 S7 · Ek Uygulamalar (Bootstrap: Bağlantı, Konteyner ve Grid)</h1>
+    <p>Bitmiş siteyi incele, sonra aynısını kendi editöründe (VS Code) baştan yaz. CSS kuralına tıklayınca hangi elemanların etkilendiğini görürsün.</p>
+  </div>
+</header>
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+    <div class="tabs" id="tabs"></div>
+    <button class="btn" id="th" style="height:max-content">Tema</button>
+  </div>
+  <div id="app"></div>
+  <p class="note">Not: Önizlemede bağlantılar bir yere gitmez, form da gönderilmez (sunucu yok); kendi bilgisayarında form verisini işleyen bir sunucu yazılana kadar Gönder düğmesi sayfayı yalnızca yeniler. Resimler örnek görselle değiştirilir.</p>
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+/* ---------- U4 S7 · Bootstrap 4.6 bağlantı adresleri ve internetsiz gösterim için alt küme ---------- */
+const BS_V='4.6.2';
+const CDN_CSS='https:'+'//cdn.jsdelivr.net/npm/bootstrap@'+BS_V+'/dist/css/bootstrap.min.css';
+const CDN_JQ='https:'+'//code.jquery.com/jquery-3.5.1.slim.min.js';
+const CDN_JS='https:'+'//cdn.jsdelivr.net/npm/bootstrap@'+BS_V+'/dist/js/bootstrap.bundle.min.js';
+const BP=[['',0],['sm',576],['md',768],['lg',992],['xl',1200]];
+const BS_RENK=[['primary','#007bff','#b8daff'],['secondary','#6c757d','#d6d8db'],['success','#28a745','#c3e6cb'],['info','#17a2b8','#bee5eb'],['warning','#ffc107','#ffeeba'],['danger','#dc3545','#f5c6cb'],['light','#f8f9fa','#fdfdfe'],['dark','#343a40','#c6c8ca']];
+const BSCSS=(function(){
+ let c='*,*::before,*::after{box-sizing:border-box}'+
+ 'body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:1rem;font-weight:400;line-height:1.5;color:#212529;text-align:left;background-color:#fff}'+
+ 'h1,h2,h3,h4,h5,h6{margin-top:0;margin-bottom:.5rem;font-weight:500;line-height:1.2}h1{font-size:2.5rem}h2{font-size:2rem}h3{font-size:1.75rem}h4{font-size:1.5rem}h5{font-size:1.25rem}h6{font-size:1rem}'+
+ 'p,ul,ol,dl{margin-top:0;margin-bottom:1rem}dt{font-weight:700}dd{margin-bottom:.5rem;margin-left:0}b,strong{font-weight:bolder}small{font-size:80%;font-weight:400}'+
+ 'blockquote{margin:0 0 1rem}.blockquote{margin-bottom:1rem;font-size:1.25rem}.blockquote-footer{display:block;font-size:80%;color:#6c757d}.blockquote-footer::before{content:"\\2014\\00A0"}'+
+ 'code,kbd,pre{font-family:SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace}kbd{padding:.2rem .4rem;font-size:87.5%;color:#fff;background-color:#212529;border-radius:.2rem}pre{display:block;margin-top:0;margin-bottom:1rem;font-size:87.5%;color:#212529;overflow:auto}'+
+ 'img{vertical-align:middle;border-style:none}a{color:#007bff;text-decoration:none}table{border-collapse:collapse}th{text-align:inherit}'+
+ '.container,.container-fluid{width:100%;padding-right:15px;padding-left:15px;margin-right:auto;margin-left:auto}'+
+ '@media(min-width:576px){.container{max-width:540px}}@media(min-width:768px){.container{max-width:720px}}@media(min-width:992px){.container{max-width:960px}}@media(min-width:1200px){.container{max-width:1140px}}'+
+ '.row{display:flex;flex-wrap:wrap;margin-right:-15px;margin-left:-15px}'+
+ '.col,[class^="col-"],[class*=" col-"]{position:relative;width:100%;padding-right:15px;padding-left:15px}';
+ const w=n=>(Math.round(n/12*1e6)/1e4)+'%';
+ BP.forEach(function(b){const p=b[0]?'-'+b[0]:'';let r='.col'+p+'{flex-basis:0;flex-grow:1;max-width:100%}';
+  for(let n=1;n<=12;n++)r+='.col'+p+'-'+n+'{flex:0 0 '+w(n)+';max-width:'+w(n)+'}';
+  c+=b[1]?'@media(min-width:'+b[1]+'px){'+r+'}':r});
+ BS_RENK.forEach(function(r){c+='.bg-'+r[0]+'{background-color:'+r[1]+'!important}.text-'+r[0]+'{color:'+r[1]+'!important}'});
+ c+='.bg-white{background-color:#fff!important}.text-white{color:#fff!important}.text-muted{color:#6c757d!important}';
+ c+='.table{width:100%;margin-bottom:1rem;color:#212529}.table th,.table td{padding:.75rem;vertical-align:top;border-top:1px solid #dee2e6}.table thead th{vertical-align:bottom;border-bottom:2px solid #dee2e6}.table-sm th,.table-sm td{padding:.3rem}'+
+ '.table-bordered{border:1px solid #dee2e6}.table-bordered th,.table-bordered td{border:1px solid #dee2e6}.table-bordered thead th{border-bottom-width:2px}'+
+ '.table-borderless th,.table-borderless td,.table-borderless thead th{border:0}'+
+ '.table-striped tbody tr:nth-of-type(odd){background-color:rgba(0,0,0,.05)}.table-hover tbody tr:hover{color:#212529;background-color:rgba(0,0,0,.075)}';
+ BS_RENK.forEach(function(r){if(r[0]!=='dark')c+='.table-'+r[0]+',.table-'+r[0]+'>th,.table-'+r[0]+'>td{background-color:'+r[2]+'}'});
+ c+='tr.table-dark,tr.table-dark>td{background-color:#c6c8ca}table.table-dark{color:#fff;background-color:#343a40}table.table-dark th,table.table-dark td{border-color:#454d55}table.table-dark.table-striped tbody tr:nth-of-type(odd){background-color:rgba(255,255,255,.05)}table.table-dark.table-hover tbody tr:hover{color:#fff;background-color:rgba(255,255,255,.075)}'+
+ '.table .thead-dark th{color:#fff;background-color:#343a40;border-color:#454d55}.table .thead-light th{color:#495057;background-color:#e9ecef;border-color:#dee2e6}'+
+ '.table-responsive{display:block;width:100%;overflow-x:auto}'+
+ '.rounded{border-radius:.25rem!important}.rounded-circle{border-radius:50%!important}.img-thumbnail{padding:.25rem;background-color:#fff;border:1px solid #dee2e6;border-radius:.25rem;max-width:100%;height:auto}.img-fluid{max-width:100%;height:auto}'+
+ '.alert{position:relative;padding:.75rem 1.25rem;margin-bottom:1rem;border:1px solid transparent;border-radius:.25rem}.alert-success{color:#155724;background-color:#d4edda;border-color:#c3e6cb}.alert-danger{color:#721c24;background-color:#f8d7da;border-color:#f5c6cb}.alert-warning{color:#856404;background-color:#fff3cd;border-color:#ffeeba}.alert-info{color:#0c5460;background-color:#d1ecf1;border-color:#bee5eb}.alert-primary{color:#004085;background-color:#cce5ff;border-color:#b8daff}';
+ return c;
+})();
+/* önizlemede gerçek CDN bağlantısı yerine gömülü alt küme kullanılır */
+function bsOniz(code){return code.replace(/<link[^>]*bootstrap[^>]*>/i,'<style>'+BSCSS+'</style>').replace(/<link[^>]*>\s*/g,'').replace(/<script[^>]*src=[^>]*><\/script>\s*/g,'')}
+
+const APPS=[
+{
+ ad:`1. Nöbetçi Eczaneler`,
+ baslik:`Altınova · Nöbetçi Eczaneler`,
+ ozet:`Senaryo: Altınova İlçe Sağlık Müdürlüğü, her akşam "Bu gece hangi eczaneler açık?" sorusuna cevap veren tek sayfalık bir duyuru istiyor. Sayfa her gün güncellenecek ve hızlı hazırlanmalı; bu yüzden tasarım Bootstrap sınıflarıyla yapılacak, kendi CSS'in yalnız birkaç boşluk ayarından ibaret olacak. Üstte ekranı boydan boya kaplayan kırmızı bir bant, altında bu gece nöbetçi olan üç eczane eşit sütunlarda, en altta "Nasıl ulaşırım?" açıklaması ile acil numaralar kutusu yan yana duracak.`,
+ haftalar:[`U4 S7: Bootstrap bağlantısı (link + script)`,`U4 S7: container · container-fluid`,`U4 S7: text-* ve bg-* renk sınıfları`,`U4 S7: row + col, col-8 / col-4`,`U4 S1: sayfa dışı CSS (stil.css)`,`U3: başlık, paragraf, br`],
+ adimlar:[`Yeni bir <code>index.html</code> oluştur. Bootstrap 4.6'nın CSS bağlantısını <code>head</code> içine, iki JS bağlantısını <code>&lt;/body&gt;</code> etiketinden hemen önceye koy. Kendi <code>stil.css</code> dosyanı Bootstrap'ten SONRA bağla.`,`Üst bandı ekranın tamamını kaplayan bir konteynerle kur: zemin kırmızı, yazı beyaz. Bantta "Nöbetçi Eczaneler" başlığı, altında müdürlük adı, tarih ve nöbet saatleri olsun.`,`Sayfanın geri kalanı kenarlarda boşluk bırakan bir konteynerin içinde dursun.`,`Bu gece nöbetçi üç eczaneyi bir satırda, sınıf adına sayı yazmadan eşit genişlikte üç sütuna yerleştir. Her eczanede ad, adres ve telefon olsun; kutuların zemini açık gri.`,`"Eczaneye gitmeden önce telefonla arayın" cümlesini kırmızı yazıyla vurgula. Rengi kendi CSS'inle değil Bootstrap'in yazı rengi sınıfıyla ver.`,`İkinci bir satır aç: solda geniş "Nasıl ulaşırım?" bölümü, sağda dar "Acil numaralar" kutusu. İki sütunun toplamı 12 birim olsun; acil kutusu koyu zemin üzerinde beyaz yazı.`,`stil.css içine yalnız bandın ve kutuların iç boşluğunu, eczane kutularının alt boşluğunu yaz.`],
+ olcut:[`Bootstrap CSS bağlantısı head içinde`,`İki JS bağlantısı &lt;/body&gt;'den hemen önce`,`stil.css Bootstrap'ten sonra bağlanmış`,`Üst bant tam genişlikte: container-fluid + bg-danger + text-white`,`İçerik container içinde, geniş ekranda kenarlarda boşluk var`,`Üç eczane tek satırda eşit üç sütun (col)`,`İkinci satır col-8 + col-4 (toplam 12)`,`Bütün renkler Bootstrap sınıflarıyla verilmiş`],
+ hatalar:[`<code>col</code> kutularını <code>row</code> olmadan doğrudan <code>container</code> içine koymak: kutular yan yana durmaz, alt alta dizilir.`,`Kendi CSS'ini Bootstrap'ten önce bağlamak: aynı seçicide Bootstrap sonra geldiği için senin kuralın ezilir.`,`<code>col-8</code> + <code>col-5</code> yazmak: toplam 13 olur, ikinci kutu alt satıra düşer.`],
+ ekstra:{metin:`Telefon numaralarına dokununca arama başlasın (U3'teki tel: bağlantısı). Ardından bu bağlantılara Bootstrap'in düğme görünümünü vermeyi araştır (S8'de işlenecek btn sınıfı).`,link:`https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a#linking_to_telephone_numbers`,ad:`MDN: a etiketi ile telefon bağlantısı`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="${CDN_CSS}">
+  <link rel="stylesheet" href="stil.css">
+  <!-- stil.css içeriği (önizleme için burada gösteriliyor) -->
+  <style>
+    .bant { padding: 18px 15px 6px; }
+    .eczane {
+      padding: 12px 15px;
+      margin-bottom: 15px;
+      border: 3px solid white;
+    }
+    .acil { padding: 12px 15px; }
+  </style>`,
+ govde:`<div class="container-fluid bg-danger text-white bant">
+  <h1>Nöbetçi Eczaneler</h1>
+  <p>Altınova İlçe Sağlık Müdürlüğü · 14 Mart Cumartesi · 19.00'dan sabah 09.00'a kadar</p>
+</div>
+<div class="container">
+  <h2>Bu gece nöbette</h2>
+  <div class="row">
+    <div class="col bg-light eczane">
+      <h4>Şifa Eczanesi</h4>
+      <p>Cumhuriyet Cad. No: 12<br>0362 555 12 12</p>
+    </div>
+    <div class="col bg-light eczane">
+      <h4>Hayat Eczanesi</h4>
+      <p>Gazi Mah. Lale Sok. 4<br>0362 555 34 34</p>
+    </div>
+    <div class="col bg-light eczane">
+      <h4>Deniz Eczanesi</h4>
+      <p>Sahil Yolu No: 88<br>0362 555 56 56</p>
+    </div>
+  </div>
+  <p class="text-danger"><b>Eczaneye gitmeden önce telefonla arayın.</b></p>
+  <div class="row">
+    <div class="col-8">
+      <h3>Nasıl ulaşırım?</h3>
+      <p>Şifa Eczanesi belediye binasının karşısındadır. Hayat Eczanesi'ne 3 numaralı dolmuşla, Deniz Eczanesi'ne sahil otobüsüyle gidebilirsiniz. Gece 00.00'dan sonra eczanenin zilini çalın.</p>
+    </div>
+    <div class="col-4 bg-dark text-white acil">
+      <h4>Acil numaralar</h4>
+      <p>Acil çağrı: 112<br>Zehir danışma: 114<br>Devlet hastanesi: 0362 555 00 00</p>
+    </div>
+  </div>
+</div>
+<script src="${CDN_JQ}"><\/script>
+<script src="${CDN_JS}"><\/script>`
+},
+{
+ ad:`2. Bilim Fuarı Vitrini`,
+ baslik:`Merak 2027 · Bilim Fuarı Proje Vitrini`,
+ ozet:`Senaryo: Yeşiltepe Anadolu Lisesi'nin bilim fuarı "Merak 2027" için velilerin ve jürinin telefondan da bakacağı bir proje vitrini hazırlanacak. Altı proje kart olarak sıralanacak: telefonda alt alta, küçük ekranda ikişer, geniş ekranda üçer. Her kartta projenin fotoğrafı çerçeveli ve köşeleri yuvarlak, takımdaki öğrencinin küçük fotoğrafı daire biçiminde olacak. Sayfanın altında jüri başkanının sözü alıntı olarak, değerlendirme ölçütleri de başlık-açıklama listesi olarak yer alacak.`,
+ haftalar:[`U4 S7: col-12 col-sm-6 col-lg-4 (kırılma noktası sınıfları)`,`U4 S7: small, blockquote, blockquote-footer, dl`,`U4 S7: img-thumbnail, rounded-circle`,`U4 S7: text-muted, bg-* renkleri`,`U4 S7: container-fluid + container`,`U3: img alt, dl-dt-dd`],
+ adimlar:[`Bootstrap bağlantılarını ve stil.css'i doğru yerlere ekle (Uygulama 1'deki gibi).`,`Üst bant tam genişlikte, mavi zemin, beyaz yazı. Başlıkta "Merak 2027" büyük, yanında "Bilim Fuarı" daha küçük yazılsın (başlığın içinde küçük metin elemanı).`,`"Proje vitrini" başlığının yanına gri ve küçük "6 proje · 14 öğrenci" notunu ekle.`,`Altı proje kartını bir satıra koy. Telefonda (en küçük) her kart tam genişlik, küçük ekranda iki, geniş ekranda üç kart yan yana olsun. Orta boy ve en geniş ekran için ayrıca sınıf yazma; hangisinden miras aldıklarını düşün.`,`Her kartta proje fotoğrafı çerçeveli ve köşeleri yuvarlak olsun; öğrencinin 48 × 48 fotoğrafı daire biçiminde, adının yanında dursun.`,`"Jüri ne dedi?" bölümüne jüri başkanının sözünü Bootstrap alıntı biçimiyle, adını alıntının altında kaynak satırı olarak yaz.`,`Değerlendirme ölçütlerini (Özgünlük, Bilimsel yöntem, Sunum) başlık-açıklama listesiyle yaz.`],
+ olcut:[`Kartlar telefonda alt alta (col-12)`,`576 px ve üstünde iki kart yan yana (col-sm-6)`,`992 px ve üstünde üç kart yan yana (col-lg-4)`,`Başlıklarda small elemanı kullanılmış`,`Proje fotoğrafları img-thumbnail, öğrenci fotoğrafları rounded-circle`,`Jüri sözü blockquote.blockquote + blockquote-footer`,`Ölçütler dl / dt / dd ile yazılmış`,`Kartlar row içinde, row container içinde`],
+ hatalar:[`<code>col-sm-6</code> yazıp <code>col-12</code>'yi unutmak sorun değildir (en küçükte zaten tam genişlik), ama <code>col-6</code> yazmak telefonda da iki sütun yapar: kartlar sıkışır.`,`<code>rounded-circle</code>'ı en-boyu farklı bir fotoğrafa vermek: daire yerine elips çıkar. Genişlik ve yüksekliği eşit ver.`,`<code>blockquote</code> etiketine <code>blockquote</code> sınıfını vermemek: Bootstrap biçimi (büyük yazı, gri kaynak satırı) gelmez.`],
+ ekstra:{metin:`Kart fotoğrafları telefonda kartın genişliğine sığsın, hiç taşmasın. Bootstrap'in "esnek resim" sınıfını araştır ve img-thumbnail ile birlikte kullan.`,link:`https://developer.mozilla.org/en-US/docs/Learn/HTML/Multimedia_and_embedding/Responsive_images`,ad:`MDN: Responsive images`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="${CDN_CSS}">
+  <link rel="stylesheet" href="stil.css">
+  <!-- stil.css içeriği (önizleme için burada gösteriliyor) -->
+  <style>
+    .bant { padding: 18px 15px 6px; margin-bottom: 15px; }
+    .proje { margin-bottom: 20px; }
+    .proje h4 { margin-top: 10px; }
+  </style>`,
+ govde:`<div class="container-fluid bg-primary text-white bant">
+  <h1>Merak 2027 <small>Bilim Fuarı</small></h1>
+  <p>Yeşiltepe Anadolu Lisesi · 22 Mayıs · Spor salonu, 10.00–16.00</p>
+</div>
+<div class="container">
+  <h2>Proje vitrini <small class="text-muted">6 proje · 14 öğrenci</small></h2>
+  <div class="row">
+    <div class="col-12 col-sm-6 col-lg-4 proje">
+      <img src="yagmur-sayaci.jpg" class="img-thumbnail" alt="Yağmur suyu sayacı düzeneği">
+      <h4>Yağmur Suyu Sayacı</h4>
+      <p><img src="ela.jpg" class="rounded-circle" width="48" height="48" alt="Ela"> Ela ve Tuna · 10-B</p>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-4 proje">
+      <img src="gunes-sarj.jpg" class="img-thumbnail" alt="Güneş panelli şarj istasyonu">
+      <h4>Güneşle Şarj İstasyonu</h4>
+      <p><img src="defne.jpg" class="rounded-circle" width="48" height="48" alt="Defne"> Defne ve Alp · 11-A</p>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-4 proje">
+      <img src="akilli-saksi.jpg" class="img-thumbnail" alt="Nem algılayıcılı saksı">
+      <h4>Akıllı Saksı</h4>
+      <p><img src="lina.jpg" class="rounded-circle" width="48" height="48" alt="Lina"> Lina, Efe ve Can · 9-C</p>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-4 proje">
+      <img src="atik-yag.jpg" class="img-thumbnail" alt="Atık yağdan yapılmış sabunlar">
+      <h4>Atık Yağdan Sabun</h4>
+      <p><img src="berk.jpg" class="rounded-circle" width="48" height="48" alt="Berk"> Berk ve Duygu · 10-A</p>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-4 proje">
+      <img src="ses-isik.jpg" class="img-thumbnail" alt="Alkışla yanan lamba">
+      <h4>Alkışla Yanan Işık</h4>
+      <p><img src="asya.jpg" class="rounded-circle" width="48" height="48" alt="Asya"> Asya, Ozan ve İpek · 11-B</p>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-4 proje">
+      <img src="mikroplastik.jpg" class="img-thumbnail" alt="Çamaşır makinesi için mikroplastik filtresi">
+      <h4>Mikroplastik Filtresi</h4>
+      <p><img src="mira.jpg" class="rounded-circle" width="48" height="48" alt="Mira"> Mira ve Tolga · 12-A</p>
+    </div>
+  </div>
+  <h2>Jüri ne dedi?</h2>
+  <blockquote class="blockquote">
+    <p>Bu yıl projelerin çoğu okulun kendi sorunlarından doğmuş. En çok sevindiğimiz şey bu oldu.</p>
+    <footer class="blockquote-footer">Dr. Aylin Sezer, jüri başkanı</footer>
+  </blockquote>
+  <h2>Değerlendirme ölçütleri</h2>
+  <dl>
+    <dt>Özgünlük (30 puan)</dt>
+    <dd>Fikir başka bir projeden kopyalanmamış, okulun ya da çevrenin bir sorununa çözüm olmalı.</dd>
+    <dt>Bilimsel yöntem (40 puan)</dt>
+    <dd>Hipotez, deney düzeneği ve ölçüm sonuçları posterde yazılı olmalı.</dd>
+    <dt>Sunum (30 puan)</dt>
+    <dd>Anlatım 5 dakikayı geçmemeli; her takım üyesi söz almalı.</dd>
+  </dl>
+</div>
+<script src="${CDN_JQ}"><\/script>
+<script src="${CDN_JS}"><\/script>`
+},
+{
+ ad:`3. Kan Bağışı Programı`,
+ baslik:`Can Damlası Gönüllüleri · Mobil Bağış Aracı`,
+ ozet:`Senaryo: Can Damlası Gönüllüleri, mobil kan bağışı aracının nisan ayı programını yayımlayacak. Program bir tablo: tarih, gün, yer, saat ve durum. Tamamlanan duraklar yeşil, yeri değişen sarı, iptal edilen kırmızı satırla gösterilecek; okunması kolay olsun diye satırlar bir arayla renkli, fareyle üstüne gelinen satır belirgin olacak. Tablo telefonda sayfayı yana kaydırmamalı. Geniş ekranda tablonun yanında "Kimler bağış yapabilir?" kutusu, telefonda ise tablonun altında duracak.`,
+ haftalar:[`U4 S7: table, table-striped, table-hover, table-bordered, table-sm`,`U4 S7: thead-dark, table-success / warning / danger`,`U4 S7: table-responsive (kitabın ötesinde)`,`U4 S7: col-12 col-md-8 + col-md-4`,`U4 S7: dl, blockquote, text-muted`,`U3: thead, tbody, th, td`],
+ adimlar:[`Bootstrap bağlantılarını ve stil.css'i ekle; bant tam genişlikte, kırmızı zemin, beyaz yazı.`,`İçeriği iki sütuna ayır: telefonda alt alta; orta boy (768 px) ve üstü ekranlarda solda geniş program (8 birim), sağda dar bilgi kutusu (4 birim).`,`Programı thead ve tbody'si olan bir tabloyla yaz: Tarih, Gün, Yer, Saat, Durum; yedi durak.`,`Tabloya Bootstrap görünümünü ver: satırlar bir arayla renkli, fareyle gelinen satır vurgulu, her hücrede kenarlık, satır yükseklikleri azaltılmış. Başlık satırı koyu zeminli olsun.`,`Tamamlanan iki durağın satırını yeşil, yeri değişen durağı sarı, iptal edilen durağı kırmızı yap. Tablonun altına bu renklerin anlamını gri küçük bir notla yaz.`,`Tabloyu telefonda yalnız kendi içinde yana kayacak bir kutuya al; sayfanın tamamı kaymasın.`,`Sağ sütunda açık gri bir kutuda "Kimler bağış yapabilir?" bilgilerini başlık-açıklama listesiyle (yaş, kilo, iki bağış arası süre), altında gönüllü sloganını alıntı biçiminde yaz.`],
+ olcut:[`Tabloda table, striped, hover, bordered, sm birlikte`,`Başlık satırı thead-dark`,`Tamamlanan satırlar table-success, yer değişen table-warning, iptal table-danger`,`Tablo table-responsive kutusunun içinde`,`768 px ve üstünde program 8, bilgi kutusu 4 birim yan yana`,`Telefonda bilgi kutusu tablonun altında`,`Bağış koşulları dl ile, slogan blockquote ile yazılmış`],
+ hatalar:[`Satır rengini tabloya vermek: <code>table-success</code> <code>&lt;table&gt;</code>'a yazılırsa bütün tablo yeşil olur; yalnız ilgili <code>&lt;tr&gt;</code>'ye yazılır.`,`<code>table-striped</code> çalışmıyor sanmak: satırların <code>tbody</code> içinde olması gerekir; başlık satırını da <code>thead</code>'e al.`,`<code>table-responsive</code> sınıfını tabloya vermek: bu sınıf tabloyu saran <code>div</code>'e verilir.`],
+ ekstra:{metin:`Tabloya, ekran okuyucuların ve arama motorlarının tabloyu tanıması için bir başlık (caption) ekle ve Bootstrap'in caption'ı tablonun üstüne alan sınıfını bul.`,link:`https://developer.mozilla.org/en-US/docs/Web/HTML/Element/caption`,ad:`MDN: caption`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="${CDN_CSS}">
+  <link rel="stylesheet" href="stil.css">
+  <!-- stil.css içeriği (önizleme için burada gösteriliyor) -->
+  <style>
+    .bant { padding: 18px 15px 6px; margin-bottom: 15px; }
+    .kutu { padding: 14px 16px; margin-bottom: 15px; }
+  </style>`,
+ govde:`<div class="container-fluid bg-danger text-white bant">
+  <h1>Can Damlası Gönüllüleri</h1>
+  <p>Mobil kan bağışı aracı · Nisan programı</p>
+</div>
+<div class="container">
+  <div class="row">
+    <div class="col-12 col-md-8">
+      <h2>Araç nerede, ne zaman?</h2>
+      <div class="table-responsive">
+        <table class="table table-striped table-hover table-bordered table-sm">
+          <thead class="thead-dark">
+            <tr><th>Tarih</th><th>Gün</th><th>Yer</th><th>Saat</th><th>Durum</th></tr>
+          </thead>
+          <tbody>
+            <tr class="table-success"><td>3 Nisan</td><td>Cuma</td><td>Merkez Meydanı</td><td>10.00–17.00</td><td>Tamamlandı · 86 ünite</td></tr>
+            <tr class="table-success"><td>7 Nisan</td><td>Salı</td><td>Meslek Yüksekokulu</td><td>09.30–16.00</td><td>Tamamlandı · 92 ünite</td></tr>
+            <tr class="table-danger"><td>10 Nisan</td><td>Cuma</td><td>Sanayi Sitesi</td><td>10.00–15.00</td><td>İptal (fırtına uyarısı)</td></tr>
+            <tr class="table-warning"><td>14 Nisan</td><td>Salı</td><td>Spor Kompleksi otoparkı</td><td>11.00–18.00</td><td>Yer değişti</td></tr>
+            <tr><td>17 Nisan</td><td>Cuma</td><td>Liman Çarşısı önü</td><td>11.00–19.00</td><td>Planlandı</td></tr>
+            <tr><td>21 Nisan</td><td>Salı</td><td>Devlet Hastanesi bahçesi</td><td>09.00–15.00</td><td>Planlandı</td></tr>
+            <tr><td>24 Nisan</td><td>Cuma</td><td>Merkez Meydanı</td><td>10.00–17.00</td><td>Planlandı</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-muted">Yeşil: tamamlandı · Sarı: yer değişti · Kırmızı: iptal</p>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="bg-light kutu">
+        <h3>Kimler bağış yapabilir?</h3>
+        <dl>
+          <dt>Yaş</dt>
+          <dd>18–65 arası</dd>
+          <dt>Kilo</dt>
+          <dd>En az 50 kg</dd>
+          <dt>İki bağış arası</dt>
+          <dd>Erkeklerde 90, kadınlarda 120 gün</dd>
+        </dl>
+      </div>
+      <blockquote class="blockquote">
+        <p>Bir ünite kan, üç hastaya umut olur.</p>
+        <footer class="blockquote-footer">Gönüllü sloganımız</footer>
+      </blockquote>
+    </div>
+  </div>
+</div>
+<script src="${CDN_JQ}"><\/script>
+<script src="${CDN_JS}"><\/script>`
+},
+{
+ ad:`🏁 Mini proje · Üretici Pazarı`,
+ baslik:`Bereket Üretici Pazarı`,
+ ozet:`Senaryo: Akçayazı köy meydanında her cumartesi kurulan Bereket Üretici Pazarı'nın tanıtım sayfasını hazırlıyorsun. Sayfada bu haftanın ürün ve fiyat tablosu, pazar kuralları, dört üreticinin fotoğraflı tanıtımı ve bir üreticinin sözü yer alacak. Ziyaretçilerin çoğu sayfaya telefondan bakacak; geniş ekranda tablo ve kurallar yan yana, üreticiler dörder dizilecek. Bütün düzen ve renkler Bootstrap sınıflarıyla kurulacak; kendi CSS'in yalnız yazı tipini ve birkaç boşluğu değiştirecek.`,
+ haftalar:[`U4 S7: bağlantı + kendi CSS'ini sonra bağlama`,`U4 S7: container-fluid, container, row, kırılma noktası sınıfları`,`U4 S7: renk sınıfları, tipografi (small, blockquote, dl, kbd)`,`U4 S7: table sınıf ailesi, table-responsive`,`U4 S7: rounded-circle`,`U4 S5: font-family (yedekli)`],
+ adimlar:[`Bootstrap bağlantılarını ekle. stil.css'i Bootstrap'ten sonra bağla ve orada sayfanın yazı tipini Georgia (yedeği serif) yap. Bootstrap'in yazı tipi neden ezildi, açıklayabilmelisin.`,`Bant tam genişlikte, yeşil zemin, beyaz yazı: "Bereket Üretici Pazarı" başlığının yanında küçük "her cumartesi"; altında yer ve saat.`,`İlk satırda telefonda alt alta, geniş ekranda (992 px ve üstü) solda 8 birimlik fiyat tablosu, sağda 4 birimlik açık gri "Pazar kuralları" kutusu olsun.`,`Fiyat tablosu: Ürün, Üretici, Fiyat, Not. Satırlar bir arayla renkli, fareyle gelinen satır vurgulu, satırlar sıkışık, başlık satırı koyu. Yeni ürünün satırı yeşil, azalan ürünün "Not" hücresi sarı. Tablo telefonda yalnız kendi içinde kaysın.`,`Pazar kurallarını başlık-açıklama listesiyle yaz. "Fiyat sorarken QR kodu okutun" gibi bir kuralda telefonun tuşunu klavye/tuş elemanıyla göster (örnek: <kbd>Kamera</kbd>).`,`"Üreticilerimiz" bölümünde dört üretici: telefonda bir, küçük ekranda iki, geniş ekranda dört sütun. Fotoğraflar 120 × 120 ve daire biçiminde; adın altında ürünleri gri yazıyla.`,`Sayfanın sonuna bir üreticinin sözünü alıntı + kaynak satırıyla ekle. Sayfayı 375, 768 ve 1280 px genişlikte dene.`],
+ olcut:[`stil.css Bootstrap'ten sonra, yazı tipi Georgia`,`Bant: container-fluid + bg-success, başlıkta small`,`≥992 px: tablo 8, kurallar 4 birim; telefonda alt alta`,`Tablo: striped + hover + sm + thead-dark, table-responsive içinde`,`Bir satır table-success, bir hücre table-warning`,`Kurallar dl ile; içinde en az bir kbd`,`Üreticiler 1 → 2 → 4 sütun (col-12 col-sm-6 col-lg-3), fotoğraflar rounded-circle`,`Sayfa sonunda blockquote + blockquote-footer`],
+ hatalar:[`Yazı tipini Bootstrap'ten önce bağlanan stil.css'te değiştirmek: Bootstrap'in <code>body</code> kuralı sonra geldiği için yazı tipi değişmez.`,`Üretici kartlarına yalnız <code>col-lg-3</code> yazmak: 576–991 px arasında kartlar tam genişlik olur; iki sütun için <code>col-sm-6</code> de gerekir.`,`Hücre rengini <code>&lt;tr&gt;</code>'ye vermek: bütün satır boyanır; yalnız bir hücre için <code>&lt;td&gt;</code>'ye yazılır.`],
+ ekstra:{metin:`Pazarın yerini gösteren bir harita ekle ve haritanın telefonda da en-boy oranını koruyarak tam genişlikte görünmesini sağla. Bootstrap'in "embed-responsive" sınıflarını araştır.`,link:`https://developer.mozilla.org/en-US/docs/Web/HTML/Element/iframe`,ad:`MDN: iframe`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="${CDN_CSS}">
+  <link rel="stylesheet" href="stil.css">
+  <!-- stil.css içeriği (önizleme için burada gösteriliyor) -->
+  <style>
+    body { font-family: Georgia, serif; }
+    .bant { padding: 18px 15px 6px; margin-bottom: 15px; }
+    .kutu { padding: 14px 16px; margin-bottom: 15px; }
+    .uretici { margin-bottom: 20px; }
+    .uretici h4 { margin: 10px 0 0; }
+  </style>`,
+ govde:`<div class="container-fluid bg-success text-white bant">
+  <h1>Bereket Üretici Pazarı <small>her cumartesi</small></h1>
+  <p>Akçayazı köy meydanı · 08.00–14.00 · Aracısız, köylüden sofraya</p>
+</div>
+<div class="container">
+  <div class="row">
+    <div class="col-12 col-lg-8">
+      <h2>Bu hafta tezgâhta</h2>
+      <div class="table-responsive">
+        <table class="table table-striped table-hover table-sm">
+          <thead class="thead-dark">
+            <tr><th>Ürün</th><th>Üretici</th><th>Fiyat</th><th>Not</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Köy yumurtası (30'lu)</td><td>Hatice Akın</td><td>210 ₺</td><td>Gezen tavuk</td></tr>
+            <tr><td>Süzme çiçek balı (1 kg)</td><td>Rıza Yener</td><td>650 ₺</td><td>Tadım ücretsiz</td></tr>
+            <tr class="table-success"><td>Ev eriştesi (1 kg)</td><td>Gülay Öz</td><td>180 ₺</td><td>Bu hafta yeni</td></tr>
+            <tr><td>Domates (kg)</td><td>Osman Kaya</td><td>45 ₺</td><td class="table-warning">Son 20 kg</td></tr>
+            <tr><td>Tulum peyniri (1 kg)</td><td>Gülay Öz</td><td>480 ₺</td><td>6 ay olgunlaştırma</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="bg-light kutu">
+        <h3>Pazar kuralları</h3>
+        <dl>
+          <dt>Çanta</dt>
+          <dd>Bez çantanı getir; poşet verilmez.</dd>
+          <dt>Fiyat</dt>
+          <dd>Tezgâhtaki QR kodu <kbd>Kamera</kbd> ile okut, güncel fiyatı gör.</dd>
+          <dt>Ödeme</dt>
+          <dd>Nakit ve kart geçerli.</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <h2>Üreticilerimiz</h2>
+  <div class="row">
+    <div class="col-12 col-sm-6 col-lg-3 uretici">
+      <img src="hatice.jpg" class="rounded-circle" width="120" height="120" alt="Hatice Akın">
+      <h4>Hatice Akın</h4>
+      <p class="text-muted">Yumurta, tavuk</p>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3 uretici">
+      <img src="riza.jpg" class="rounded-circle" width="120" height="120" alt="Rıza Yener">
+      <h4>Rıza Yener</h4>
+      <p class="text-muted">Bal, polen</p>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3 uretici">
+      <img src="gulay.jpg" class="rounded-circle" width="120" height="120" alt="Gülay Öz">
+      <h4>Gülay Öz</h4>
+      <p class="text-muted">Erişte, tulum peyniri</p>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3 uretici">
+      <img src="osman.jpg" class="rounded-circle" width="120" height="120" alt="Osman Kaya">
+      <h4>Osman Kaya</h4>
+      <p class="text-muted">Domates, biber, fasulye</p>
+    </div>
+  </div>
+  <blockquote class="blockquote">
+    <p>Toprağa ne verirsen onu alırsın; biz de size tam olarak onu getiriyoruz.</p>
+    <footer class="blockquote-footer">Hatice Akın, yumurta üreticisi</footer>
+  </blockquote>
+</div>
+<script src="${CDN_JQ}"><\/script>
+<script src="${CDN_JS}"><\/script>`
+}
+];
+
+APPS.forEach(a=>{if(a.sayfalar&&!a.govde)a.govde=a.sayfalar[0].govde});
+
+
+
+/* bitmiş sayfa = iskelet + hazır CSS + gövde */
+function iskelet(a,pg){
+  const g=pg!=null&&a.sayfalar?a.sayfalar[pg].govde:a.govde;
+  const lk=a.dis?a.dis.map(f=>'  <link rel="stylesheet" href="'+f+'">').join('\n')+'\n  <!-- Önizleme için '+a.dis.join(' ve ')+' içeriği aşağıda style içinde gösteriliyor; sen bunu ayrı dosyaya yaz -->\n':'';
+  return '<!DOCTYPE html>\n<html lang="tr">\n<head>\n  <meta charset="UTF-8">\n  <title>'+a.baslik+'</title>\n'+lk+a.css+'\n</head>\n<body>\n'+g+'\n</body>\n</html>';
+}
+/* internetsiz örnek görseller */
+function svg(label){
+  const s='<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d4aff"/><stop offset="1" stop-color="#1b1b3a"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><circle cx="380" cy="70" r="32" fill="#ffd166"/><path d="M0 270 L140 160 L240 220 L340 140 L480 270Z" fill="rgba(255,255,255,.2)"/><text x="50%" y="250" text-anchor="middle" font-family="Arial" font-size="22" fill="#fff">'+label+'</text></svg>';
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+}
+function prep(code){
+  code=code.replace(/url\((['"]?)[^)'"]+\.(jpg|jpeg|png|gif)\1\)/g,'url("'+svg('resim')+'")');
+  code=code.replace(/<source[^>]*\.(mp4|mp3)"[^>]*>/g,'');
+  return code.replace(/(src|poster)="([^"]+\.(jpg|jpeg|png))"/g,(m,a,n)=>a+'="'+svg(n.split('/').pop())+'"');
+}
+function doc(code){
+  const full=/<html[\s>]/i.test(code);
+  const base='<style>body{font-family:system-ui,Arial,sans-serif}img,video{max-width:100%}</style>';
+  if(full)return prep(bsOniz(code));
+  return '<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">'+base+'</head><body style="margin:8px">'+prep(code)+'</body></html>';
+}
+/* etiket sözlüğü */
+const TAGS={link:'dış CSS dosyasını sayfaya bağlar; rel="stylesheet" ve href kullanılır',html:'sayfanın kök etiketi; lang burada yazılır',head:'ekranda görünmeyen bilgiler (başlık, karakter kodu, stil)',body:'ekranda görünen her şeyin içinde durduğu kap',style:'CSS kurallarının yazıldığı yer',title:'tarayıcı sekmesinde görünen sayfa başlığı',meta:'sayfa hakkında ekranda görünmeyen bilgi',
+header:'sayfanın veya bölümün üst kısmı (başlık, logo)',nav:'ana gezinme bağlantıları (menü)',main:'sayfanın asıl içeriği; sayfada bir tane olur',section:'konusu olan bir bölüm; genelde başlığı vardır',article:'tek başına anlamlı içerik (haber, duyuru, yazı)',aside:'ana içeriğe yan bilgi (ipucu, reklam, not)',footer:'sayfanın veya bölümün alt kısmı (telif, iletişim)',figure:'resim/şema gibi başlığıyla birlikte duran içerik',figcaption:'figure içeriğinin alt yazısı',div:'anlamsız kutu; içindekileri gruplamak için',span:'satır içinde bir parçayı işaretleyen anlamsız etiket',h1:'sayfanın ana başlığı (sayfada bir tane)',h2:'bölüm başlığı',h3:'alt bölüm başlığı',p:'paragraf',ul:'madde işaretli (sırasız) liste',ol:'numaralı (sıralı) liste',li:'listenin bir maddesi',a:'bağlantı; href ile gidilecek yer yazılır',img:'resim; src, alt, width, height ister',table:'tablo',caption:'tablonun başlığı',tr:'tablonun bir satırı',th:'tablonun başlık hücresi',td:'tablonun veri hücresi',video:'video oynatıcı; controls, poster kullanılır',audio:'ses oynatıcı; controls ile düğmeler gelir',source:'video/ses için dosya kaynağı',details:'açılır-kapanır kutu',summary:'details kutusunun her zaman görünen başlığı',iframe:'sayfanın içine başka bir sayfa/video gömer',strong:'önemli (kalın) metin',em:'vurgulu (italik) metin',form:'bilgi toplayıp action adresine gönderen kutu',label:'form alanının adı; for ile kutuya bağlanır',input:'bilgi kutusu; type türü, name sunucuya giden adı belirler',select:'açılır liste; içinde option seçenekleri olur',option:'select listesinin bir seçeneği; value sunucuya giden değerdir',textarea:'çok satırlı yazı kutusu',button:'düğme; type="submit" formu gönderir',fieldset:'ilgili form alanlarını çerçeveye alan grup',small:'başlık içinde daha küçük ikincil metin',blockquote:'alıntı; Bootstrap biçimi için class="blockquote"',dl:'başlık-açıklama listesi',dt:'dl listesinde başlık',dd:'dl listesinde açıklama',kbd:'klavye tuşu gibi vurgulanan metin',pre:'yazıldığı düzeni (boşluk, satır) koruyan metin',thead:'tablonun başlık bölümü',tbody:'tablonun gövde (veri) bölümü',b:'kalın metin',br:'satır sonu',script:'JavaScript dosyası bağlar',legend:'fieldset grubunun başlığı',ul:'madde işaretli (sırasız) liste'};
+const GIZLI=new Set(['html','head','style','title','meta','link','script','source']);
+const VOID=new Set('area base br col embed hr img input link meta source track wbr'.split(' '));
+function parse(code){
+  const els=[],st=[],low=code.replace(/İ/g,'I').toLowerCase();
+  const re=/<\!--[\s\S]*?--\>|<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/g;let m;
+  while((m=re.exec(code))){
+    if(m[0].slice(0,4)==='<'+'!--')continue;
+    const nm=m[2].toLowerCase();
+    if(!m[1]){
+      const e={i:els.length,n:nm,s:m.index,oe:m.index+m[0].length,e:m.index+m[0].length,ins:m.index+1+m[2].length};
+      els.push(e);
+      if(VOID.has(nm)||/\/\s*$/.test(m[3]))continue;
+      st.push(e);
+      if(nm==='style'||nm==='script'){const c=low.indexOf('</'+nm,re.lastIndex);if(c>=0)re.lastIndex=c}
+    }else{
+      for(let j=st.length-1;j>=0;j--)if(st[j].n===nm){
+        for(let k=j+1;k<st.length;k++)if(st[k].e===st[k].oe)st[k].e=m.index;
+        st[j].e=m.index+m[0].length;st.length=j;break}
+    }
+  }
+  return els;
+}
+function enIc(els,a,b){let best=null;for(const e of els)if(e.s<=a&&b<=e.e&&(!best||e.e-e.s<=best.e-best.s))best=e;return best}
+function isaretle(code){
+  const els=parse(code);let out=code;
+  for(let k=els.length-1;k>=0;k--)out=out.slice(0,els[k].ins)+' data-i="'+k+'"'+out.slice(els[k].ins);
+  return out;
+}
+const FR_JS='<style>[data-hl]{outline:.2em dashed #f59e0b!important;outline-offset:-.1em;box-shadow:0 0 0 .3em rgba(245,158,11,.4)!important}</style><scr'+'ipt>(function(){var cur=null;'+
+ 'addEventListener("message",function(e){var d=e.data;if(!d||d.t!=="hl")return;if(cur)cur.removeAttribute("data-hl");cur=null;if(d.i>=0){var el=document.querySelector("[data-i=\\""+d.i+"\\"]");if(el){el.setAttribute("data-hl","");cur=el;var r=el.getBoundingClientRect();parent.postMessage({t:"pos",y:r.top+scrollY,h:r.height},"*")}}});'+
+ 'document.addEventListener("click",function(e){var t=e.target.closest?e.target:e.target.parentElement;var a=t.closest("a");if(a)e.preventDefault();var h=t.closest("[data-i]");parent.postMessage({t:"pick",i:h?+h.getAttribute("data-i"):-1},"*")},true);'+
+ 'document.addEventListener("submit",function(e){e.preventDefault()},true);'+
+ 'function hh(){parent.postMessage({t:"h",h:Math.ceil(document.documentElement.getBoundingClientRect().height)},"*")}if(window.ResizeObserver)new ResizeObserver(hh).observe(document.documentElement);addEventListener("load",hh);hh();parent.postMessage({t:"ready"},"*")})()<\/script>';
+const FR_JS2='<scr'+'ipt>(function(){var strip=function(s){return s.split(",").map(function(x){return x.replace(/::?[a-zA-Z-]+(\\([^)]*\\))?/g,"").trim()||"*"})};addEventListener("message",function(e){var d=e.data;if(!d||d.t!=="hs")return;document.querySelectorAll("[data-hl]").forEach(function(x){x.removeAttribute("data-hl")});var n=0,f=null;if(d.q){try{document.querySelectorAll(strip(d.q).join(",")).forEach(function(x){x.setAttribute("data-hl","");n++;if(!f)f=x})}catch(z){}}if(f){var r=f.getBoundingClientRect();parent.postMessage({t:"pos",y:r.top+scrollY,h:r.height},"*")}parent.postMessage({t:"hsn",n:n},"*")});'+
+ 'document.addEventListener("click",function(e){var t=e.target.closest?e.target:e.target.parentElement;var el=t.closest("[data-i]");var out=[];if(el){for(var i=0;i<document.styleSheets.length;i++){var rs;try{rs=document.styleSheets[i].cssRules}catch(z){continue}rs=[].concat.apply([],[].map.call(rs,function(x){return x.cssRules&&!x.selectorText?(x.media&&!matchMedia(x.media.mediaText).matches?[]:[].slice.call(x.cssRules)):[x]}));for(var j=0;j<rs.length;j++){var r=rs[j];if(!r.selectorText)continue;var q=strip(r.selectorText),ok=false;for(var k=0;k<q.length;k++){try{if(el.matches(q[k]))ok=true}catch(z){}}if(ok)out.push(r.selectorText)}}}parent.postMessage({t:"rules",r:out},"*")},true)})()<\/scr'+'ipt>';
+function onizleme(code){
+  const h=doc(isaretle(code));const x=h.replace(/İ/g,'I').toLowerCase().lastIndexOf('</body>');
+  return x<0?h+FR_JS+FR_JS2:h.slice(0,x)+FR_JS+FR_JS2+h.slice(x);
+}
+const LH=21,PAD=10;
+
+const EDS=[];
+window.addEventListener('message',e=>{for(const d of EDS)if(e.source===d.fr.contentWindow){d.msg(e.data);return}});
+
+/* Salt okunur kod + canlı önizleme bloğu */
+function mkEd(root,o){
+  root.innerHTML=
+   '<div class="grid"><div class="pane codepane"><div class="pane-h"><span>Kod (salt okunur)</span><span><button class="btn cs">CSS\'i katla</button> <button class="btn cc">Yalnız CSS\'i kopyala</button> <button class="btn cp">Kopyala</button></span></div>'+
+   '<div class="info">İmleci koda koy ya da sonuçta bir yere tıkla; ilgili etiket işaretlenir.</div>'+
+   '<div class="cw"><div class="ov"></div><textarea spellcheck="false" wrap="off" readonly></textarea></div></div>'+
+   '<div class="pane prev"><div class="pane-h"><span>Sonuç <span class="gw"><button class="btn" data-w="375">📱 375</button><button class="btn" data-w="768">📟 768</button><button class="btn on" data-w="0">💻 otomatik</button><button class="btn" data-w="1280">🖥️ 1280</button></span></span><button class="btn kg">👁 Kodu gizle</button></div><div class="pv"><iframe sandbox="allow-scripts" title="Sonuç" scrolling="no"></iframe></div></div></div>';
+  const q=s=>root.querySelector(s);
+  const ta=q('textarea'),fr=q('iframe'),ov=q('.ov'),info=q('.info'),gr=q('.grid'),pv=q('.pv');
+  ta.value=o.kod;
+  const F={on:false,hidden:'',ph:''};
+  const full=()=>F.on?ta.value.replace(F.ph,()=>F.hidden):ta.value;
+  const pi=()=>F.on?ta.value.indexOf(F.ph):-1;
+  const toView=x=>{const p=pi();if(p<0)return x;const L=F.hidden.length;return x<=p?x:x<p+L?p:x-L+F.ph.length};
+  const lineOf=x=>{const v=ta.value;let n=0;for(let i=v.indexOf('\n');i>=0&&i<x;i=v.indexOf('\n',i+1))n++;return n};
+  let curI=-1,band=null,sc=1,ch=600,VW=0;
+  /* önizleme ölçeği: mantıksal genişlik 1000px (dar ekranda 600px), kutuya sığdırılır */
+  const fit=()=>{
+    const cw=pv.clientWidth||600,W=VW||(cw>=700?1000:600);
+    sc=Math.min(1,cw/W);fr.style.marginLeft=Math.max(0,Math.floor((cw-W*sc)/2))+'px';
+    fr.style.width=W+'px';fr.style.height=ch+'px';
+    fr.style.transform='scale('+sc+')';pv.style.height=Math.ceil(ch*sc)+'px';
+  };
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(pv);
+  addEventListener('resize',fit);
+  const draw=b=>{ov.innerHTML=b?'<div class="bd" style="top:'+(PAD+b[0]*LH)+'px;height:'+((b[1]-b[0]+1)*LH)+'px"></div>':'';ov.style.transform='translateY('+(-ta.scrollTop)+'px)'};
+  const send=()=>{const e=parse(full())[curI];try{fr.contentWindow.postMessage({t:'hl',i:e&&!GIZLI.has(e.n)?curI:-1},'*')}catch(x){}};
+  const vurgu=(i,kaydir)=>{
+    curI=i;const e=parse(full())[i];
+    if(!e){band=null;draw(null);info.textContent='İmleci koda koy ya da sonuçta bir yere tıkla; ilgili etiket işaretlenir.';send();return}
+    const l1=lineOf(toView(e.s)),l2=lineOf(toView(Math.max(e.s,e.e-1)));
+    band=[l1,l2];draw(band);
+    if(kaydir)ta.scrollTop=Math.max(0,PAD+l1*LH-ta.clientHeight/3);
+    info.innerHTML='İmleç: <code>&lt;'+e.n+'&gt;</code> — '+(TAGS[e.n]||'bu etiket için kısa açıklama yok')+(GIZLI.has(e.n)?' (ekranda görünmez)':'')+' <small>· satır '+(l1+1)+(l2>l1?'–'+(l2+1):'')+'</small>';
+    send();
+  };
+  const ruleAt=pos=>{
+    const t=full(),m=/<style[^>]*>([\s\S]*?)<\/style>/i.exec(t);if(!m)return null;
+    const a=m.index+m[0].indexOf('>')+1,b=a+m[1].length;if(pos<a||pos>b)return null;
+    const css=t.slice(a,b),p=pos-a;
+    const ob=css.lastIndexOf('{',Math.max(0,p-1)),cb=css.lastIndexOf('}',Math.max(0,p-1));
+    let o2,end;
+    if(ob>cb){o2=ob;end=css.indexOf('}',ob)}else{o2=css.indexOf('{',p);if(o2<0)return null;end=css.indexOf('}',o2)}
+    if(end<0)return null;
+    const st=Math.max(css.lastIndexOf('}',o2),css.lastIndexOf('{',o2-1))+1;
+    const raw=css.slice(st,o2),sel=raw.replace(/\/\*[\s\S]*?\*\//g,'').trim();
+    if(!sel||sel[0]==='@')return null;
+    const lead=raw.length-raw.trimStart().length;
+    return {sel:sel,s:a+st+lead,e:a+end+1};
+  };
+  const imlec=()=>{
+    const rr=ruleAt(ta.selectionStart);
+    if(rr){
+      const l1=lineOf(toView(rr.s)),l2=lineOf(toView(rr.e-1));
+      curI=-1;band=null;ov.innerHTML='<div class="rb" style="top:'+(PAD+l1*LH)+'px;height:'+((l2-l1+1)*LH)+'px"></div>';
+      info.innerHTML='CSS kuralı: <code>'+rr.sel.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</code> <small>· satır '+(l1+1)+(l2>l1?'–'+(l2+1):'')+'</small> <span class="rn"></span>';
+      try{fr.contentWindow.postMessage({t:'hs',q:rr.sel},'*')}catch(x){}
+      return;
+    }
+    try{fr.contentWindow.postMessage({t:'hs',q:''},'*')}catch(x){}
+    const els=parse(full());const p=pi();
+    const fo=x=>{if(p<0)return x;const L=F.hidden.length,pl=F.ph.length;return x<=p?x:x<p+pl?p:x-pl+L};
+    const e=enIc(els,fo(ta.selectionStart),fo(ta.selectionEnd));
+    vurgu(e?e.i:-1,false);
+  };
+  /* vurgulanan eleman sayfada görünür değilse sayfayı kaydır */
+  const goster=(y,h)=>{
+    const top=fr.getBoundingClientRect().top+y*sc,bot=top+h*sc;
+    if(top<60||bot>innerHeight-20)window.scrollTo({top:Math.max(0,scrollY+top-innerHeight/2+Math.min(h*sc,innerHeight/3)/2),behavior:'smooth'});
+  };
+  EDS.push({fr:fr,msg:d=>{
+    if(!d)return;
+    if(d.t==='ready')send();
+    else if(d.t==='pick'&&d.i>=0)vurgu(d.i,true);
+    else if(d.t==='h'){ch=Math.max(300,d.h);fit()}
+    else if(d.t==='hsn'){const r=q('.rn');if(r)r.textContent='→ sayfada '+d.n+' eleman bu kurala uyuyor (turuncu çerçeve)'}
+    else if(d.t==='rules'){if(d.r&&d.r.length&&curI>=0)info.insertAdjacentHTML('beforeend','<br><small>Bu elemana uyan CSS kuralları: '+d.r.map(x=>'<code>'+x.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</code>').join(' ')+'</small>')}
+    else if(d.t==='pos'&&document.activeElement===ta)goster(d.y,d.h);
+  }});
+  ['keyup','mouseup','focus'].forEach(ev=>ta.addEventListener(ev,imlec));
+  ta.addEventListener('scroll',()=>{ov.style.transform='translateY('+(-ta.scrollTop)+'px)'});
+  let katla=on=>{
+    if(on){const m=/<style[\s\S]*?<\/style>/i.exec(ta.value);if(!m)return;
+      F.hidden=m[0];F.ph='<style>/* '+m[0].split('\n').length+' satır CSS gizli. "CSS\'i göster" ile aç */</style>';
+      ta.value=ta.value.replace(m[0],()=>F.ph);F.on=true;q('.cs').textContent='CSS\'i göster'}
+    else if(F.on){ta.value=full();F.on=false;q('.cs').textContent='CSS\'i katla'}
+    vurgu(curI,false);
+  };
+  const katla0=katla;
+  katla=on=>{
+    if(!F.rdy){F.rdy=true;katla0(on);return}
+    const st=ta.scrollTop,sl=ta.scrollLeft,v0=ta.value;
+    katla0(on);
+    if(ta.value===v0)return;
+    const A=v0.split('\n'),B=ta.value.split('\n');let s=0;while(s<A.length&&s<B.length&&A[s]===B[s])s++;let e=0;while(e<A.length-s&&e<B.length-s&&A[A.length-1-e]===B[B.length-1-e])e++;
+    const add=B.length-s-e,rem=A.length-s-e;
+    /* değişiklik görünür alanın üstündeyse, bakılan satırlar aynı yerde kalsın */
+    let top=st;if(PAD+s*LH<st)top=st+(add-rem)*LH;
+    if(add>rem&&F.sv!=null){top=F.sv;F.sv=null}else if(add<=rem)F.sv=st;
+    ta.scrollTop=Math.max(0,top);ta.scrollLeft=sl;ov.style.transform='translateY('+(-ta.scrollTop)+'px)';
+    if(add>0)ov.insertAdjacentHTML('beforeend','<div class="fl" style="top:'+(PAD+s*LH)+'px;height:'+(add*LH)+'px"></div>');
+    info.textContent=add>rem?'CSS açıldı: '+add+' satır eklendi (satır '+(s+1)+'-'+(s+add)+', yeşil bantla gösterildi)':'CSS katlandı: '+rem+' satır, tek satıra indi (satır '+(s+1)+')';
+  };
+  q('.cs').onclick=()=>katla(!F.on);
+  const kopya=(b,txt,ad)=>{const d=()=>{b.textContent='Kopyalandı';setTimeout(()=>b.textContent=ad,1200)};const fb=()=>{const x=document.createElement('textarea');x.value=txt;document.body.appendChild(x);x.select();try{document.execCommand('copy')}catch(z){}x.remove();d()};if(navigator.clipboard)navigator.clipboard.writeText(txt).then(d,fb);else fb()};
+  q('.cp').onclick=e=>kopya(e.target,full(),'Kopyala');
+  q('.cc').onclick=e=>{const m=/<style[\s\S]*?<\/style>/i.exec(full());kopya(e.target,m?m[0]:'','Yalnız CSS\'i kopyala')};
+  const gizle=g=>{if(g)ta._st=ta.scrollTop;gr.classList.toggle('hc',g);q('.kg').textContent=g?'👁 Kodu göster':'👁 Kodu gizle';try{localStorage.setItem('web-u4s7ek-gizle-v2',g?'1':'0')}catch(e){}setTimeout(fit,0);if(!g)ta.scrollTop=ta._st||0};
+  root.querySelectorAll('.gw .btn').forEach(b=>b.onclick=()=>{VW=+b.dataset.w;root.querySelectorAll('.gw .btn').forEach(x=>x.classList.toggle('on',x===b));info.textContent='Önizleme genişliği: '+(VW?VW+' px (medya sorguları bu genişliğe göre çalışır)':'otomatik');fit()});
+  q('.kg').onclick=()=>gizle(!gr.classList.contains('hc'));
+  let g=false;try{g=localStorage.getItem('web-u4s7ek-gizle-v2')==='1'}catch(e){}
+  gizle(g);
+  katla(false);
+  fr.srcdoc=onizleme(full());
+  fit();
+}
+
+function show(k){
+  const a=APPS[k];EDS.length=0;
+  $('#tabs').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===k));
+  $('#app').innerHTML=
+   '<div class="card"><h2>Nasıl çalışacağız?</h2><ol class="steps"><li>Aşağıdaki <b>bitmiş siteyi</b> incele: koda imleç koy ya da sonuçta bir yere tıkla; turuncu işaret kod ile sayfayı eşleştirir.</li><li>Bilgisayarında bir klasör aç; VS Code ile içine <code>index.html</code> dosyasını oluştur.</li><li>Bu sunumda görünümün çoğu <b>Bootstrap sınıflarından</b> gelir: HTML&#39;deki <code>class</code> adlarına dikkat et. Önizlemede bir elemana tıklarsan ona uyan Bootstrap kuralları da listelenir. Önizleme internetsiz çalışsın diye Bootstrap&#39;in küçük bir kopyası gömülüdür; kendi bilgisayarında CDN bağlantısı için internet gerekir.</li><li>Koddaki <b>CSS kuralının içine</b> tıkla: kural mavi bantla, sayfada o kurala uyan elemanlar turuncu çerçeveyle işaretlenir. Sonuçta bir yere tıklarsan o elemana uyan kuralların listesi çıkar.</li><li>Önizlemenin üstündeki <b>📱 375 · 📟 768 · 🖥️ 1280</b> düğmeleriyle sayfayı farklı genişliklerde gör; medya sorguları o genişliğe göre çalışır. Kendi sayfanı F12 cihaz modunda (Ctrl + Shift + M) dene.</li><li>Aşağıdaki <b>Yapılacaklar</b> listesini sırayla uygula. Kod verilmez; hangi etiketi kullanacağın yazar.</li><li>Her adımdan sonra dosyayı kaydet, tarayıcıda yenile ve hedefle karşılaştır. <b>Bitti sayılması için</b> kutucuklarını işaretle.</li></ol></div>'+
+   '<div class="card"><h2>'+a.ad+'</h2><p>'+a.ozet+'</p>'+
+   '<div class="weeks">'+a.haftalar.map(h=>'<span>'+h+'</span>').join('')+'</div>'+
+   '<b>Yapılacaklar</b><ol class="steps">'+a.adimlar.map(x=>'<li>'+x+'</li>').join('')+'</ol></div>'+
+   '<div class="cols"><div class="card"><h2>✅ Bitti sayılması için</h2><ul class="chk" id="olc"></ul></div><div class="card hata"><h2>⚠️ Sık yapılan hatalar</h2><ul>'+a.hatalar.map(x=>'<li>'+x+'</li>').join('')+'</ul></div></div>'+
+   (a.ekstra?'<div class="card ek"><h2>⭐ Ekstra görev</h2><p>'+a.ekstra.metin+'</p><p>📘 <a href="'+a.ekstra.link+'" target="_blank" rel="noopener">'+a.ekstra.ad+'</a></p></div>':'')+
+   '<h3 class="hh">🎯 Hedef: bitmiş site</h3>'+(a.sayfalar?'<div class="tabs" id="pgs">'+a.sayfalar.map((p,i)=>'<button data-p="'+i+'"'+(i?'':' class="on"')+'>📄 '+p.ad+'</button>').join('')+'</div>':'')+'<div id="eh"></div>';
+  (function(){const ul=$('#olc'),KEY='web-u4s7ek-olc-v2-'+k;let sv={};try{sv=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+    a.olcut.forEach((x,i)=>{const li=document.createElement('li');li.innerHTML='<label><input type="checkbox"><span>'+x+'</span></label>';const cb=li.querySelector('input');cb.checked=!!sv[i];li.classList.toggle('ok',cb.checked);
+      cb.onchange=()=>{li.classList.toggle('ok',cb.checked);sv[i]=cb.checked;try{localStorage.setItem(KEY,JSON.stringify(sv))}catch(e){}};ul.appendChild(li)})})();
+  mkEd($('#eh'),{kod:iskelet(a,a.sayfalar?0:null)});
+  if(a.sayfalar)$('#pgs').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#pgs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));EDS.length=0;mkEd($('#eh'),{kod:iskelet(a,+b.dataset.p)})});
+  try{localStorage.setItem('web-u4s7ek-son-v2',k)}catch(e){}
+}
+APPS.forEach((a,i)=>{const b=document.createElement('button');b.textContent=a.ad;b.onclick=()=>show(i);$('#tabs').appendChild(b)});
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('web-tema',t)}catch(e){}}
+let th=null;try{th=localStorage.getItem('web-tema')}catch(e){}
+setTheme(th||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+$('#th').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+let st=0;try{st=+localStorage.getItem('web-u4s7ek-son-v2')||0}catch(e){}
+const hm=location.hash.match(/uygulama-(\d)/);if(hm&&APPS[hm[1]-1])st=hm[1]-1;
+show(st);
+</script>
+</body>
+</html>

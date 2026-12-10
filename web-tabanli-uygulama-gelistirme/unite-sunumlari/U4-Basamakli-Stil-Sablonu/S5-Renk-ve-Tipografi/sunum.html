@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U4 S5 · Renk ve Tipografi</title>
+<style>
+:root{
+  --bg:#f4f5ff;--panel:#ffffff;--panel2:#eceefb;--text:#0e1230;--muted:#434a6d;--line:#c9cfea;
+  --accent:#5b36f2;--accent2:#00a3c4;--pink:#e8337f;--ok:#0b8a45;--bad:#d63a3f;--warn:#c76a00;
+  --grad:linear-gradient(135deg,#5b36f2 0%,#9a3cf0 55%,#f0407f 100%);
+  --code-bg:#ffffff;--c-tag:#c2185b;--c-attr:#1550d0;--c-str:#0a7a3e;--c-com:#6b7390;--c-css:#a35a00;--c-text:#0e1230;
+}
+:root[data-theme="dark"]{
+  --bg:#090c1c;--panel:#141935;--panel2:#1d2348;--text:#ffffff;--muted:#c3c9ea;--line:#38417a;
+  --accent:#a592ff;--accent2:#3cd8f5;--pink:#ff7ab0;--ok:#55e08f;--bad:#ff8085;--warn:#ffc04d;
+  --grad:linear-gradient(135deg,#7a5cff 0%,#b05cff 55%,#ff6fae 100%);
+  --code-bg:#0e1229;--c-tag:#ff86bd;--c-attr:#86bcff;--c-str:#7ef0a8;--c-com:#8c96bb;--c-css:#ffbf66;--c-text:#ffffff;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(16px,min(1.6vw,2.9vh),36px)}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:"Inter","Segoe UI Variable","Segoe UI",system-ui,Arial,sans-serif;line-height:1.35}
+button{font:inherit;color:inherit;cursor:pointer}
+code,pre,textarea{font-family:"JetBrains Mono","Cascadia Code",ui-monospace,Consolas,monospace}
+
+#prog{position:fixed;top:0;left:0;height:.6vh;min-height:5px;background:var(--grad);width:0;z-index:50;transition:width .4s}
+#stage{position:fixed;inset:0 0 9vh 0}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;gap:1.3vh;padding:2.4vh 3vw 1vh;opacity:0;visibility:hidden;transform:translateX(5vw);transition:opacity .4s,transform .4s cubic-bezier(.2,.8,.2,1),visibility .4s;overflow:hidden}
+.slide.active{opacity:1;visibility:visible;transform:none}
+.slide.past{transform:translateX(-5vw)}
+@media(max-aspect-ratio:1/1){.slide{overflow-y:auto}}
+.mod{align-self:flex-start;font-size:.55rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);padding:.15em .8em;border-radius:99px}
+.h{font-size:1.75rem;font-weight:800;line-height:1.12;letter-spacing:-.01em;margin:0}
+.say{font-size:1.05rem;margin:0;font-weight:500}
+.bn{font-size:.95rem;margin:0;color:var(--muted)}
+.bn b{color:var(--pink)}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:1.4vh}
+.grad-t{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* kapak / bölüm */
+.slide.hero,.slide.sec{background:var(--grad);color:#fff;justify-content:center;align-items:flex-start;padding:6vh 6vw;gap:2.5vh}
+.slide.hero .h,.slide.sec .h{font-size:2.6rem;color:#fff}
+.slide.hero .say,.slide.sec .say{font-size:1.3rem;color:#ffffffe6}
+.slide.sec .big{font-size:5rem;line-height:1}
+.slide.hero .mod,.slide.sec .mod{background:#ffffff30;color:#fff}
+
+/* kod + sonuç */
+.cr{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+.cr.one{grid-template-columns:1fr}.cr.one .pane pre{font-size:1.1rem}
+@media(max-aspect-ratio:1/1){.cr{grid-template-columns:1fr}.slide{overflow-y:auto}.cr{flex:none}.pane{min-height:35vh}}
+.col{display:flex;flex-direction:column;gap:1vh;min-height:0;min-width:0}
+.pane{display:flex;flex-direction:column;min-height:0;min-width:0;border:2px solid var(--line);border-radius:1rem;overflow:hidden;background:var(--code-bg);flex:1}
+.pane.code{flex:none;max-height:100%}
+.col .pane.code{flex:0 1 auto}
+.pane-h{display:flex;justify-content:space-between;align-items:center;font-size:.5rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);background:var(--panel2);padding:.25em .9em;border-bottom:2px solid var(--line)}
+.pane pre{margin:0;padding:.5em .8em;font-size:.82rem;line-height:1.5;color:var(--c-text);overflow:auto;white-space:pre;flex:1;min-height:0}
+.pane iframe{border:0;width:100%;flex:1;min-height:0;background:#fff}
+.pane textarea{flex:1;min-height:0;border:0;outline:0;resize:none;padding:.5em .8em;font-size:.82rem;line-height:1.5;background:var(--code-bg);color:var(--c-text)}
+.cp{border:2px solid var(--line);background:var(--panel);border-radius:.5em;padding:0 .6em;font-size:.5rem;text-transform:none;letter-spacing:0}
+.cp.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.t-tag{color:var(--c-tag);font-weight:800}.t-attr{color:var(--c-attr);font-weight:600}.t-str{color:var(--c-str);font-weight:600}.t-com{color:var(--c-com);font-style:italic}.t-pun{color:var(--c-com)}.t-cssp{color:var(--c-css)}
+.reg{background:rgba(245,158,11,.22);border-left:.25em solid #f59e0b;margin-left:-.8em;padding-left:.55em}
+.hot{background:#ffd43b;color:#14142b!important;border-radius:.2em;box-shadow:0 0 0 .1em #ffd43b;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 .22em #ffd43b66}}
+.balloon{align-self:flex-start;position:relative;background:#ffd43b;color:#14142b;border-radius:1rem;padding:.3em 1em;font-size:.95rem;font-weight:800;margin-top:.5em}
+.balloon::before{content:"";position:absolute;top:-.4em;left:1.4em;border:.45em solid transparent;border-top:0;border-bottom:.45em solid #ffd43b}
+.lbl{font-size:.8rem;font-weight:800;padding:.1em .8em;border-radius:99px;align-self:flex-start}
+.lbl.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.lbl.neu{background:var(--panel2);color:var(--accent)}
+.lbl.good{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+
+/* kontroller */
+.ctrls{display:flex;flex-wrap:wrap;gap:1vh 1.6vw;align-items:center;font-size:.8rem}
+.ctrls label{display:inline-flex;align-items:center;gap:.4em}
+.ctrls input[type=checkbox]{width:1em;height:1em;accent-color:var(--accent)}
+.ctrls input[type=range]{accent-color:var(--accent);width:10em}
+.ctrls input[type=text],.ctrls select{font-size:.75rem;padding:.1em .5em;border:2px solid var(--line);border-radius:.5em;background:var(--panel);color:var(--text)}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:.8em;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:.2em .9em;border-right:2px solid var(--line);font-size:.8rem}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--grad);color:#fff;font-weight:800}
+.pane-h .seg button{font-size:.55rem;padding:0 .7em;text-transform:none;letter-spacing:0}
+.btn{border:2px solid var(--line);background:var(--panel);border-radius:.8em;padding:.2em .9em;font-size:.8rem}
+.btn.pri{background:var(--grad);color:#fff;border:0;font-weight:800}
+
+/* fikir / liste / seçim kartları */
+.cards{flex:1;min-height:0;display:grid;gap:2vw;grid-template-columns:repeat(var(--n,3),1fr);align-items:stretch}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:1.2rem;padding:1.5vh 1.4vw;display:flex;flex-direction:column;justify-content:center;gap:.6vh;text-align:center}
+.card .em{font-size:5rem;line-height:1}
+.card b{font-size:1.5rem}
+.card span{font-size:1.1rem;color:var(--muted)}
+.card code{font-size:1.5rem;color:var(--c-tag);font-weight:800}
+.list{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2vh}
+.list .it{display:flex;align-items:center;gap:1.2vw;font-size:1.15rem;font-weight:600;background:var(--panel);border:2px solid var(--line);border-radius:1.2rem;padding:1.2vh 1.5vw}
+.list .it .em{font-size:2rem}
+.list.bad .it{border-left:.5rem solid var(--bad)}.list.good .it{border-left:.5rem solid var(--ok)}
+code.i{background:var(--panel2);padding:0 .3em;border-radius:.3em;border:1px solid var(--line);color:var(--c-tag);font-weight:700}
+
+/* sayfa haritası */
+.pmap{flex:1;min-height:0;display:grid;gap:.6vh;grid-template-columns:1fr 14vw;grid-template-rows:auto auto 1fr auto;grid-template-areas:"hd hd" "nv nv" "mn sd" "ft ft";padding:.8vh;background:var(--panel2);border-radius:1rem;border:2px solid var(--line)}
+.pmap .z{border:3px dashed var(--line);border-radius:.8rem;padding:.3em .8em;font-weight:800;font-size:.9rem;opacity:.15;transform:scale(.96);transition:all .5s;display:flex;align-items:center}
+.pmap .z.show{opacity:1;transform:none;border-style:solid}
+.z-hd{grid-area:hd;background:#ffe3d6;color:#7c2d12}.z-nv{grid-area:nv;background:#dbe9ff;color:#1e3a8a}.z-mn{grid-area:mn;background:#d9f5de;color:#14532d;flex-wrap:wrap;gap:.5em}.z-sd{grid-area:sd;background:#fff1bd;color:#713f12}.z-ft{grid-area:ft;background:#e7d8ff;color:#4c1d95}
+.pmap.soup .z{background:var(--panel);color:var(--text);border-color:var(--muted)}
+.pmap .z.hl{outline:4px solid var(--accent)}
+.mn-in{display:flex;gap:.5em;width:100%}
+.mn-in span{flex:1;border:3px dashed #2f855a;border-radius:.6rem;padding:0 .5em;font-size:.8rem;background:#ffffffaa;color:#14532d;opacity:.15;transition:opacity .5s}
+.pmap.soup .mn-in span{background:var(--panel);color:var(--text);border-color:var(--muted)}
+
+.tree{font-family:ui-monospace,Consolas,monospace;font-size:.8rem;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:1vh 1vw;overflow:auto;min-height:0}
+.tree div{padding:.05em .5em;border-radius:.4em;white-space:nowrap}
+.tree .f{cursor:pointer}.tree .f:hover{background:var(--panel2)}
+.tree .from{background:#ffd2bd;color:#7c2d12;font-weight:800}.tree .to{background:#bfeccf;color:#14532d;font-weight:800}
+.pathout{font-size:.9rem;padding:.5em .8em;background:var(--code-bg);border:2px solid var(--line);border-radius:1rem;overflow:auto}
+.bars{display:grid;gap:.8vh;font-size:.7rem}
+.bars .row{display:flex;align-items:center;gap:.6em}
+.bars .lab{width:11em;flex:none}
+.bars .bg{flex:1;height:.9em;background:var(--panel2);border-radius:.5em;overflow:hidden;border:1px solid var(--line)}
+.bars .fill{display:block;height:100%;background:var(--muted)}
+.bars .row.pick .fill{background:var(--ok)}.bars .row.pick .lab{font-weight:800;color:var(--ok)}
+.vp{border:3px solid var(--muted);border-radius:1rem;background:var(--panel2);padding:.4em;text-align:center;font-weight:800;font-size:.75rem;transition:width .15s;max-width:100%}
+.mediabox{flex:1;display:grid;place-items:center;background:var(--panel2);text-align:center;padding:.5em;min-height:0}
+.mediabox video,.mediabox audio{max-width:100%;max-height:100%;border-radius:.6em}
+.hintw{font-size:.6rem;color:var(--warn);font-weight:700}
+
+/* uygulama ara slaytları */
+.slide.app{background:linear-gradient(135deg,#0f766e 0%,#0891b2 55%,#2563eb 100%);color:#fff;border-top:.6vh dashed #fde047}
+.slide.app .h{color:#fff}.slide.app .mod{background:#ffffff30;color:#fff}
+.slide.app .body{flex:1;justify-content:center}
+.appbox{display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+@media(max-aspect-ratio:1/1){.appbox{grid-template-columns:1fr}}
+.appbox .c{background:#ffffff1f;border:2px solid #ffffff66;border-radius:1rem;padding:1.2vh 1.2vw;font-size:.95rem}
+.appbox h3{margin:0 0 .3em;font-size:1rem;color:#fde047}.appbox p{margin:0 0 .6em}.appbox ul{margin:0;padding-left:1.2em}.appbox code{color:#fff;font-weight:800}
+.appbtn{align-self:flex-start;background:#fde047;color:#14142b;font-weight:800;font-size:1.05rem;padding:.4em 1.4em;border-radius:1rem;text-decoration:none}
+/* alt çubuk */
+#bottom{position:fixed;inset:auto 0 0 0;height:9vh;display:flex;align-items:center;justify-content:space-between;gap:1vw;padding:0 2vw;background:var(--panel);border-top:2px solid var(--line);z-index:40}
+.nbtn{background:var(--grad);color:#fff;border:0;border-radius:1rem;padding:.25em 1.6em;font-weight:800;font-size:1rem;min-width:7em;height:75%}
+.nbtn:disabled{opacity:.3}
+.sbtn{border:2px solid var(--line);background:var(--panel2);border-radius:1rem;padding:.25em .8em;font-size:.85rem;height:75%}
+#counter{font-size:.9rem;font-weight:700;color:var(--muted);min-width:5em;text-align:center}
+.mid{display:flex;align-items:center;gap:1vw;flex:1;justify-content:center}
+.drawer{position:fixed;top:0;bottom:9vh;left:0;width:min(30rem,92vw);background:var(--panel);border-right:2px solid var(--line);z-index:60;overflow:auto;padding:1vh 1vw;transform:translateX(-105%);transition:transform .3s}
+.drawer.open{transform:none}
+.mi{display:flex;gap:.6em;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:.25em .3em;font-size:.65rem}
+.mi:hover{background:var(--panel2)}.mi.cur{background:var(--panel2);font-weight:800;color:var(--accent)}
+.mi .n{width:2em;color:var(--muted)}
+.mh{font-size:.55rem;font-weight:800;text-transform:uppercase;color:var(--muted);margin:.8em 0 .1em}
+@media(prefers-reduced-motion:reduce){.slide{transition:none}.hot{animation:none}}
+
+.try{flex:none;background:color-mix(in srgb,var(--warn) 16%,var(--panel));border:2px solid var(--warn);border-radius:1rem;padding:.35em 1em;font-size:.85rem}
+.flow{flex:1;min-height:0;position:relative;display:flex;justify-content:space-between;align-items:stretch;padding:1.5vh 2vw;background:var(--panel2);border:2px solid var(--line);border-radius:1rem}
+.fbox{width:34%;background:var(--panel);border:3px solid var(--line);border-radius:1rem;padding:.5em .8em;transition:border-color .4s,box-shadow .4s;overflow:auto}
+.fbox.act{border-color:var(--accent);box-shadow:0 0 0 .25em color-mix(in srgb,var(--accent) 25%,transparent)}
+.fbox h4{margin:0 0 .3em;font-size:.8rem;color:var(--accent)}
+.fbox .fl,.fbox .fr{font-size:.85rem}
+.fpk{position:absolute;top:50%;left:18%;transform:translate(-50%,-50%);background:#ffd43b;color:#14142b;border-radius:.8rem;padding:.25em .8em;font-weight:800;font-size:.8rem;transition:left 1s ease,opacity .4s;white-space:nowrap;box-shadow:0 3px 10px #0004;z-index:2}
+.fcap{flex:none;font-size:1rem;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em 1em}
+.addr{font-family:ui-monospace,Consolas,monospace;font-size:.85rem;padding:.5em .8em;overflow:auto;word-break:break-all}
+.addr mark{background:#ffd43b;color:#14142b;border-radius:.2em;padding:0 .2em}
+.why{font-size:.85rem;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em .9em}
+.hintbox{flex:none;font-size:.9rem;background:var(--panel);border:2px solid var(--accent);border-radius:1rem;padding:.3em 1em}
+
+/* ek bileşenler */
+:root{--u:.055rem}
+.bxd{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto;padding:1vh;background:var(--panel2)}
+.ly{transition:background .5s,border-color .5s,padding .3s,border-width .3s;box-sizing:content-box}
+.ly-m{background:#f9cc9d}
+.ly-b{background:#fddc69;border-style:solid;border-color:#c79100}
+.ly-p{background:#c1e1a6}
+.ly-c{background:#8ec5f0;color:#0b3a66;display:grid;place-items:center;font-size:.7rem;font-weight:800;text-align:center;transition:width .3s,height .3s,background .5s}
+.ly.off{background:transparent!important;border-color:transparent!important}
+.ly-c.off{color:transparent}
+.legend{font-size:.8rem;display:grid;gap:.3em;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em .9em}
+.legend i{display:inline-block;width:1.1em;height:.8em;border-radius:.2em;vertical-align:middle;border:1px solid #0003}
+.legend .tot{border-top:1px solid var(--line);padding-top:.3em}
+.anat{font-family:ui-monospace,Consolas,monospace;font-size:1.7rem;line-height:1.6;background:var(--code-bg);border:2px solid var(--line);border-radius:1rem;padding:.6em .9em}
+.ap{cursor:pointer;border-radius:.2em;padding:0 .05em;border-bottom:3px dotted var(--muted)}
+.ap:hover{background:var(--panel2)}.ap.on{background:#ffd43b;color:#14142b;border-bottom-color:transparent}
+.sbox{flex:1;min-height:0;overflow:auto;background:#fff;color:#14183a;font-family:system-ui,Arial,sans-serif;font-size:.8rem;padding:.4em .6em}
+.sbox h1{font-size:1.3rem;margin:.2em 0}.sbox nav a{margin-right:.8em}.sbox p,.sbox ul{margin:.3em 0}
+.rules{display:grid;gap:.4em;padding:.6em .8em;background:var(--panel)}
+.ru{display:flex;align-items:center;gap:.5em;padding:.25em .5em;border:2px solid var(--line);border-radius:.7em;font-size:.8rem}
+.ru small{color:var(--muted);margin-left:auto}.ru .win{display:none;background:var(--ok);color:#fff;border-radius:.5em;padding:0 .5em;font-weight:800;font-size:.65rem}
+.ru.w{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--panel))}.ru.w .win{display:inline}
+.bsb{flex:1;display:flex;flex-direction:column;justify-content:center;gap:.5em;padding:.5em .8em;background:var(--panel2);overflow:auto}
+.rul{height:calc(10 * var(--u));background:gray;border-radius:.2em;min-height:6px}
+.bxx{background:lightblue;color:#0b2a4a;font-weight:800;text-align:left}
+.bsr{font-weight:600;text-transform:none;letter-spacing:0}
+.pane textarea{resize:vertical}
+.chgmsg{flex:1;text-align:center;color:#0b8a45;font-weight:800;text-transform:none;letter-spacing:0;font-size:.5rem;padding:0 .5em}
+.chgmsg.rem{color:#d63a3f}
+.chgl{background:rgba(16,185,129,.22);border-left:.25em solid #10b981;margin-left:-.8em;padding-left:.55em;animation:chgfl 1.6s ease-out}
+@keyframes chgfl{0%{background:rgba(16,185,129,.7)}100%{background:rgba(16,185,129,.22)}}
+
+.plus{display:inline-block;font-size:.85em;font-weight:800;background:color-mix(in srgb,var(--accent2) 22%,transparent);border:1px solid var(--accent2);border-radius:99px;padding:0 .6em;margin-right:.3em}
+.rl{display:block;margin-left:-.8em;padding-left:.55em;border-left:.25em solid transparent;white-space:pre;cursor:default}
+.rl.on{background:rgba(245,158,11,.22);border-left-color:#f59e0b}
+.rl.hv{background:rgba(37,99,235,.22);border-left-color:#2563eb}
+.tree .f.tr-sel{background:#bfdbfe;color:#14142b;font-weight:800}
+.tree .f.tr-par{background:#fed7aa;color:#14142b}
+.tree .f.tr-ch{background:#bbf7d0;color:#14142b}
+.tree .f.tr-gc{background:#dcfce7;color:#14142b}
+.tree .f.tr-sib{background:#e9d5ff;color:#14142b}
+.tree .f.tr-m{outline:3px solid #f59e0b;outline-offset:-2px}
+.exl{flex:1;min-height:0;display:grid;gap:1.2vh;overflow:auto;align-content:start}
+.exr{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em 1em;font-size:.85rem}
+.exg{font-weight:800;color:var(--accent)}
+.ext{margin:.2em 0}
+.exr details{margin:.2em 0}.exr summary{cursor:pointer;font-weight:700}
+.exh{padding:.3em .8em;background:var(--panel2);border-radius:.5em}
+.exs{margin:.3em 0;padding:.5em .8em;background:var(--code-bg);border:2px solid var(--line);border-radius:.6em;font-size:.75rem;overflow:auto;color:var(--c-text)}
+.slide.app .appbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.4vw;flex:1;min-height:0;overflow:hidden}
+.slide.app .appbox .c1,.slide.app .appbox .c2{display:flex;flex-direction:column;gap:1vh;min-height:0;min-width:0}
+.slide.app .appbox .c{font-size:.72rem;line-height:1.3;padding:.7vh .9vw;overflow:auto;min-height:0}
+.slide.app .appbox .c1 .c:last-child{flex:1}
+.slide.app .appbox h3{font-size:.8rem}.slide.app .appbox p{margin:0 0 .3em}.slide.app .appbox li{margin:.1em 0}
+.appprev{flex:1;min-height:0;display:flex}
+.appprev .pane{flex:1;color:var(--text)}.appprev .pane-h{color:#14183a}
+.slide.app .h{font-size:1.35rem}
+@media(max-aspect-ratio:1/1){.slide.app .appbox{grid-template-columns:1fr;overflow:visible}.appprev{min-height:40vh}.slide.app .appbox .c{overflow:visible}}
+
+/* C2: gerçek sayfa maketleri */
+.usebar{font-size:.8rem;background:color-mix(in srgb,#f59e0b 16%,transparent);border-left:.3em solid #f59e0b;padding:.25em .8em;border-radius:.5em}
+.infobar{font-size:.75rem;color:var(--muted);min-height:1.4em}
+.infobar b{color:var(--accent)}
+.cr.site{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.cr.site .pane{min-height:0;max-height:100%}
+.mockwrap{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-start;overflow:auto;background:#eef0f7}
+.mockbox{position:relative;flex:none}
+.mockbox iframe{position:absolute;left:0;top:0;transform-origin:0 0;background:#fff;flex:none;border:0}
+.sl{display:block;margin-left:-.8em;padding-left:.55em;border-left:.25em solid transparent;cursor:default}
+.sl.on{background:rgba(245,158,11,.22);border-left-color:#f59e0b}
+.sl.hv{background:rgba(37,99,235,.22);border-left-color:#2563eb}
+.mx{border-collapse:collapse;font-size:.7rem;width:100%}
+.mx th,.mx td{border:1px solid var(--line);padding:.2em .5em;text-align:center}
+.mx th{background:var(--panel2)}.mx td:first-child{text-align:left;font-family:ui-monospace,Consolas,monospace;font-weight:800;color:var(--c-tag)}
+.mx td.y{background:color-mix(in srgb,var(--ok) 22%,transparent);font-weight:800}
+.mx td.z{color:var(--bad);font-weight:800}
+.tblwrap{flex:1;min-height:0;overflow:auto;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:1vh 1vw}
+.fnote{font-size:.7rem;color:var(--muted)}
+@media(max-aspect-ratio:1/1){.cr.site{grid-template-columns:minmax(0,1fr);flex:none}.mockwrap{min-height:45vh}.ctrls .seg{flex-wrap:wrap}.slide .body,.usebar,.infobar{min-width:0;max-width:100%}.ctrls{max-width:100%}}
+@media(min-aspect-ratio:1/1){.cr.site{grid-template-columns:minmax(0,2.3fr) minmax(0,1fr)}.cr.site.vm,.cr.site.vk{grid-template-columns:minmax(0,1fr)}}
+.slide.sitesl{gap:.8vh}.slide.sitesl .h{font-size:1.35rem}.slide.sitesl .say{font-size:.72rem;line-height:1.3}
+.usebar{font-size:.72rem}.infobar{font-size:.68rem}.cr.site .pane pre{font-size:.62rem}.slide.sitesl .ctrls{font-size:.7rem}.slide.sitesl .seg button{font-size:.7rem}
+.pane pre,.pane textarea{font-size:.8rem}
+.cr.one .pane pre{font-size:.9rem}
+.defbox{flex:1;display:flex;flex-direction:column;justify-content:center;gap:3vh}
+.defbig{font-size:1.45rem;font-weight:600;background:var(--panel);border:2px solid var(--line);border-left:.5rem solid var(--accent);border-radius:1rem;padding:.6em 1em}
+.defrow{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5vw}
+.defrow>div{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.5em .8em;font-size:1.05rem;font-weight:700}
+.dk{display:block;font-size:.75rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.defnote{font-size:.95rem;color:var(--muted)}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:.95rem;background:var(--panel);border:2px solid var(--line);border-radius:1rem;overflow:hidden;margin:auto 0}
+.tbl th,.tbl td{padding:.45em .7em;border-bottom:2px solid var(--line);text-align:left;vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl th{background:var(--panel2);color:var(--accent);font-size:1rem}
+.tbl td:first-child{font-weight:800;color:var(--muted);white-space:nowrap}
+.tbl code{color:var(--c-tag);font-weight:700}
+.okb{background:color-mix(in srgb,var(--ok) 25%,var(--panel))!important;border-color:var(--ok)!important}
+.nob{background:color-mix(in srgb,var(--bad) 22%,var(--panel))!important;border-color:var(--bad)!important}
+.qz{flex:1;display:grid;gap:2vh;align-content:center}
+.qc{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.6em 1em;display:flex;flex-direction:column;gap:.6vh}
+.qq{font-size:1.05rem;font-weight:700}
+.qo{display:grid;grid-template-columns:1fr 1fr;gap:.6vh 1vw}
+.qb{text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:.7em;padding:.25em .7em;font-size:.88rem}
+.qb b{color:var(--accent);margin-right:.3em}
+.qa{font-size:.88rem;min-height:1.3em;color:var(--muted)}
+.qz.n1 .qq{font-size:1.25rem}.qz.n1 .qb{font-size:1.05rem;padding:.6em .9em}.qz.n1 .qa{font-size:1rem}
+.ozet{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.5vw;align-items:stretch}
+.oz{background:var(--panel);border:2px solid var(--line);border-top:.5rem solid var(--accent);border-radius:1rem;padding:.7em .9em;display:flex;flex-direction:column;gap:.6em;font-size:.95rem;justify-content:center}
+.oz h4{margin:0;font-size:1.15rem;color:var(--accent)}
+.oz code{color:var(--c-tag);font-weight:800}
+.oz.o2{border-top-color:var(--accent2)}.oz.o3{border-top-color:var(--pink)}
+.sozluk{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vh 1.2vw;align-content:center}
+.sozluk>div{background:var(--panel);border:2px solid var(--line);border-radius:.8rem;padding:.35em .7em;font-size:.82rem;color:var(--muted)}
+.sozluk b{display:block;font-size:.95rem;color:var(--text)}
+.kapanis{flex:1;display:grid;grid-template-columns:1fr 1.3fr;gap:2vw;align-items:center}
+.kc{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.8em 1em;display:flex;flex-direction:column;gap:.6em;font-size:.95rem}
+.kc h4{margin:0;font-size:1.15rem;color:var(--accent)}
+.kc.nx{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
+.kc code{color:var(--c-tag);font-weight:700}
+.slide.app .appbox .c{font-size:.74rem}
+.slide.app .kn{display:flex;flex-wrap:wrap;gap:.4em}
+.slide.app .kn span{background:#ffffff26;border-radius:.5em;padding:.1em .5em}
+.slide.app .appbox .c2 .knw{flex:none}
+.slide.app .appbtn{font-size:.9rem}
+.exr{font-size:.9rem}.exs{font-size:.8rem}
+.list .it{font-size:1.05rem}
+.pane-h,.cp{font-size:.62rem}
+.pane-h .seg button{font-size:.62rem}
+.mockwrap{align-items:center}
+
+.slide.app .appbox .c{font-size:.84rem}.slide.app .appbox h3{font-size:.9rem}
+/* ===== U4 S5 · konuya özel ===== */
+.defbig code,.defnote code,.defrow code{color:var(--c-tag);font-weight:800}
+.cr .pane pre{font-size:.8rem}
+.duo{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+.duo .col{min-height:0}.duo .pane{flex:1}
+.hesap{font-size:1.05rem;font-weight:700;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.45em 1em;line-height:1.45}
+.hesap b{color:var(--pink)}.hesap code{color:var(--c-tag)}
+.adno{font-size:.8rem;font-weight:800;color:var(--muted)}
+.stg{position:relative;background:#fff;color:#14183a;border:2px solid var(--line);border-radius:1rem;padding:1.2vh 1.2vw;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:.95rem;line-height:1.45;min-height:0;min-width:0}
+.col .pane.code pre{flex:none}
+/* ışık karışımı */
+.isahne{position:relative;background:#000;border-radius:1rem;overflow:hidden;min-height:0}
+.ihuz{position:absolute;height:60%;aspect-ratio:1;border-radius:50%;mix-blend-mode:screen}
+.ih0{left:16%;top:4%}.ih1{left:40%;top:4%}.ih2{left:28%;top:37%}
+.isonuc{display:flex;align-items:center;gap:1vw;font-size:1.3rem;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.5em 1em}
+.isw{width:3.2em;height:3.2em;border-radius:.6em;border:2px solid var(--line);flex:none}
+/* karıştırıcı */
+.kar2{display:grid;grid-template-columns:1fr 1fr;gap:1.5vw;min-height:0}
+.kar2>div{display:flex;flex-direction:column;gap:1vh;font-size:1.1rem;text-align:center;min-height:0}
+.ksw{flex:1;border-radius:1rem;border:2px solid var(--line);min-height:18vh}
+/* onaltılık */
+.hxs{display:grid;grid-template-columns:repeat(16,1fr);gap:.3vw}
+.hxs span{background:var(--panel);border:2px solid var(--line);border-radius:.5em;text-align:center;font-weight:800;font-size:1.25rem;padding:.15em 0;opacity:.35;transition:opacity .3s}
+.hxs span small{display:block;font-size:.65em;color:var(--muted);font-weight:700}
+.hxs span.on{opacity:1}.hxs span.hot2{background:#ffd43b;color:#14142b;border-color:#e0a800}.hxs span.hot2 small{color:#14142b}
+.hxk{display:flex;align-items:center;gap:.4em;font-family:ui-monospace,Consolas,monospace;font-size:2.4rem;font-weight:800}
+.hxk span{padding:0 .15em;border-radius:.3em;border:3px solid transparent}
+.hxk .c1{color:#c0262d;border-color:#f3b0b3}.hxk .c2{color:#1f7a34;border-color:#a8dcb5}.hxk .c3{color:#1d4ed8;border-color:#b3c6f5}
+.hxw{width:4.5em;height:2.4em;border-radius:.6em;border:2px solid var(--line)}
+/* kartela */
+.kte{display:grid;grid-template-columns:repeat(3,1fr);gap:1vh 1vw;align-content:center}
+.kte button{display:flex;flex-direction:column;align-items:center;gap:.3vh;background:var(--panel);border:2px solid var(--line);border-radius:.8rem;padding:.4em;font-size:.85rem;font-weight:700}
+.kte button i{display:block;width:100%;height:5.5vh;border-radius:.5em;border:1px solid #0003}
+.kte button.on{border-color:var(--accent);box-shadow:0 0 0 .2em color-mix(in srgb,var(--accent) 30%,transparent)}
+.kbig{flex:1;min-height:12vh;border-radius:1rem;border:2px solid var(--line)}
+/* fotoğraf + etiket */
+.foto{position:relative;border-radius:1rem;overflow:hidden;min-height:0;background:linear-gradient(135deg,#f7b2c4 0%,#fde2e4 28%,#b9e07a 50%,#fff176 75%,#a0522d 100%);display:flex;align-items:center;justify-content:center;font-size:7rem}
+.etk{position:absolute;left:0;right:0;bottom:0;padding:.5em 1em;font-size:1.3rem;font-weight:800;color:#fff}
+.etk small{display:block;font-weight:600;font-size:.75em}
+.duo2{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+.duo2>.col{gap:1vh}.duo2 .foto{flex:1;font-size:5rem}
+/* geçiş yönü */
+.yong{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto 1fr auto;gap:.6vw;min-height:0}
+.yong button{font-size:1.8rem;font-weight:800;width:2.6em;height:2.2em;border:2px solid var(--line);background:var(--panel);border-radius:.7em;align-self:center;justify-self:center}
+.yong button.on{background:var(--grad);color:#fff;border-color:transparent}
+.yprev{border-radius:1rem;border:2px solid var(--line);min-height:0}
+/* açı kadranı */
+.kadran{position:relative;aspect-ratio:1;height:100%;max-height:46vh;border-radius:50%;border:4px solid var(--line);background:var(--panel);margin:auto}
+.kadran i{position:absolute;font-style:normal;font-weight:800;font-size:.85rem;color:var(--muted)}
+.kadran .q0{left:50%;top:.3em;transform:translateX(-50%)}.kadran .q90{right:.4em;top:50%;transform:translateY(-50%)}.kadran .q180{left:50%;bottom:.3em;transform:translateX(-50%)}.kadran .q270{left:.4em;top:50%;transform:translateY(-50%)}
+.ibre{position:absolute;left:50%;top:50%;width:.5em;height:40%;margin-left:-.25em;background:var(--pink);border-radius:.3em;transform-origin:50% 0;transition:transform .3s}
+.ibre::after{content:"";position:absolute;left:50%;bottom:-.6em;transform:translateX(-50%);border:.6em solid transparent;border-top:.8em solid var(--pink)}
+.kadran .mrk{position:absolute;left:50%;top:50%;width:1em;height:1em;margin:-.5em;border-radius:50%;background:var(--text)}
+.aprev{border-radius:1rem;border:2px solid var(--line);min-height:0}
+/* arka plan resmi */
+.bgk{border-radius:1rem;border:2px solid var(--line);min-height:0;background-color:#fff7ed}
+.ekv{position:relative;border:3px solid var(--muted);border-radius:.8rem;overflow:hidden;min-height:0;background-color:#fff7ed;background-size:60px 60px}
+.eki{position:absolute;left:8%;right:8%;top:0;display:flex;flex-direction:column;gap:2.4vh;padding-top:2vh}
+.eki div{background:#fff;color:#3b2417;border-radius:.6em;padding:.4em .8em;font-weight:700;box-shadow:0 2px 6px #0002}
+/* zaman çizelgesi */
+.zsah{display:flex;flex-direction:column;justify-content:center;gap:3vh}
+.zbar{width:40%;padding:.6em 1em;border-radius:1.4em;background:#be1e2d;color:#fff;font-weight:800;font-size:1.2rem;cursor:pointer}
+.zbar.on.pw{width:92%}.zbar.on.pc{background:#6b3e26}
+.ztl{position:relative;height:3.2em;background:var(--panel2);border:2px solid var(--line);border-radius:.6em;color:var(--text)}
+.ztl .zd,.ztl .zu{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;overflow:hidden;white-space:nowrap}
+.ztl .zd{background:repeating-linear-gradient(45deg,#cbd5e1 0 8px,#e2e8f0 8px 16px);color:#334155}
+.ztl .zu{background:#fbcfe8;color:#831843}
+.ztl .zm{position:absolute;top:-.5em;bottom:-.5em;width:.3em;background:var(--accent);left:0;border-radius:.2em}
+.zeks{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);font-weight:700}
+/* dönüş karşılaştırması */
+.dn{width:45%;padding:.6em 1em;border-radius:1.4em;background:#be1e2d;color:#fff;font-weight:800;font-size:1.15rem;cursor:pointer}
+.dn-a.on,.dn-a:hover{background:#6b3e26;width:92%;transition:width 1.2s,background-color 1.2s}
+.dn-b{transition:width 1.2s,background-color 1.2s}.dn-b.on,.dn-b:hover{background:#6b3e26;width:92%}
+.dnst{display:flex;align-items:center;min-height:5em}
+/* tipografi sahneleri */
+.mak{font-family:Verdana,Geneva,sans-serif;color:#3b2417}
+.mak h3{font-family:Georgia,serif;color:#be1e2d;font-size:1.5rem;margin:.1em 0 .3em}
+.mak p{margin:.2em 0}
+.gbas{font-family:Georgia,serif;font-size:2.6rem;font-weight:800;color:#be1e2d;margin:.2em 0}
+.tgrp{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:1vw;align-items:stretch}
+.tgrp>div{background:var(--panel);border:2px solid var(--line);border-top:.4rem solid var(--accent);border-radius:1rem;padding:.5em .6em;display:flex;flex-direction:column;gap:.4em;font-size:.85rem}
+.tgrp b{font-size:1rem;color:var(--accent)}
+.tgrp code{color:var(--c-tag);font-weight:700}
+.tgrp>div:nth-child(2){border-top-color:var(--accent2)}.tgrp>div:nth-child(3){border-top-color:var(--pink)}.tgrp>div:nth-child(4){border-top-color:var(--warn)}.tgrp>div:nth-child(5){border-top-color:var(--ok)}
+/* kontrast */
+.kort{display:flex;flex-direction:column;justify-content:center;gap:1vh;border-radius:1rem;border:2px solid var(--line);padding:1em 1.4em;min-height:0}
+.kort .kb{font-size:2rem;font-weight:800}.kort .kk{font-size:1.1rem}
+.oran{font-size:1.6rem;font-weight:800}
+.ok2{color:var(--ok)}.no2{color:var(--bad)}
+/* F12 renk seçici */
+.f12{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.15fr;gap:2vw;align-items:center}
+.dtp{background:#fff;color:#1e293b;border:2px solid var(--line);border-radius:.8rem;font-family:ui-monospace,Consolas,monospace;font-size:.85rem;overflow:hidden}
+.dth{background:#e2e8f0;padding:.3em .8em;font-weight:800;font-family:system-ui,Arial,sans-serif}
+.dtr{padding:.5em .8em;border-bottom:1px solid #e2e8f0}
+.dtr b{color:#9d174d}
+.dtr label{display:block;padding-left:1.2em}
+.dsw{display:inline-block;width:.9em;height:.9em;border:1px solid #0006;vertical-align:middle;margin-right:.3em;outline:2px solid #2563eb;outline-offset:1px}
+.pick{display:grid;grid-template-columns:1fr auto;gap:.5em;padding:.6em .8em}
+.pk-g{height:6em;border-radius:.4em;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,#5fb41e)}
+.pk-h{width:1.2em;border-radius:.4em;background:linear-gradient(to bottom,red,yellow,lime,cyan,blue,magenta,red)}
+.pkt{padding:.2em .8em .6em;font-weight:700;color:#334155}
+.f12 .list{gap:1.4vh}.f12 .list .it{font-size:.95rem;padding:.8vh 1vw}
+.ozet .oz span{line-height:1.35}
+
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<div id="stage"></div>
+<div id="menu" class="drawer"></div>
+<div id="bottom">
+  <button class="sbtn" id="bMenu" title="Slayt listesi (M)">&#9776;</button>
+  <div class="mid">
+    <button class="nbtn" id="prev">&larr; Geri</button>
+    <div id="counter"></div>
+    <button class="nbtn" id="next">İleri &rarr;</button>
+  </div>
+  <button class="sbtn" id="bTheme" title="Tema (T)">&#9680;</button>
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function escA(s){return esc(s).replace(/"/g,'&quot;')}
+const TIMERS=[];
+function clearTimers(){while(TIMERS.length)clearInterval(TIMERS.pop())}
+
+/* ---------- kod renklendirme ---------- */
+function hlCSS(css){
+  return esc(css).replace(/([^{}]+)\{([^{}]*)\}/g,(m,sel,body)=>(sel.match(/^\s*/)[0])+'<span class="t-tag">'+sel.replace(/^\s+/,'').replace(/\s+$/,'')+'</span>'+(sel.match(/\s*$/)[0])+'{'+body.replace(/([a-z-]+)(\s*:\s*)([^;]+)(;?)/g,(x,p,c,v,s)=>'<span class="t-cssp tk" data-k="c:'+p+'">'+p+'</span>'+c+'<span class="t-str">'+v+'</span>'+s)+'}');
+}
+function hl2(code){
+  const parts=[];let i=0;
+  const re=/(<!--[\s\S]*?-->)|<(\/?)([a-zA-Z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;let m;
+  while((m=re.exec(code))){
+    parts.push(esc(code.slice(i,m.index)));
+    if(m[1]){parts.push('<span class="t-com">'+esc(m[1])+'</span>');i=re.lastIndex;continue}
+    let a=m[4],self='';
+    if(/\/\s*$/.test(a)){self='/';a=a.replace(/\/\s*$/,'')}
+    const nm=m[3].toLowerCase();
+    const at=a.replace(/([^\s=]+)(?:(=)("[^"]*"|'[^']*'|[^\s]+))?/g,(x,n,e,v)=>'<span class="t-attr tk" data-k="a:'+escA(n)+'">'+esc(n)+'</span>'+(v?'<span class="t-pun">'+esc(e)+'</span><span class="t-str tk" data-k="a:'+escA(n)+'">'+esc(v)+'</span>':''));
+    parts.push('<span class="t-pun">&lt;'+esc(m[2])+'</span><span class="t-tag tk" data-k="t:'+nm+'">'+m[3]+'</span>'+at+'<span class="t-pun">'+self+'&gt;</span>');
+    i=re.lastIndex;
+    if(nm==='style'&&!m[2]){const e=code.indexOf('</style>',i);if(e>-1){parts.push(hlCSS(code.slice(i,e)));i=e;re.lastIndex=e}}
+  }
+  parts.push(esc(code.slice(i)));
+  return parts.join('');
+}
+function copyText(t,btn){
+  const done=()=>{const o=btn.textContent;btn.textContent='Kopyalandı';btn.classList.add('ok');setTimeout(()=>{btn.textContent=o;btn.classList.remove('ok')},1200)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fb);else fb();
+  function fb(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done()}
+}
+
+/* ---------- sonuç penceresi ---------- */
+function pageCss(mode,fs){
+  if(mode==='raw')return '<style>body{font:'+fs+'vw/1.45 system-ui,"Segoe UI",Arial,sans-serif;color:#14183a;background:#fff}img{max-width:100%}</style>';
+  const base=`body{font:${fs}vw/1.4 system-ui,"Segoe UI",Arial,sans-serif;margin:0;color:#14183a;background:#fff;scroll-behavior:smooth}img{max-width:100%}`+
+  `label{display:block;font-weight:700;margin:.35em 0 .1em}input,select,textarea,button{font:inherit;padding:.15em .4em;margin:.1em 0;max-width:100%}input[type=checkbox],input[type=radio]{padding:0;margin:.1em .4em .1em 0}label>input{font-weight:400}`+
+  `button{background:#6d4aff;color:#fff;border:0;border-radius:.4em;padding:.25em .9em;font-weight:700;cursor:pointer}button[type=reset]{background:#6b7390}`+
+  `fieldset{border:1px solid #aab2d6;border-radius:.5em;margin:.4em 0;padding:.2em .7em}legend{font-weight:800;color:#5b36f2;padding:0 .3em}`+
+  `a.dugme,button.dugme{display:inline-block;background:#6d4aff;color:#fff;padding:.25em .9em;border-radius:.5em;border:0;text-decoration:none;font:inherit;font-weight:700}`+
+  `:target{background:#fff3b0!important}.sol{color:#8a90ab;font-weight:400}`;
+  if(mode==='plain')return '<style>'+base+'body{margin:.5em}h2{margin:.15em 0;font-size:1.3em}p{margin:.15em 0}a{color:#5b36f2}</style>';
+  return '<style>'+base+`body{background:#f3f4fb}header,.ust{background:linear-gradient(135deg,#6d4aff,#a14bff);color:#fff;padding:.4em .8em}header h1{margin:0;font-size:1.4em;font-weight:800}header p{margin:0}nav{background:#fff;padding:.3em .8em;border-bottom:1px solid #e2e6f3}nav a{margin-right:.7em}a{color:#6d4aff;font-weight:700}main{display:block;padding:.2em .6em}section,article,details,.kart{background:#fff;border-radius:.5em;padding:.3em .7em;margin:.3em 0;box-shadow:0 1px 5px #0002}h2,h3{margin:.1em 0;font-size:1.15em}p{margin:.1em 0}aside{background:#fff4c9;margin:.3em .6em;padding:.3em .7em;border-radius:.5em}footer{background:#232846;color:#cfd4ef;padding:.4em .8em;font-size:.85em}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:.1em .5em}</style>`;
+}
+const RUN_JS='<script>(function(){'+
+ 'var t;function toast(m){var d=document.getElementById("__t");if(!d){d=document.createElement("div");d.id="__t";d.style.cssText="position:fixed;left:.4em;right:.4em;bottom:.4em;background:#232846;color:#fff;padding:.4em .7em;border-radius:.5em;font:700 12px/1.3 system-ui,Arial;z-index:9;box-shadow:0 2px 8px #0006";document.body.appendChild(d)}d.textContent=m;d.style.display="block";clearTimeout(t);t=setTimeout(function(){d.style.display="none"},3500)}'+
+ 'document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");if(!a)return;var h=a.getAttribute("href");if(h===null){toast("href yok: bu bir bağlantı değil, tıklayınca bir şey olmaz");e.preventDefault();return}if(h.charAt(0)==="#"&&h.length>1)return;e.preventDefault();'+
+ 'var m;if(/^mailto:/.test(h))m="E-posta programı açılırdı: "+h.slice(7);else if(/^tel:/.test(h))m="Telefon araması başlardı: "+h.slice(4);else if(a.hasAttribute("download"))m="Dosya indirilirdi: "+h;else m="Giderdi: "+h+(a.getAttribute("target")==="_blank"?" (YENİ sekmede)":" (aynı sekmede)");toast(m)},true);'+
+ 'document.addEventListener("submit",function(e){e.preventDefault();var f=e.target,d=new FormData(f),s=[];d.forEach(function(v,k){s.push(k+"="+(v&&v.name!==undefined?v.name:v))});var o=document.getElementById("__out");if(!o){o=document.createElement("pre");o.id="__out";o.style.cssText="background:#e8f8ee;color:#064;padding:.4em;border-radius:.4em;font:700 .85em ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:.3em .6em";f.parentNode.insertBefore(o,f.nextSibling)}o.textContent="Sunucuya giden: "+(s.join("&")||"(hiçbir şey: alanlarda name yok ya da hepsi boş)")},true);'+
+ '})()<\/script>';
+function runDoc(code,o){
+  const ol=o.outline?'<style>'+o.outline+'{outline:.2em dashed #f59e0b!important;outline-offset:-.1em;box-shadow:0 0 0 .3em #f59e0b66!important}</style>':'';
+  const sc=o.outline?'<script>try{var e=document.querySelector('+JSON.stringify(o.outline)+');if(e)e.scrollIntoView({block:"center"})}catch(x){}<\/script>':'';
+  return '<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">'+pageCss(o.css||'club',o.fs||3)+ol+'</head><body>'+prepImg(code)+RUN_JS+sc+(o.js?'<script>'+o.js+'<\/script>':'')+'</body></html>'}
+/* "Özellik yok / var" önce-sonra düğmesi */
+function ctl(html){const d=document.createElement('div');d.className='ctrls';d.innerHTML=html;return d}
+function offSeg(host,before,apply){
+  const c=ctl('<div class="seg"><button data-v="0">Özellik yok</button><button data-v="1" class="on">Özellik var</button></div>');
+  host.insertBefore(c,before||null);
+  $$('button',c).forEach(x=>x.onclick=()=>{$$('button',c).forEach(y=>y.classList.remove('on'));x.classList.add('on');apply(x.dataset.v==='1')});
+}
+
+/* ---------- kod/sonuç parçaları ---------- */
+function mkPane(code,o){
+  o=o||{};
+  const p=document.createElement('div');p.className='pane code';
+  p.innerHTML='<div class="pane-h"><span>'+esc(o.name||'Kod')+'</span><span class="chgmsg"></span><button class="cp">Kopyala</button></div>';
+  const pre=document.createElement('pre');p.appendChild(pre);
+  const msg=$('.chgmsg',p);let msgT=null;
+  const ta=document.createElement('textarea');ta.spellcheck=false;ta.style.display='none';p.appendChild(ta);
+  let cur=code,edit=false,onChange=null,first=true;
+  /* o.band: {s:'başlangıç satırı regex', e:'bitiş satırı regex (yoksa tek satır)'} ya da dizi */
+  const bands=()=>{const L=cur.split('\n'),R=[];
+    [].concat(o.band||[]).forEach(b=>{const rs=new RegExp(b.s);const a=L.findIndex(l=>rs.test(l));if(a<0)return;let z=a;
+      if(b.e){const re=new RegExp(b.e);for(let j=a;j<L.length;j++)if(re.test(L[j])){z=j;break}}
+      R.push([a,z])});
+    return R};
+  /* önceki ve yeni kod arasındaki değişen satır aralığı */
+  const diff=(a,b)=>{const A=a.split('\n'),B=b.split('\n');let s=0;while(s<A.length&&s<B.length&&A[s]===B[s])s++;let e=0;while(e<A.length-s&&e<B.length-s&&A[A.length-1-e]===B[B.length-1-e])e++;return {s:s,add:B.length-s-e,rem:A.length-s-e}};
+  const render=(prev)=>{
+    const keep=pre.scrollTop,keepL=pre.scrollLeft;
+    let h=(o.lang==='css'&&typeof hlCSS==='function')?hlCSS(cur):hl2(cur);
+    const R=bands();let D=null;
+    if(prev!=null&&prev!==cur){D=diff(prev,cur);if(!D.add&&!D.rem)D=null}
+    const isB=i=>R.some(r=>i>=r[0]&&i<=r[1]),isC=i=>D&&D.add>0&&i>=D.s&&i<D.s+D.add;
+    if(R.length||(D&&D.add>0)){const Ls=h.split('\n');h=Ls.map((l,i)=>{const c=(isB(i)?'reg ':'')+(isC(i)?'chgl':'');return c?'<span class="'+c.trim()+'" style="display:block">'+(l||' ')+'</span>':l+(i<Ls.length-1?'\n':'')}).join('')}
+    pre.innerHTML=h;(o.hl||[]).forEach(k=>$$('.tk[data-k="'+k+'"]',pre).forEach(x=>x.classList.add('hot')));
+    if(first){first=false;const r=$('.reg',pre);if(r)pre.scrollTop=Math.max(0,r.offsetTop-pre.clientHeight/3)}
+    else{pre.scrollTop=keep;pre.scrollLeft=keepL}
+    clearTimeout(msgT);
+    if(D){const t=D.add>0?'+ '+D.add+' satır eklendi (satır '+(D.s+1)+(D.add>1?'-'+(D.s+D.add):'')+', yeşil)':'− '+D.rem+' satır çıkarıldı (satır '+(D.s+1)+' civarı)';msg.textContent=t;msg.classList.toggle('rem',D.add===0);msgT=setTimeout(()=>{msg.textContent=''},7000)}
+    else msg.textContent='';
+  };
+  render();
+  $('.cp',p).onclick=e=>copyText(cur,e.target);
+  if(o.edit){
+    const b=document.createElement('button');b.className='cp';b.textContent='✎ Düzenle';$('.pane-h',p).insertBefore(b,$('.cp',p));
+    b.onclick=()=>{edit=!edit;
+      if(edit){
+        const rem=parseFloat(getComputedStyle(document.documentElement).fontSize)||16;
+        const ph=Math.max(p.getBoundingClientRect().height,13*rem);
+        p.style.minHeight=ph+'px';
+        ta.value=cur;ta.style.display='block';ta.style.flex='1 1 auto';ta.style.minHeight=(ph-2*rem)+'px';
+        const st=pre.scrollTop;pre.style.display='none';ta.scrollTop=st;b.textContent='✓ Bitti'}
+      else{const st=ta.scrollTop;cur=ta.value;ta.style.display='none';p.style.minHeight='';pre.style.display='block';b.textContent='✎ Düzenle';first=false;render();pre.scrollTop=st;onChange&&onChange(cur)}};
+    ta.addEventListener('input',()=>{cur=ta.value;onChange&&onChange(cur)});
+  }
+  return {el:p,set(c,h){const prev=cur;cur=c;if(h)o.hl=h;if(edit){const st=ta.scrollTop;ta.value=c;ta.scrollTop=st}render(prev)},get:()=>cur,onChange(f){onChange=f}};
+}
+function mkRes(code,o){
+  o=o||{};
+  const p=document.createElement('div');p.className='pane';
+  p.innerHTML='<div class="pane-h"><span>Sonuç'+(o.outline?' <small>(turuncu çerçeve = bu parça)</small>':'')+'</span></div>';
+  const fr=document.createElement('iframe');fr.setAttribute('sandbox','allow-scripts');fr.title='Sonuç';p.appendChild(fr);
+  const upd=c=>{fr.srcdoc=runDoc(c,o)};upd(code);
+  return {el:p,set:upd};
+}
+function codeRes(host,code,o){
+  o=o||{};
+  const cr=document.createElement('div');cr.className='cr'+(o.run===false?' one':'');
+  const left=document.createElement('div');left.className='col';
+  const cp=mkPane(code,o);left.appendChild(cp.el);
+  if(o.note){const b=document.createElement('div');b.className='balloon';b.innerHTML=o.note;left.appendChild(b)}
+  cr.appendChild(left);
+  let rs=null;
+  if(o.run!==false){rs=mkRes(code,o);cr.appendChild(rs.el)}
+  host.appendChild(cr);
+  if(o.edit&&rs)cp.onChange(c=>rs.set(c));
+  if(o.off&&rs){let saved=code;offSeg(host,cr,on=>{if(!on){saved=cp.get();const c=saved.replace(new RegExp(o.off,'g'),'');cp.set(c,[]);rs.set(c)}else{cp.set(saved,o.hl);rs.set(saved)}})}
+  return {set(c,h){cp.set(c,h);if(rs)rs.set(c)},cp,rs};
+}
+const IMG_DATA='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d4aff"/><stop offset="1" stop-color="#1b1b3a"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><circle cx="380" cy="70" r="32" fill="#ffd166"/><path d="M0 270 L140 160 L240 220 L340 140 L480 270Z" fill="rgba(255,255,255,.35)"/></svg>');
+function prepImg(c){return c.replace(/(src|poster)="[^"]+\.(jpg|jpeg|png|gif)"/g,'$1="'+IMG_DATA+'"').replace(/url\((['"]?)[^)'"]+\.(jpg|jpeg|png|gif)\1\)/g,'url("'+IMG_DATA+'")')}
+const APPS=[
+{
+ ad:`1. Yüzme Okulu · Seviye Kartları`,
+ baslik:`Denizyıldızı Yüzme Okulu · Kış Dönemi`,
+ ozet:`Senaryo: Trabzon'daki Denizyıldızı Yüzme Okulu kış dönemi kayıtlarını duyuruyor. Sayfanın üstünde okulun mavisiyle boyanmış bir bant, altında havuz fotoğrafı ve fotoğrafın üstünde dönem bilgisini veren yarı saydam bir yazı şeridi olmalı. Dört seviye (Başlangıç, Kurbağalama, Serbest, Kelebek) kart olarak sıralanacak; her kartın sol kenarı o seviyenin bone rengini taşımalı. Kontenjanı dolan seviye diğerlerinden ayrışmalı ama okunmaya devam etmeli.`,
+ haftalar:[`U4 S5: renk isimleri (light / dark)`,`U4 S5: rgb() ve #RRGGBB`,`U4 S5: rgba() ile saydam zemin`,`U4 S4: position: relative / absolute`,`U4 S3: border-left, border-radius, inline-block`],
+ adimlar:[`İçeriği yaz: üst bant (okul adı, kısa duyuru), fotoğraf alanı (havuz fotoğrafı + dönem yazısı), dört seviye kartı (başlık, bone etiketi, açıklama, ücret), alt bilgi.`,`Okulun ana rengi koyu deniz mavisi: üst banda ve alt bilgiye onaltılık kodla ver. Banttaki küçük yazı beyaz değil, çok açık bir mavi olsun.`,`Dönem yazısı fotoğrafın alt kenarında dursun (S4). Zemini siyah ama yarı saydam olsun: fotoğraf arkadan görünmeli, yazı okunmalı.`,`Kartları yan yana diz. Her kartın sol kenarlığı kalın ve bone renginde olsun: beyaz bone için açık gri, sarı için rgb(), turuncu için onaltılık kod, kırmızı için renk ismi kullan.`,`Bone etiketlerine okulun mavisinin çok açık, yarı saydam bir tonunu zemin yap.`,`"Serbest" seviyesinin kontenjanı doldu: kartın zeminini griye çek, etiketini yarı saydam kırmızı zemin üzerinde koyu kırmızı yaz.`,`Bütün yazıların zeminleri üzerinde rahat okunduğunu kontrol et.`],
+ olcut:[`Üst bant ve alt bilgi onaltılık kodlu mavi`,`Fotoğraf yazısı rgba ile yarı saydam; fotoğraf arkadan görünüyor`,`Dört kartın sol kenarlığı dört farklı renkte`,`Renk ismi, rgb() ve #kod yazımlarının üçü de kullanılmış`,`Bone etiketlerinin zemini rgba ile açık mavi`,`Dolan seviye gri zemin ve koyu kırmızı etiketle ayrışıyor`,`Bütün yazılar zeminleri üzerinde rahat okunuyor`],
+ hatalar:[`Kodu beş haneli yazmak (<code>#0077b</code>): geçersiz renk, kural yok sayılır, bant boyanmaz.`,`Saydamlık için <code>rgba(0, 0, 0, 55)</code> yazmak: alfa 0 ile 1 arasıdır; 55 yazınca 1 gibi davranır, zemin tamamen siyah olur.`,`Zemini boyamak isterken <code>color</code> yazmak: <code>color</code> yazının rengidir, zemin için <code>background-color</code> gerekir.`],
+ ekstra:{metin:`Renkleri bir de <code>hsl()</code> ile yazmayı araştır: ton, doygunluk, açıklık. Okulun mavisinin açık ve koyu tonlarını yalnız üçüncü değeri değiştirerek üret ve bone etiketlerinde kullan.`,link:`https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/hsl`,ad:`MDN: hsl()`},
+ css:`  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: aliceblue;
+      color: #12324a;
+    }
+    .ust {
+      background-color: #0077b6;
+      color: white;
+      padding: 18px 28px;
+    }
+    .ust h1 { margin: 0; font-size: 30px; }
+    .ust p { margin: 4px 0 0; color: #caf0f8; }
+    .vitrin {
+      position: relative;
+      max-width: 920px;
+      margin: 20px auto;
+    }
+    .vitrin img {
+      display: block;
+      width: 100%;
+      height: 220px;
+      border-radius: 14px;
+    }
+    .vitrin .yazi {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 14px 20px;
+      background-color: rgba(0, 0, 0, 0.55);
+      color: white;
+      border-radius: 0 0 14px 14px;
+    }
+    .seviyeler {
+      max-width: 920px;
+      margin: 0 auto 24px;
+    }
+    .seviye {
+      display: inline-block;
+      vertical-align: top;
+      width: 170px;
+      margin: 6px;
+      padding: 14px;
+      background-color: white;
+      border-left: 10px solid gray;
+      border-radius: 10px;
+    }
+    .seviye h3 { margin: 0 0 6px; }
+    .seviye p { margin: 8px 0; }
+    .beyaz { border-left-color: lightgray; }
+    .sari { border-left-color: rgb(255, 209, 0); }
+    .turuncu { border-left-color: #ff8c00; }
+    .kirmizi { border-left-color: crimson; }
+    .bone {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      background-color: rgba(0, 119, 182, 0.15);
+    }
+    .doldu {
+      background-color: #e9ecef;
+      color: dimgray;
+    }
+    .doldu .bone {
+      background-color: rgba(220, 20, 60, 0.15);
+      color: darkred;
+    }
+    .alt {
+      background-color: #023e8a;
+      color: #caf0f8;
+      padding: 12px 28px;
+    }
+  </style>`,
+ govde:`<div class="ust">
+  <h1>Denizyıldızı Yüzme Okulu</h1>
+  <p>Kış dönemi kayıtları başladı · Kapalı yarı olimpik havuz</p>
+</div>
+<div class="vitrin">
+  <img src="havuz.jpg" alt="Kapalı yüzme havuzunda kulvarlar">
+  <div class="yazi"><b>Kış dönemi: 5 Ocak – 27 Mart</b><br>Haftada iki ders · 8–14 yaş · En çok 8 öğrencilik gruplar</div>
+</div>
+<div class="seviyeler">
+  <div class="seviye beyaz">
+    <h3>Başlangıç</h3>
+    <span class="bone">Beyaz bone</span>
+    <p>Suya alışma, nefes ve batıp çıkma. Hiç yüzme bilmeyenler için.</p>
+    <b>1.800 ₺ / ay</b>
+  </div>
+  <div class="seviye sari">
+    <h3>Kurbağalama</h3>
+    <span class="bone">Sarı bone</span>
+    <p>Kurbağa ayak vuruşu ve 25 metre kesintisiz yüzme.</p>
+    <b>1.800 ₺ / ay</b>
+  </div>
+  <div class="seviye turuncu doldu">
+    <h3>Serbest</h3>
+    <span class="bone">Kontenjan doldu</span>
+    <p>Serbest stil, takla dönüş ve 50 metre.</p>
+    <b>2.000 ₺ / ay</b>
+  </div>
+  <div class="seviye kirmizi">
+    <h3>Kelebek</h3>
+    <span class="bone">Kırmızı bone</span>
+    <p>Kelebek stili ve yarış startı. Seçmeyle alınır.</p>
+    <b>2.200 ₺ / ay</b>
+  </div>
+</div>
+<div class="alt">Denizyıldızı Yüzme Okulu · Atatürk Spor Kompleksi, Trabzon · 0462 555 40 40</div>`
+},
+{
+ ad:`2. Yelken Kulübü · Tanıtım Bandı`,
+ baslik:`Poyraz Yelken Kulübü · Kurslar`,
+ ozet:`Senaryo: Urla'daki Poyraz Yelken Kulübü yeni sezon için tanıtım sayfası istiyor. Sayfanın üstü gökyüzünden denize inen geçişli bir bant olmalı; altında dalga deseni yatayda tekrar etmeli. Üç kursun (Optimist, Laser, Yetişkin) kartlarının kapakları farklı açılarda geçişli renklerle boyanacak. Düğmeler fare üstüne gelince bir anda değil yumuşakça renk değiştirmeli. Sayfa kaydırılırken koy fotoğrafı yerinde duran bir duyuru bölümü olmalı.`,
+ haftalar:[`U4 S5: linear-gradient, to yönleri ve deg açıları`,`U4 S5: background-image, repeat, size, position, attachment`,`U4 S5: transition-property, duration, delay`,`U4 S5: rgba()`,`U4 S2: :hover`],
+ adimlar:[`İçeriği yaz: üst bant (kulüp adı, slogan, "Kursları gör" düğmesi), dalga şeridi, üç kurs kartı (kapak, yaş grubu, açıklama, "Kayıt ol" düğmesi), koy fotoğraflı duyuru bölümü, alt bilgi.`,`Üst bant yukarıda açık gökyüzü mavisiyle başlayıp aşağıda koyu deniz mavisine insin.`,`Dalga şeridinde küçük bir resim yalnız yatayda tekrar etsin; resim boyutu şeridin yüksekliğine uysun.`,`Kurs kartlarının kapaklarını üç farklı açıyla (ör. 45, 90, 135 derece) iki ya da üç renkli geçişlerle boya.`,`Düğmeler fare üstüne gelince yarım saniyede koyu turuncuya dönsün; fare çekilince de yumuşakça geri dönsün.`,`Kartlar fare üstüne gelince gölgesi büyüsün; bu değişim de yumuşak olsun ve 0,1 saniye gecikmeyle başlasın.`,`Duyuru bölümünde koy fotoğrafı bölümü tamamen kaplasın, ortalansın ve sayfa kaydırılırken yerinde dursun. Yazı yarı saydam koyu bir kutuda olsun.`],
+ olcut:[`Üst bant to bottom ile mavi geçişli`,`Dalga resmi yalnız yatayda tekrar ediyor (repeat-x)`,`Üç kart kapağında üç farklı deg açısı var`,`Düğmelerin renk değişimi 0.4–0.5 saniyede yumuşak`,`transition normal durumda yazılı: dönüş de yumuşak`,`Kart gölgesi 0.1 s gecikmeyle büyüyor`,`Duyuru fotoğrafı cover, center ve fixed`,`Duyuru yazısının kutusu rgba ile yarı saydam`],
+ hatalar:[`Geçişi <code>background-color</code> özelliğine yazmak: geçiş bir renk değil resimdir; <code>background</code> ya da <code>background-image</code> gerekir.`,`<code>transition</code> özelliklerini yalnız <code>:hover</code> kuralına yazmak: fare çekilince düğme bir anda eski rengine döner.`,`<code>background-size: cover</code> verip <code>background-position</code> vermemek: fotoğrafın en ilginç yeri kenarda kalıp kesilebilir.`],
+ ekstra:{metin:`Gün batımı turu duyurusu için bölümün zeminine <code>radial-gradient</code> ile ortadan dışa doğru yayılan sarı-turuncu bir güneş ekle.`,link:`https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/radial-gradient`,ad:`MDN: radial-gradient()`},
+ css:`  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #f4f9fc;
+      color: #0b2545;
+    }
+    .bant {
+      padding: 46px 30px 56px;
+      color: white;
+      background: linear-gradient(to bottom, #48cae4, #023e8a);
+    }
+    .bant h1 { margin: 0; font-size: 40px; }
+    .bant p { margin: 8px 0 20px; font-size: 18px; }
+    .dugme {
+      display: inline-block;
+      padding: 10px 24px;
+      border-radius: 24px;
+      background-color: #ffb703;
+      color: #0b2545;
+      font-weight: bold;
+      text-decoration: none;
+      transition-property: background-color;
+      transition-duration: 0.4s;
+    }
+    .dugme:hover { background-color: #fb8500; }
+    .dalga {
+      height: 40px;
+      background-color: #023e8a;
+      background-image: url(dalga.png);
+      background-repeat: repeat-x;
+      background-size: 80px 40px;
+    }
+    .kurslar {
+      max-width: 960px;
+      margin: 24px auto;
+    }
+    .kurs {
+      display: inline-block;
+      vertical-align: top;
+      width: 290px;
+      margin: 8px;
+      background-color: white;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      transition-property: box-shadow;
+      transition-duration: 0.3s;
+      transition-delay: 0.1s;
+    }
+    .kurs:hover { box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3); }
+    .kapak {
+      height: 90px;
+      padding: 14px;
+      box-sizing: border-box;
+      color: white;
+      font-size: 28px;
+      font-weight: bold;
+    }
+    .k1 { background: linear-gradient(45deg, #ef476f, #ffd166); }
+    .k2 { background: linear-gradient(90deg, #06d6a0, #118ab2); }
+    .k3 { background: linear-gradient(135deg, #073b4c, #118ab2, #8ecae6); }
+    .icerik { padding: 14px; }
+    .icerik p { margin: 6px 0 14px; }
+    .manzara {
+      height: 220px;
+      padding-top: 70px;
+      box-sizing: border-box;
+      background-image: url(koy.jpg);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+    .manzara .kutu {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 22px;
+      border-radius: 12px;
+      background-color: rgba(2, 62, 138, 0.75);
+      color: white;
+      font-size: 20px;
+    }
+    .alt {
+      background-color: #0b2545;
+      color: #caf0f8;
+      padding: 14px 30px;
+    }
+  </style>`,
+ govde:`<div class="bant">
+  <h1>Poyraz Yelken Kulübü</h1>
+  <p>Urla koylarında rüzgârı yakala · 7'den 70'e yelken eğitimi</p>
+  <a class="dugme" href="#kurslar">Kursları gör</a>
+</div>
+<div class="dalga"></div>
+<div class="kurslar" id="kurslar">
+  <div class="kurs">
+    <div class="kapak k1">Optimist</div>
+    <div class="icerik"><b>7–12 yaş</b>
+      <p>Tek kişilik küçük teknede ilk yelken. Can yeleği ve eğitmen botu her an yanında.</p>
+      <a class="dugme" href="#">Kayıt ol</a></div>
+  </div>
+  <div class="kurs">
+    <div class="kapak k2">Laser</div>
+    <div class="icerik"><b>13–17 yaş</b>
+      <p>Yarış kuralları, hızlı dönüşler ve yelken ayarı. Sezon sonunda kulüp yarışı.</p>
+      <a class="dugme" href="#">Kayıt ol</a></div>
+  </div>
+  <div class="kurs">
+    <div class="kapak k3">Yetişkin</div>
+    <div class="icerik"><b>18 yaş ve üstü</b>
+      <p>Hafta sonu grupları. Dört haftada temel yelkencilik belgesi.</p>
+      <a class="dugme" href="#">Kayıt ol</a></div>
+  </div>
+</div>
+<div class="manzara">
+  <div class="kutu">Her cumartesi 17.00'de kulüp iskelesinden gün batımı turu</div>
+</div>
+<div class="alt">Poyraz Yelken Kulübü · İskele Mah. Sahil Yolu No: 4, Urla / İzmir · 0232 555 71 71</div>`
+},
+{
+ ad:`3. Bilim Bülteni · Haber Yazısı`,
+ baslik:`Yeşil Gezegen · Arılar neden azalıyor?`,
+ ozet:`Senaryo: Okulun çevre kulübü "Yeşil Gezegen" adında bir bilim bülteni çıkarıyor. İlk haber arılar üzerine. Yazı içeriği hazır ama ekranda düz bir metin yığını gibi duruyor. Senin görevin yazıyı bir gazete sayfası gibi okunur yapmak: başlık güçlü, özet vurgulu, künye küçük ve sakin, paragraflar ferah ve girintili, ilk harf büyük bir süs harfi, öneri listesi harfli, ilgili haber başlıkları tek satırı aşınca üç noktayla kesilmeli.`,
+ haftalar:[`U4 S5: font-family (yedekli), font-size, font-weight, font-style`,`U4 S5: line-height, letter-spacing, word-spacing`,`U4 S5: text-align, text-indent, text-transform, text-decoration, text-shadow`,`U4 S5: list-style-type, text-overflow`,`U4 S2: ::first-letter, :first-child, :hover`],
+ adimlar:[`İçeriği yaz: üst bant (bülten adı + dört menü bağlantısı), haber kutusu (kategori, başlık, özet, künye, üç paragraf, "Ne yapabiliriz?" başlığı ve dört maddelik numaralı liste, kaynak), "İlgili haberler" kutusu (üç uzun başlık).`,`Gövde yazısı ekranda okunaklı bir yazı tipiyle, başlıklar tırnaklı bir yazı tipiyle yazılsın. İkisine de yedek yazı tipi ve genel aile ekle.`,`Kategori satırı küçük, tamamı büyük harf ve harfleri aralıklı olsun. Başlık büyük olsun ve hafif bir gölgesi bulunsun.`,`Özet daha büyük ve eğik; künye küçük, gri ve kelimeleri biraz aralıklı olsun.`,`Paragrafların satır yüksekliğini artır, ilk satırlarını içeriden başlat ve iki yana yasla. İlk paragrafın ilk harfi üç satır boyunda bir süs harfi olsun (S2).`,`Öneri listesinin işaretleri a, b, c, d olsun. Menü bağlantılarının alt çizgisi yalnız fare üstündeyken görünsün.`,`İlgili haber başlıkları kutuya sığmayınca alt satıra geçmesin, sonu üç noktayla bitsin.`],
+ olcut:[`Gövde ve başlık yazı tipleri yedekli ve farklı`,`Kategori satırı büyük harf ve harf aralıklı`,`Başlıkta text-shadow var`,`Özet eğik, künye küçük ve gri`,`Paragraflar line-height ve text-indent ile ferah`,`İlk paragrafın ilk harfi büyük süs harfi`,`Öneri listesi lower-alpha ile harfli`,`İlgili haber başlıkları üç noktayla kesiliyor`],
+ hatalar:[`<code>font-family</code>'ye yalnız tek yazı tipi yazmak: okuyucunun bilgisayarında yoksa tarayıcı kendi varsayılanını seçer; yedek ve genel aile ekle.`,`<code>text-overflow: ellipsis</code>'i tek başına yazmak: satır kaydırılmamalı (<code>white-space: nowrap</code>) ve taşan kısım gizlenmeli (<code>overflow: hidden</code>).`,`Satır yüksekliğini <code>line-height: 24</code> diye birimsiz ve çok büyük yazmak: birimsiz değer yazı boyutunun katıdır; 24 kat satır arası çıkar.`],
+ ekstra:{metin:`Başlıkta Georgia yerine bilgisayarında olmayan bir yazı tipini kullanmak için <code>@font-face</code> kuralını araştır: yazı tipi dosyası projenin klasöründen yüklensin.`,link:`https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face`,ad:`MDN: @font-face`},
+ css:`  <style>
+    body {
+      margin: 0;
+      background-color: #f6f7f2;
+      color: #1f2a1f;
+      font-family: Verdana, Geneva, sans-serif;
+    }
+    .ust {
+      background-color: #2d6a4f;
+      color: white;
+      padding: 14px 28px;
+    }
+    .logo {
+      margin-right: 28px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 28px;
+      font-weight: bold;
+      letter-spacing: 0.05em;
+    }
+    .ust a {
+      margin-right: 16px;
+      color: #d8f3dc;
+      font-size: 15px;
+      text-decoration: none;
+    }
+    .ust a:hover { text-decoration: underline; }
+    .haber, .ilgili {
+      max-width: 680px;
+      margin: 26px auto;
+      padding: 24px 34px;
+      background-color: white;
+      border-radius: 12px;
+    }
+    .kategori {
+      color: #9c6644;
+      font-size: 13px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+    }
+    h1, h2, h3 {
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    h1 {
+      margin: 8px 0;
+      font-size: 2.2em;
+      line-height: 1.2;
+      text-shadow: 1px 1px 2px silver;
+    }
+    .ozet {
+      font-size: 1.15em;
+      font-style: italic;
+      color: #40513b;
+    }
+    .kunye {
+      padding-bottom: 10px;
+      border-bottom: 1px solid #dddddd;
+      color: dimgray;
+      font-size: 13px;
+      word-spacing: 0.2em;
+    }
+    .haber p, .liste { line-height: 1.7; }
+    .govde p {
+      text-indent: 1.5em;
+      text-align: justify;
+    }
+    .govde p:first-child::first-letter {
+      float: left;
+      margin-right: 6px;
+      color: #2d6a4f;
+      font-family: Georgia, serif;
+      font-size: 3.2em;
+      line-height: 1;
+    }
+    .liste { list-style-type: lower-alpha; }
+    .kaynak {
+      color: gray;
+      font-size: 13px;
+      text-align: right;
+    }
+    .ilgili h3 { margin-top: 0; }
+    .satir {
+      width: 420px;
+      padding: 6px 0;
+      border-bottom: 1px dashed #cccccc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>`,
+ govde:`<div class="ust">
+  <span class="logo">Yeşil Gezegen</span>
+  <a href="#">Doğa</a><a href="#">İklim</a><a href="#">Hayvanlar</a><a href="#">Bilim insanları</a>
+</div>
+<div class="haber">
+  <div class="kategori">Doğa · Arılar</div>
+  <h1>Arılar neden azalıyor, biz ne yapabiliriz?</h1>
+  <p class="ozet">Besinlerimizin üçte biri arıların tozlaşmasına bağlı. Son yıllarda kovanlarda görülen kayıplar bilim insanlarını harekete geçirdi.</p>
+  <div class="kunye">Yazan: Defne Aksoy · 12 Aralık 2026 · 4 dakikalık okuma</div>
+  <div class="govde">
+    <p>Bir bal arısı bir günde yüzlerce çiçeği ziyaret eder. Bu ziyaretler sırasında polen taşıyarak elmadan bademe, kirazdan ayçiçeğine kadar pek çok bitkinin meyve vermesini sağlar.</p>
+    <p>Araştırmalar arı kayıplarının tek bir nedene bağlı olmadığını gösteriyor: tarım ilaçları, yaşam alanlarının daralması, varroa adlı asalak ve ısınan iklim birlikte etki ediyor.</p>
+    <p>Üstelik tehlikede olan yalnızca bal arıları değil. Türkiye'de 2.000'den fazla yaban arısı türü yaşıyor ve bunların çoğu toprakta yuva yapan küçük, yalnız arılar.</p>
+  </div>
+  <h2>Ne yapabiliriz?</h2>
+  <ol class="liste">
+    <li>Balkonda lavanta, kekik ve biberiye gibi arı dostu bitkiler yetiştirebiliriz.</li>
+    <li>Bahçelerde ilaç yerine doğal yöntemler kullanılmasını önerebiliriz.</li>
+    <li>Yerel arıcılardan bal alarak küçük üreticileri destekleyebiliriz.</li>
+    <li>Okul bahçesine yaban arıları için bir "arı oteli" kurabiliriz.</li>
+  </ol>
+  <p class="kaynak">Kaynak: Yeşil Gezegen bilim ekibi, arıcılık birliği raporları</p>
+</div>
+<div class="ilgili">
+  <h3>İlgili haberler</h3>
+  <div class="satir">Kelebeklerin göç yolları uydu izleme ile ilk kez haritalandı</div>
+  <div class="satir">Karadeniz'de ormanlık alanlar on yılda yüzde dört arttı</div>
+  <div class="satir">Kentte yaşayan kuşlar şarkılarını trafik gürültüsüne göre değiştiriyor</div>
+</div>`
+},
+{
+ ad:`4. Mini proje · Lavanta Çiftliği`,
+ baslik:`Kuyucak Lavanta Çiftliği`,
+ ozet:`Senaryo: Isparta Keçiborlu'daki Kuyucak köyü, lavanta hasadı ve çiftlik ürünleri için bir tanıtım sayfası istiyor. Sayfa lavantanın morlarıyla boyanacak: geçişli bir üst bant, üstünde yarı saydam yazı şeridi olan tarla fotoğrafı, renk örnekli ürün kartları, yumuşak değişen düğmeler, tükenen ürünün gri görünmesi ve köyün hikâyesini anlatan, okunaklı biçimlendirilmiş bir yazı.`,
+ haftalar:[`U4 S5: linear-gradient (açı ve üç renk)`,`U4 S5: #kod, rgb(), rgba()`,`U4 S5: transition ve :hover`,`U4 S5: tipografi (font-*, line-height, letter-spacing, text-transform, text-indent, list-style-type)`,`U4 S5: filter (Tablo 4.4)`,`U4 S4: relative + absolute fotoğraf yazısı`],
+ adimlar:[`İçeriği yaz: üst bant (çiftlik adı, konum), fotoğraf alanı (tarla fotoğrafı + şenlik yazısı), ürünler bölümü (dört kart: renk alanı, ad, miktar ve fiyat, düğme), hikâye bölümü (başlık, iki paragraf, ziyaret programı listesi), alt bilgi.`,`Üst banda açılı, üç tonlu bir mor geçiş ver. Başlık tırnaklı bir yazı tipiyle, harfleri hafif aralıklı ve gölgeli olsun; alt satırı büyük harfle yazılsın.`,`Şenlik yazısı fotoğrafın alt kenarında, mor ama yarı saydam bir zemin üzerinde dursun.`,`Her ürün kartının üstünde ürünü çağrıştıran geçişli bir renk alanı olsun (yağ, kese, bal, kuru demet).`,`Kart düğmeleri fare üstüne gelince yumuşakça koyu mora dönsün; dönüş de yumuşak olsun.`,`"Kuru demet" tükendi: kartın tamamı gri tonlu görünsün.`,`Hikâye paragrafları ferah satır aralıklı ve girintili olsun; ziyaret programının işaretleri kare olsun.`],
+ olcut:[`Üst bant açılı, üç renkli linear-gradient`,`Başlık yazı tipi yedekli; letter-spacing ve text-shadow var`,`Şenlik yazısının zemini rgba ile yarı saydam mor`,`Dört ürünün renk alanları geçişli`,`Düğme renk değişimi transition ile, normal durumda yazılı`,`Tükenen ürün filter: grayscale ile gri`,`Hikâye paragraflarında line-height ve text-indent var`,`Program listesi list-style-type: square`],
+ hatalar:[`Açıyı tırnak içinde ya da birimsiz yazmak (<code>linear-gradient(135, ...)</code>): açı <code>deg</code> birimiyle yazılır, yoksa geçiş hiç görünmez.`,`Tükenen ürün için <code>opacity</code> kullanıp gri beklemek: opacity saydamlaştırır, renkleri griye çevirmez; <code>filter: grayscale(100%)</code> gerekir.`,`Hikâyede bütün yazıyı büyük harfle klavyeden yazmak: biçim CSS'in işidir; <code>text-transform: uppercase</code> kullan, HTML'deki metin doğal kalsın.`],
+ ekstra:{metin:`Ürün kartlarının üstüne gelince kartın hafifçe yukarı kalkması için <code>transform: translateY(-6px)</code> özelliğini araştır ve onu da <code>transition</code> ile yumuşat.`,link:`https://developer.mozilla.org/en-US/docs/Web/CSS/transform`,ad:`MDN: transform`},
+ css:`  <style>
+    body {
+      margin: 0;
+      background-color: #faf7fd;
+      color: #2e1f3d;
+      font-family: Verdana, Geneva, sans-serif;
+    }
+    .ust {
+      padding: 26px 30px;
+      color: white;
+      background: linear-gradient(120deg, #5a189a, #9d4edd, #e0aaff);
+    }
+    .ust h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 36px;
+      letter-spacing: 0.04em;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.35);
+    }
+    .ust p {
+      margin: 6px 0 0;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+    }
+    .vitrin {
+      position: relative;
+      max-width: 920px;
+      margin: 22px auto;
+    }
+    .vitrin img {
+      display: block;
+      width: 100%;
+      height: 230px;
+      border-radius: 14px;
+    }
+    .vitrin .yazi {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 14px 20px;
+      background-color: rgba(60, 9, 108, 0.7);
+      color: white;
+      border-radius: 0 0 14px 14px;
+    }
+    .urunler, .hikaye {
+      max-width: 920px;
+      margin: 0 auto 26px;
+    }
+    h2, h3 { font-family: Georgia, "Times New Roman", serif; color: #5a189a; }
+    .urun {
+      display: inline-block;
+      vertical-align: top;
+      width: 196px;
+      margin: 6px;
+      padding: 0 0 14px;
+      background-color: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(90, 24, 154, 0.15);
+      overflow: hidden;
+    }
+    .urun b, .urun span { display: block; padding: 0 14px; }
+    .urun b { margin-top: 10px; font-size: 17px; }
+    .urun span { margin: 4px 0 12px; color: #6c5a7c; }
+    .renk { height: 80px; }
+    .r1 { background: linear-gradient(to right, #c77dff, #7b2cbf); }
+    .r2 { background: linear-gradient(45deg, #e0aaff, #f1e4c3); }
+    .r3 { background: linear-gradient(to bottom, #ffd166, #e09f3e); }
+    .r4 { background: linear-gradient(135deg, #9d4edd, #52b788); }
+    .al {
+      margin-left: 14px;
+      padding: 8px 16px;
+      border-radius: 18px;
+      background-color: #9d4edd;
+      color: white;
+      text-decoration: none;
+      font-size: 14px;
+      transition-property: background-color;
+      transition-duration: 0.4s;
+    }
+    .al:hover { background-color: #3c096c; }
+    .tukendi { filter: grayscale(100%); }
+    .hikaye p {
+      line-height: 1.7;
+      text-indent: 1.5em;
+    }
+    .program {
+      list-style-type: square;
+      line-height: 1.8;
+    }
+    .alt {
+      padding: 14px 30px;
+      background-color: #3c096c;
+      color: #e0aaff;
+      font-size: 14px;
+    }
+  </style>`,
+ govde:`<div class="ust">
+  <h1>Kuyucak Lavanta Çiftliği</h1>
+  <p>Isparta · Keçiborlu · Temmuz'da mor tarlalar</p>
+</div>
+<div class="vitrin">
+  <img src="lavanta-tarlasi.jpg" alt="Gün batımında mor lavanta tarlası">
+  <div class="yazi"><b>Hasat şenliği: 12–20 Temmuz</b><br>Tarlada yürüyüş · Damıtma atölyesi · Köy kahvaltısı</div>
+</div>
+<div class="urunler">
+  <h2>Çiftlikten ürünler</h2>
+  <div class="urun"><div class="renk r1"></div><b>Lavanta yağı</b><span>10 ml · 180 ₺</span><a class="al" href="#">Sepete ekle</a></div>
+  <div class="urun"><div class="renk r2"></div><b>Lavanta kesesi</b><span>3'lü · 120 ₺</span><a class="al" href="#">Sepete ekle</a></div>
+  <div class="urun"><div class="renk r3"></div><b>Lavanta balı</b><span>450 g · 260 ₺</span><a class="al" href="#">Sepete ekle</a></div>
+  <div class="urun tukendi"><div class="renk r4"></div><b>Kuru demet</b><span>Tükendi</span><a class="al" href="#">Gelince haber ver</a></div>
+</div>
+<div class="hikaye">
+  <h2>Köyümüzün hikâyesi</h2>
+  <p>Kuyucak'ta lavanta ekimi 1970'lerde birkaç tarlayla başladı. Bugün köyün neredeyse her ailesi lavanta yetiştiriyor ve Temmuz'da tepeler mora boyanıyor.</p>
+  <p>Hasattan sonra çiçekler köydeki küçük damıtma evinde yağa dönüşüyor. Bir şişe lavanta yağı için yaklaşık bir kucak dolusu çiçek gerekiyor.</p>
+  <h3>Ziyaret programı</h3>
+  <ul class="program">
+    <li>09.00 · Tarlada sabah yürüyüşü</li>
+    <li>11.00 · Damıtma evinde yağ yapımı</li>
+    <li>13.00 · Köy kahvaltısı</li>
+    <li>15.00 · Kese dikme atölyesi</li>
+  </ul>
+</div>
+<div class="alt">Kuyucak Lavanta Çiftliği · Kuyucak Köyü, Keçiborlu / Isparta · 0246 555 18 18</div>`
+}
+];
+
+APPS.forEach(a=>{if(a.sayfalar&&!a.govde)a.govde=a.sayfalar[0].govde});
+
+
+const CKJS=`(function(){var R=[];
+function sz(){parent.postMessage({ck:1,h:Math.max(document.body.scrollHeight,document.documentElement.scrollHeight)},'*')}
+function mark(a,sel){var x=document.querySelectorAll('['+a+']');for(var i=0;i<x.length;i++)x[i].removeAttribute(a);var n=0;if(sel){try{var q=document.querySelectorAll(sel);n=q.length;for(var j=0;j<q.length;j++)q[j].setAttribute(a,'')}catch(e){}}return n}
+addEventListener('message',function(e){var d=e.data||{};if(d.rules)R=d.rules;if('hi' in d)mark('data-hl',d.hi);if('hv' in d){var n=mark('data-hv',d.hv);parent.postMessage({ck:1,n:n,k:d.k},'*')}});
+document.addEventListener('mouseover',function(e){var el=e.target,idx=[];for(var i=0;i<R.length;i++){try{if(el.matches(R[i]))idx.push(i)}catch(x){}}var c=typeof el.className==='string'&&el.className.trim()?'.'+el.className.trim().split(/\\s+/).join('.'):'';parent.postMessage({ck:1,over:idx,el:el.tagName.toLowerCase()+c},'*')});
+document.documentElement.addEventListener('mouseleave',function(){parent.postMessage({ck:1,over:[],el:''},'*')});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(a)e.preventDefault()},true);
+document.addEventListener('submit',function(e){e.preventDefault()},true);
+addEventListener('load',sz);var t=0,iv=setInterval(function(){sz();if(++t>14)clearInterval(iv)},300);
+})();`;
+function ckDoc(style,html){return '<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">'+style+'<style>[data-hl]{outline:3px dashed #f59e0b!important;outline-offset:-3px}[data-hv]{outline:3px solid #2563eb!important;outline-offset:-3px;background-image:linear-gradient(rgba(37,99,235,.2),rgba(37,99,235,.2))!important}</style></head><body>'+prepImg(html)+'<script>'+CKJS+'<\/script></body></html>'}
+const CKS=[];
+addEventListener('message',e=>{const d=e.data;if(!d||!d.ck)return;const m=CKS.find(x=>x.fr.contentWindow===e.source);if(m)m.onMsg(d)});
+function mkFrame(doc,LW,title,est){
+  const el=document.createElement('div');el.className='pane mock';
+  el.innerHTML='<div class="pane-h"><span>'+title+'</span></div><div class="mockwrap"><div class="mockbox"><iframe sandbox="allow-scripts" title="Sayfa maketi"></iframe></div></div>';
+  const wrap=$('.mockwrap',el),box=$('.mockbox',el),fr=$('iframe',el);let ch=0,got=false;est=est||Math.round(LW*.62);
+  const fit=()=>{const W=wrap.clientWidth,Hh=wrap.clientHeight;if(!W||!Hh)return;const h=ch||est;const sc=Math.min(W/LW,Hh/h,3);box.style.width=LW*sc+'px';box.style.height=h*sc+'px';fr.style.width=LW+'px';fr.style.height=h+'px';fr.style.transform='scale('+sc+')'};
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(wrap);
+  const api={el,fr,fit,send(m){try{fr.contentWindow.postMessage(m,'*')}catch(e){}},onMsg:null,ready:null};
+  api.onMsg=d=>{if(d.h&&d.h!==ch){const first=!got;got=true;ch=d.h;fit();if(first&&api.ready)api.ready()}if(api.extra)api.extra(d)};
+  fr.style.width=LW+'px';fr.style.height=est+'px';fr.style.transform='scale(.25)';box.style.width=LW*.25+'px';box.style.height=est*.25+'px';
+  CKS.push(api);fr.srcdoc=doc;return api;
+}
+
+/* ---------- ağaç yardımcıları ---------- */
+function parseBody(html){const d=new DOMParser().parseFromString('<!DOCTYPE html><html><head></head><body>'+html+'</body></html>','text/html');let n=0;const all=[d.body,...d.body.querySelectorAll('*')];all.forEach(e=>e.setAttribute('data-n',n++));return {doc:d,body:d.body,all}}
+function nodeLab(e){let t='';for(const c of e.childNodes)if(c.nodeType===3)t+=c.nodeValue;t=t.replace(/\s+/g,' ').trim();return t.length>13?t.slice(0,12)+'…':t}
+function treeHTML(root,vis){
+  const rec=e=>{const n=+e.getAttribute('data-n');if(vis&&!vis(n))return '';const kids=[...e.children].map(rec).filter(Boolean);
+    const cl=e.className?'.'+String(e.className).split(' ')[0]:'';
+    return '<li><span class="nd" data-n="'+n+'">'+e.tagName.toLowerCase()+(cl?'<i>'+esc(cl)+'</i>':'')+(nodeLab(e)?'<small>'+esc(nodeLab(e))+'</small>':'')+'</span>'+(kids.length?'<ul>'+kids.join('')+'</ul>':'')+'</li>'};
+  return '<ul>'+rec(root)+'</ul>';
+}
+function miniOf(P){const m=document.createElement('div');m.className='mini';m.innerHTML=P.body.innerHTML;return m}
+function lines(code,on){return code.split('\n').map((l,i)=>'<span class="sl'+(on&&on.includes(i)?' on':'')+'">'+(hl2(l)||' ')+'</span>').join('')}
+
+/* koşan örnek: Kartopu Dondurma tanıtım sayfası */
+const KAR_HTML=`<div class="ust"><h1>Kartopu Dondurma</h1><p>1952'den beri Kahramanmaraş</p></div>
+<div class="kartlar"><div class="kart fistik"><span class="yeni">Yeni lezzet</span><b>Antep fıstığı</b><br>Top 45 ₺</div><div class="kart cilek"><b>Çilek</b><br>Top 40 ₺</div><div class="kart limon"><b>Limon</b><br>Top 40 ₺</div><div class="kart kakao"><b>Kakao</b><br>Top 45 ₺</div></div>
+<div class="hikaye"><h2>Hikâyemiz</h2><p>Dedemiz dondurmayı keçi sütü ve salepten yaptı. Bugün de aynı tarifle, uzun kepçelerle dövülerek hazırlıyoruz.</p></div>
+<a class="siparis" href="#">Sipariş ver</a>`;
+const KAR_TASLAK=`body{margin:0;font:17px/1.3 "Times New Roman",serif;color:#000;background:#fff}
+.ust{padding:6px 14px;border-bottom:1px solid #999}.ust h1,.ust p,.hikaye h2{margin:0;font-size:17px;font-weight:normal}
+.kartlar{padding:8px 10px}.kart{display:inline-block;vertical-align:top;width:150px;height:66px;margin:4px;padding:10px;border:1px solid #999;position:relative}
+.kart b{font-weight:normal}.yeni{position:absolute;top:0;right:0;padding:0 4px}
+.hikaye{padding:4px 14px}.hikaye p{margin:4px 0}
+.siparis{display:inline-block;margin:6px 14px;padding:6px 12px;border:1px solid #999;color:#000}`;
+const KAR_HEDEF=KAR_TASLAK+`
+body{font-family:Verdana,sans-serif;color:#3b2417;background:#fff8f0}
+.ust{background:linear-gradient(to right,#d9483b,#f39c4a);color:white;border:0;padding:10px 16px}
+.ust h1{font:bold 30px Georgia,serif;letter-spacing:.04em;text-shadow:2px 2px 3px rgba(0,0,0,.35)}
+.ust p{font-size:13px;text-transform:uppercase;letter-spacing:.15em}
+.kart{border:0;border-radius:12px}.kart b{font-weight:bold;font-size:19px}
+.fistik{background:#93C572}.cilek{background:rgb(255,105,135)}.limon{background:lemonchiffon}.kakao{background:#6B3E26;color:white}
+.yeni{background:rgba(0,0,0,.55);color:white;border-radius:0 12px 0 8px;font-size:12px;padding:2px 6px}
+.hikaye h2{font:bold 22px Georgia,serif;color:#be1e2d}
+.hikaye p{line-height:1.6;text-indent:1.5em}
+.siparis{background:#be1e2d;color:white;border:0;border-radius:20px;text-decoration:none;font-weight:bold}`;
+
+/* gerçek sayfa maketleri */
+const MAKET={
+kartopu:{n:'Kartopu Dondurma (bitmiş hâli)',w:760,h:390,
+ css:KAR_HEDEF+`
+.siparis{transition-property:background-color;transition-duration:.6s}.siparis:hover{background:#6b3e26}`,
+ html:KAR_HTML,
+ rules:[
+  ['.ust','background: linear-gradient(\n  to right, #d9483b, #f39c4a);','.ust','Üst bant: soldan sağa gün batımı geçişi.'],
+  ['.fistik / .cilek','background-color: #93C572;\nbackground-color: rgb(255,105,135);','.fistik,.cilek','Lezzet kartları: onaltılık kod ve rgb() ile.'],
+  ['.yeni','background-color: rgba(0,0,0,.55);\ncolor: white;','.yeni','Yarı saydam etiket: kartın rengi arkadan seziliyor.'],
+  ['.ust h1','font-family: Georgia, serif;\nletter-spacing: .04em;\ntext-shadow: 2px 2px 3px ...;','.ust h1','Başlık: tırnaklı yazı tipi, harf aralığı, gölge.'],
+  ['.hikaye p','line-height: 1.6;\ntext-indent: 1.5em;','.hikaye p','Hikâye paragrafı: ferah satır arası ve girinti.'],
+  ['.siparis','transition-property: background-color;\ntransition-duration: .6s;','.siparis','Sipariş düğmesi: fare üstüne gelince yumuşakça koyulaşır.']]},
+ezgi:{n:'Müzik dinleme uygulaması',w:760,h:390,
+ css:`body{margin:0;font:15px/1.4 Verdana,sans-serif;background:#14101f;color:#ece8f5}
+.ust{background:linear-gradient(135deg,#5b21b6,#db2777);padding:18px 20px;position:relative}
+.tur{font-size:12px;text-transform:uppercase;letter-spacing:.2em;color:#f5d0fe}
+.ust h1{margin:4px 0;font:bold 30px Georgia,serif;text-shadow:2px 2px 4px rgba(0,0,0,.4)}
+.ust .bilgi{background:rgba(0,0,0,.35);display:inline-block;padding:2px 10px;border-radius:10px;font-size:13px}
+.liste{padding:6px 20px}
+.sarki{display:flex;gap:14px;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.12)}
+.sarki .ad{width:330px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sarki .sure{color:#b9b0cc;margin-left:auto}
+.cal{position:absolute;right:20px;bottom:18px;background:#22c55e;color:#04210f;font-weight:bold;padding:10px 22px;border-radius:24px;transition-property:background-color;transition-duration:.3s}
+.cal:hover{background:#4ade80}`,
+ html:`<div class="ust"><div class="tur">Çalma listesi</div><h1>Ders Çalışırken</h1><span class="bilgi">32 şarkı · 1 sa 54 dk</span><span class="cal">▶ Çal</span></div>
+<div class="liste"><div class="sarki"><span>1</span><span class="ad">Yağmurlu Bir Pazartesi Sabahı Kütüphanede (Akustik Kayıt)</span><span class="sure">3:41</span></div><div class="sarki"><span>2</span><span class="ad">Sessiz Sokaklar</span><span class="sure">4:05</span></div><div class="sarki"><span>3</span><span class="ad">Gece Yarısı Çayı ve Uzun Bir Matematik Ödevi</span><span class="sure">2:58</span></div><div class="sarki"><span>4</span><span class="ad">Kar Tanesi</span><span class="sure">3:22</span></div></div>`,
+ rules:[
+  ['.ust','background: linear-gradient(\n  135deg, #5b21b6, #db2777);','.ust','Albüm kapağı yerine çapraz geçişli renk bandı.'],
+  ['.tur','text-transform: uppercase;\nletter-spacing: .2em;','.tur','Küçük üst etiket: büyük harf, aralıklı.'],
+  ['.ust h1','font-family: Georgia, serif;\ntext-shadow: 2px 2px 4px ...;','.ust h1','Liste adı: tırnaklı yazı tipi ve gölge.'],
+  ['.bilgi','background-color: rgba(0,0,0,.35);','.bilgi','Şarkı sayısı yarı saydam koyu zemin üzerinde.'],
+  ['.ad','white-space: nowrap;\noverflow: hidden;\ntext-overflow: ellipsis;','.sarki .ad','Uzun şarkı adları üç noktayla kesiliyor.'],
+  ['.cal','transition-property: background-color;\ntransition-duration: .3s;','.cal','Çal düğmesi üstüne gelince yumuşakça açılıyor.']]}
+};
+
+/* küçük dondurma deseni (arka plan resmi) */
+const DESEN='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><path d="M19 27 L41 27 L30 56Z" fill="#d4a373"/><path d="M22 33 L38 33 M25 40 L35 40" stroke="#a9744f" stroke-width="2"/><circle cx="30" cy="19" r="12" fill="#ff8fab"/><circle cx="25" cy="15" r="3" fill="#fff" opacity=".6"/></svg>');
+
+/* ---------- slayt tanımları ---------- */
+const S=[];
+const add=o=>S.push(o);
+const MG='Giriş',MA='A. Renk yazımları',MB='B. Saydamlık',MC='C. Geçişli renk ve arka plan',MD='D. Yumuşak geçiş',ME='E. Tipografi',MR='F. Gerçek hayatta',MP='G. Pekiştirme',MK='Kapanış';
+const K=x=>'<code class="i">'+esc(x)+'</code>';
+const PLUS=src=>'<span class="plus">➕ Kitabın ötesinde · '+src+'</span>';
+function cr(mod,h,say,code,o){add(Object.assign({t:'cr',mod:mod,h:h,say:say,code:code},o||{}))}
+
+/* ===== GİRİŞ ===== */
+add({t:'hero',mod:'Web Tabanlı Uygulama Geliştirme · U4 · S5',h:'Sayfaya can ver:<br>renk ve tipografi',say:'Kitap 4.3 (s. 137–142), Tablo 4.1, 4.3, 4.4 · Koşan örnek: Kartopu Dondurma tanıtım sayfası'});
+add({t:'list',mod:MG,h:'🎯 Bu sunumun sonunda…',items:[
+ ['🎨','Bir rengi <b>isim</b>, <b>rgb()</b> ve <b>#kod</b> ile üç biçimde yazacaksın'],
+ ['🫧','<b>rgba()</b> ile yarı saydam zeminler yapacaksın'],
+ ['🌅','<b>linear-gradient</b> ile geçişli renkler, <b>arka plan resimleri</b> kullanacaksın'],
+ ['⏱️','<b>transition</b> ile üstüne gelince yumuşakça değişen düğmeler yapacaksın'],
+ ['🔤','Bir yazıyı <b>tipografi</b> özellikleriyle okunur ve çekici yapacaksın']]});
+add({t:'cards',mod:MG,h:'🔗 Ön bilgi: S2–S4\'ten hatırla',n:3,items:[
+ ['🖱️',':hover (S2)','Fare üstündeyken değişen stil'],
+ ['📏','em birimi (S3)','Kapsayanın yazı boyutuna göre ölçü'],
+ ['🌫️','opacity · box-shadow (S4)','Bütün elemanı saydamlaştırma · gölge']]});
+add({t:'demo',mod:MG,h:'❓ Sorun: aynı HTML, aynı yerleşim…',say:'Kartopu Dondurma\'nın sahibi iki sayfayı karşılaştırıyor. Kutular aynı yerde. Sağdaki neden daha iştah açıcı?',build:'acilis'});
+
+/* ===== A. RENK YAZIMLARI ===== */
+add({t:'sec',mod:MA,em:'🎨',h:'A. Renk yazmanın üç yolu',say:'Ekranda renk nasıl oluşur, CSS\'e nasıl yazılır? Kitap 4.3–4.3.1 (s. 137–138)'});
+cr(MA,'Renk isimleri ve rengin gittiği yerler',`Renk yazıya, zemine, kenarlığa, gölgeye verilir. İsimler İngilizce; ${K('light')} açık, ${K('dark')} koyu ton.`,
+`<style>
+  .kart {
+    color: darkred;
+    background-color: lightpink;
+    border: 4px solid crimson;
+  }
+  .kart b { color: darkgreen; }
+</style>
+<div class="kart">
+  <b>Çilek</b> · Top 40 ₺<br>
+  Bugün taze çilekle yapıldı.
+</div>`,{edit:true,fs:3,band:{s:'color'},try:'<code>lightpink</code> yerine <code>pink</code>, sonra <code>darkpink</code> yaz. Neden çalışmadı?'});
+add({t:'demo',mod:MA,h:'Ekranda renk = ışık',say:'Dijital ekranda üç ana renk var: kırmızı, yeşil, mavi (kitap s. 137). Benzetme: karanlık duvara tutulan üç el feneri.',build:'isik'});
+add({t:'html',mod:MA,h:'rgb() fonksiyonu',html:`<div class="defbox"><div class="defbig"><b>rgb()</b>, kırmızı, yeşil ve mavi ışığın her birine <b>0–255</b> arası bir değer vererek renk üretir.</div>
+<div class="defrow"><div><span class="dk">Yazımı</span><code>rgb(kırmızı, yeşil, mavi)</code></div><div><span class="dk">0 ve 255</span>0 = ışık yok · 255 = tam ışık</div><div><span class="dk">Kaç renk?</span>256 × 256 × 256 ≈ 16,7 milyon</div></div>
+<div class="defnote"><code>rgb(0, 0, 255)</code> mavi · <code>rgb(0, 0, 0)</code> siyah · <code>rgb(255, 255, 255)</code> beyaz · Okunuşu: "ar ci bi"</div></div>`});
+add({t:'demo',mod:MA,h:'Çilek rengini bul',say:'Üç kaydırıcıyla ışıkları ayarla. Rengin rgb() yazımı ve aynı rengin #kodu sağda.',build:'karistir'});
+add({t:'demo',mod:MA,h:'Renk kodu: FF neden 255?',say:'Renk kodu # ve altı haneden oluşur: iki hane kırmızı, iki hane yeşil, iki hane mavi. Sayılar onaltılık tabanda. İleri\'ye bas.',build:'hexadim'});
+cr(MA,'Üç yazım, aynı iş',`Kartopu\'nun lezzet kartları: biri onaltılık kod, biri ${K('rgb()')}, biri renk ismiyle. Tarayıcı üçünü de anlar.`,
+`<style>
+  div { padding: 10px; margin: 6px; }
+  .fistik { background-color: #93C572; }
+  .cilek {
+    background-color: rgb(255, 105, 135);
+  }
+  .limon { background-color: lemonchiffon; }
+</style>
+<div class="fistik">Antep fıstığı · #kod</div>
+<div class="cilek">Çilek · rgb()</div>
+<div class="limon">Limon · isim</div>`,{edit:true,fs:3,band:{s:'fistik \\{',e:'limon \\{'},try:'Fıstığı <code>#93C572</code> yerine <code>rgb(147, 197, 114)</code> ile yaz. Renk değişti mi?'});
+add({t:'demo',mod:MA,h:'Kitaptaki renk tablosu (Tablo 4.14)',say:'Bir renge bas: aynı rengin üç yazımını gör.',build:'kartela'});
+add({t:'quiz',mod:MA,h:'✋ Hızlı kontrol: renk yazımları',qs:[
+ {q:'<code>rgb(255, 255, 0)</code> ekranda hangi renktir?',o:['Kırmızı','Yeşil','Sarı','Beyaz'],c:2,a:'Kırmızı ve yeşil ışık tam, mavi yok: ışıkta kırmızı + yeşil = sarı.'},
+ {q:'Hangisi geçerli bir renk kodudur?',o:['#FF8C00','#FF8C0','FF8C00','#GG0000'],c:0,a:'# işareti + altı onaltılık hane (0–9, A–F). G onaltılık rakam değildir.'}]});
+
+/* ===== B. SAYDAMLIK ===== */
+add({t:'html',mod:MB,h:'Saydam renk: rgba()',html:`<div class="defbox"><div class="defbig"><b>rgba()</b>, rgb()'ye dördüncü bir değer ekler: <b>alfa</b> (saydamlık). <b>0</b> tamamen saydam, <b>1</b> tamamen opak.</div>
+<div class="defrow"><div><span class="dk">Yazımı</span><code>rgba(0, 0, 0, 0.5)</code></div><div><span class="dk">0.5</span>yarı saydam</div><div><span class="dk">Neden?</span>Fotoğraf üstündeki yazı okunsun, fotoğraf da görünsün</div></div>
+<div class="defnote">Eskiden böyleydi, bugün şöyle: dördüncü değer için rgba() gerekirdi; bugün <code>rgb()</code> de dördüncü değeri kabul ediyor.</div></div>`});
+add({t:'demo',mod:MB,h:'"Yeni lezzet" etiketi',say:'Benzetme: fotoğrafın üstüne konan renkli cam. Alfa büyüdükçe cam koyulaşır. Kaydırıcıyı oynat, cam rengini değiştir.',build:'alfa'});
+add({t:'demo',mod:MB,h:'Karıştırma: rgba() mı, opacity mi?',say:'İkisi de "saydam" yapar ama aynı şeyi değil. Tek kaydırıcı iki etiketi birden değiştiriyor. Yazıya bak.',build:'alfaOpak'});
+add({t:'app',mod:MB,n:1,app:0,h:'🛠️ Uygulama 1 · Yüzme Okulu Seviye Kartları',goal:'Denizyıldızı Yüzme Okulu: mavi bant, fotoğraf üstünde yarı saydam yazı, bone renkli dört seviye kartı.',time:'25–30 dakika',
+ know:[['isim','light · dark'],['rgb()','0–255'],['#RRGGBB','onaltılık'],['rgba()','saydam'],['absolute','S4']]});
+
+/* ===== C. GEÇİŞLİ RENK VE ARKA PLAN ===== */
+add({t:'sec',mod:MC,em:'🌅',h:'C. Geçişli renk ve arka plan',say:'Gün batımı gibi birbirine karışan renkler ve desenli zeminler. Kitap 4.3.2 (s. 138–139), Tablo 4.3'});
+add({t:'html',mod:MC,h:'Doğrusal geçiş: linear-gradient',html:`<div class="defbox"><div class="defbig"><b>linear-gradient</b>, iki ya da daha çok rengi bir doğru boyunca birbirine karıştırır; <code>background</code> özelliğine yazılır.</div>
+<div class="defrow"><div><span class="dk">Okunuşu</span>"lineır greydiınt"</div><div><span class="dk">En az</span>iki renk</div><div><span class="dk">Yön yazılmazsa</span>yukarıdan aşağıya</div></div>
+<div class="defnote">Renkler bir merkezden dışa doğru da karışabilir: <code>radial-gradient</code> (radyal geçiş).</div></div>`});
+cr(MC,'İki, üç, dört renk',`Kitaptaki üç örnek: yön yok, geçiş yukarıdan aşağıya. Renkleri sırayla yazman yeter.`,
+`<style>
+  div { height: 54px; margin: 6px; }
+  .a { background:
+    linear-gradient(red, white); }
+  .b { background:
+    linear-gradient(red, white, blue); }
+  .c { background: linear-gradient(
+    red, white, blue, black); }
+</style>
+<div class="a"></div>
+<div class="b"></div>
+<div class="c"></div>`,{edit:true,fs:3,band:{s:'\\.a',e:'black'},try:'<code>.a</code> için dondurma renkleri yaz: <code>pink, lemonchiffon, #93C572</code>'});
+add({t:'demo',mod:MC,h:'Yön ver: to …',say:'Kitaptaki sekiz yön. Bir oka bas: kırmızı başlangıçta, beyaz okun gösterdiği tarafta.',build:'yon'});
+add({t:'demo',mod:MC,h:'Açı ver: deg',say:'Yön bir açıyla da verilir. 0deg yukarıyı gösterir, açı saat yönünde büyür. Kaydırıcıyı çevir.',build:'aci'});
+cr(MC,'Kartopu\'nun gün batımı bandı',`Not (kitap s. 139): uygun geçiş kodları çevrim içi geçiş üreteci sitelerinden de alınabilir.`,
+`<style>
+  .ust {
+    padding: 14px 20px;
+    color: white;
+    background: linear-gradient(
+      to right, #d9483b, #f39c4a);
+  }
+  .ust h1 { margin: 0; }
+</style>
+<div class="ust">
+  <h1>Kartopu Dondurma</h1>
+  1952'den beri Kahramanmaraş
+</div>`,{edit:true,fs:3,band:{s:'background',e:'to right'},try:'<code>to right</code> yerine <code>135deg</code> yaz; sonra üçüncü renk olarak <code>#ffd166</code> ekle.'});
+add({t:'html',mod:MC,h:'Arka plan özellikleri (Tablo 4.3)',html:`<div class="defbox" style="gap:1.6vh"><table class="tbl"><tr><th>Özellik</th><th>Görevi</th><th>Örnek</th></tr>
+<tr><td>background-color</td><td>zemin rengi</td><td><code>purple</code></td></tr>
+<tr><td>background-image</td><td>zemin resmi</td><td><code>url(desen.png)</code></td></tr>
+<tr><td>background-size</td><td>resmin boyutu</td><td><code>60px 60px</code> · <code>cover</code></td></tr>
+<tr><td>background-position</td><td>resmin başladığı yer</td><td><code>center</code> · <code>left top</code></td></tr>
+<tr><td>background-repeat</td><td>resim tekrar etsin mi?</td><td><code>no-repeat</code> · <code>repeat-x</code></td></tr>
+<tr><td>background-attachment</td><td>sayfa kayınca resim de kaysın mı?</td><td><code>fixed</code> · <code>scroll</code></td></tr></table></div>`});
+add({t:'demo',mod:MC,h:'Külah deseni: tekrar, boyut, konum',say:'Tek bir küçük dondurma resmi. Üç ayarı değiştir: zemin nasıl değişiyor?',build:'bgLab'});
+add({t:'demo',mod:MC,h:'Sayfa kayınca zemin: fixed ve scroll',say:'Kaydırıcıyla sayfayı kaydır. background-attachment değerini değiştir; kartlara ve desene bak.',build:'ekli'});
+cr(MC,'Tablo 4.4\'ten iki kod: filter ve scroll-behavior',`${K('filter')} resme efekt verir: tükenen lezzet gri, ikincisi bulanık. ${K('scroll-behavior: smooth')} sayfa içi (#) bağlantıda kaydırmayı yumuşatır.`,
+`<style>
+  html { scroll-behavior: smooth; }
+  img { width: 30%; }
+  .tukendi { filter: grayscale(100%); }
+  .bulanik { filter: blur(3px); }
+</style>
+<img src="cilek.jpg">
+<img class="tukendi" src="limon.jpg">
+<img class="bulanik" src="kakao.jpg">`,{edit:true,fs:3,band:{s:'tukendi \\{',e:'bulanik \\{'},try:'<code>100%</code> yerine <code>50%</code>, <code>3px</code> yerine <code>8px</code> yaz.'});
+
+/* ===== D. YUMUŞAK GEÇİŞ ===== */
+add({t:'html',mod:MD,h:'Yumuşak geçiş: transition',html:`<div class="defbox"><div class="defbig"><b>transition</b> (geçiş), bir özelliğin eski değerinden yenisine <b>bir anda değil</b>, belirlenen sürede yavaş yavaş geçmesini sağlar.</div>
+<div class="defrow"><div><span class="dk">transition-property</span>hangi özellik? <code>width</code>, <code>color</code>…</div><div><span class="dk">transition-duration</span>ne kadar sürede? <code>0.5s</code></div><div><span class="dk">transition-delay</span>kaç saniye bekleyip başlasın?</div></div>
+<div class="defnote">Okunuşu: "trenzişın" · <code>s</code> = saniye · Çoğunlukla <code>:hover</code> ile birlikte kullanılır (Tablo 4.4).</div></div>`});
+add({t:'demo',mod:MD,h:'Zaman çizelgesi: bekle, sonra geç',say:'Kitap Uygulama 21: üstüne gelince kutu 0,5 saniyede genişler. Süreleri ayarla, "Fare üstünde" kutusunu işaretle.',build:'zaman'});
+cr(MD,'Kartopu\'nun Sipariş düğmesi',`Fareyi düğmenin üstüne getir, sonra çek. Renk iki yönde de yumuşakça değişiyor.`,
+`<style>
+  .siparis {
+    padding: 12px 24px; border-radius: 24px;
+    background-color: #be1e2d; color: white;
+    transition-property: background-color;
+    transition-duration: 0.6s;
+  }
+  .siparis:hover {
+    background-color: #6b3e26;
+  }
+</style>
+<a class="siparis" href="#">Sipariş ver</a>`,{edit:true,fs:3,band:{s:'transition-property',e:'duration'},try:'<code>0.6s</code> yerine <code>3s</code> yaz. Fareyi getir ve hemen çek.'});
+add({t:'demo',mod:MD,h:'⚠️ transition nereye yazılır?',say:`Kitap Uygulama 21 geçişi <code>:hover</code> kuralına yazar. Fareyi iki düğmenin üstüne getirip çek. ${PLUS('MDN: transition')}`,build:'donus'});
+add({t:'app',mod:MD,n:2,app:1,h:'🛠️ Uygulama 2 · Yelken Kulübü Tanıtım Bandı',goal:'Poyraz Yelken Kulübü: gökten denize geçişli bant, dalga deseni, açılı kart kapakları, yumuşak düğmeler, sabit koy fotoğrafı.',time:'30–35 dakika',
+ know:[['linear-gradient','to · deg'],['background-*','resim'],['transition','yumuşak'],[':hover','S2'],['rgba()','kutu']]});
+
+/* ===== E. TİPOGRAFİ ===== */
+add({t:'sec',mod:ME,em:'🔤',h:'E. Tipografi: yazıyı biçimlendir',say:'Kartopu\'nun "Hikâyemiz" yazısını adım adım bir dergi sayfasına çevireceğiz. Kitap 4.3.3 (s. 140–142), Tablo 4.1 ve 4.15'});
+add({t:'html',mod:ME,h:'Tipografi nedir? Beş grup',html:`<div class="defbox" style="gap:2vh"><div class="defbig"><b>Tipografi</b>, yazının tipi, boyutu, aralığı, hizası ve süsleriyle belirli bir biçimde sunulmasıdır.</div>
+<div class="tgrp"><div><b>🔤 Yazı tipi</b><code>font-family</code><code>font-size</code><code>font-weight</code><code>font-style</code><code>color</code></div><div><b>↕️ Aralık</b><code>line-height</code><code>letter-spacing</code><code>word-spacing</code></div><div><b>📐 Hiza</b><code>text-align</code><code>text-indent</code></div><div><b>✏️ Biçim</b><code>text-transform</code><code>text-decoration</code><code>text-shadow</code></div><div><b>📋 Liste, taşma</b><code>list-style-type</code><code>word-wrap</code><code>text-overflow</code></div></div>
+<div class="defnote">Kitap notu: margin, padding, background, border da tipografiyi dolaylı olarak etkiler.</div></div>`});
+cr(ME,'Adım 1: yazı tipi, boyut, kalınlık, eğiklik',`${PLUS('MDN: font-family')} Virgülle yedek yaz: Georgia yoksa tarayıcı ${K('serif')} (tırnaklı) bir yazı tipi seçer.`,
+`<style>
+  h2 { font-family: Georgia, serif;
+       font-size: 2em; color: #be1e2d; }
+  p { font-family: Verdana, sans-serif; }
+  .yer { font-style: italic; }
+  b { font-weight: normal; }
+</style>
+<h2>Hikâyemiz</h2>
+<p class="yer">Kahramanmaraş · 1952</p>
+<p>Dedemiz dondurmayı <b>keçi sütü</b> ve
+salepten yaptı; bugün de öyle.</p>`,{edit:true,fs:3,band:{s:'h2 \\{',e:'font-weight'},try:'<code>normal</code> yerine <code>bold</code> yaz; <code>Georgia</code> yerine <code>Arial</code> dene.'});
+add({t:'demo',mod:ME,h:'Adım 2: satır ve harf aralıkları',say:'Aynı paragraf, üç kaydırıcı. Satırlar sıkışınca okumak neden zorlaşıyor?',build:'aralik'});
+cr(ME,'Adım 3: hiza ve girinti',`${K('text-align')}: left, center, right, justify (iki yana). ${K('text-indent')}: paragrafın ilk satırını içeriden başlatır.`,
+`<style>
+  h2 { text-align: center; }
+  p {
+    text-align: justify;
+    text-indent: 1.5em;
+  }
+  .imza { text-align: right; }
+</style>
+<h2>Hikâyemiz</h2>
+<p>Dedemiz dondurmayı keçi sütü ve salepten
+yaptı. Bugün de aynı tarifle hazırlıyoruz.</p>
+<p class="imza">Kartopu ailesi</p>`,{edit:true,fs:3,band:{s:'text-align: justify',e:'text-indent'},try:'<code>center</code> yerine <code>right</code>, <code>1.5em</code> yerine <code>4em</code> yaz.'});
+add({t:'demo',mod:ME,h:'Adım 4: harf dönüşümü ve yazı çizgisi',say:'HTML\'deki yazı hiç değişmiyor; görünüşünü CSS değiştiriyor. İki ayarı dene.',build:'donusum'});
+add({t:'demo',mod:ME,h:'Adım 5: yazı gölgesi',say:'Sıra box-shadow\'daki gibi (S4): yatay kayma, dikey kayma, bulanıklık, renk. Gölge rengi saydam da olabilir.',build:'golge'});
+cr(ME,'Liste işaretleri: list-style-type',`Madde işaretini CSS seçer (Tablo 4.15). Sırasız listede ${K('square')}, ${K('circle')}; sıralıda ${K('upper-roman')}, ${K('lower-alpha')}.`,
+`<style>
+  ul { list-style-type: square; }
+  ol { list-style-type: upper-roman; }
+</style>
+<b>Bugünün lezzetleri</b>
+<ul>
+  <li>Antep fıstığı</li>
+  <li>Çilek</li>
+</ul>
+<b>Sipariş adımları</b>
+<ol><li>Lezzet seç</li><li>Külah seç</li></ol>`,{edit:true,fs:3,band:{s:'list-style',e:'upper-roman'},try:'<code>square</code> yerine <code>circle</code>, <code>upper-roman</code> yerine <code>lower-alpha</code> yaz. <code>none</code> ne yapar?'});
+cr(ME,'Sığmayan yazı: word-wrap ve text-overflow',`${PLUS('MDN: text-overflow')} ${K('ellipsis')} tek başına çalışmaz: satır kaydırılmamalı ve taşan gizlenmeli. Eskiden ${K('word-wrap')}, bugün ${K('overflow-wrap')}.`,
+`<style>
+  div { width: 7em; border: 2px solid gray; }
+  .uzun { word-wrap: break-word; }
+  .kisa { white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; }
+</style>
+<div class="uzun">
+  siparis@kartopudondurma.com</div>
+<div class="kisa">
+  Maraş usulü dövme dondurma</div>`,{edit:true,fs:3,band:{s:'\\.uzun \\{',e:'ellipsis'},try:'<code>break-word</code> satırını sil: e-posta adresi ne yaptı?'});
+add({t:'demo',mod:ME,h:'Okunur mu? Yazı ve zemin kontrastı',say:`${PLUS('web.dev: Color and contrast accessibility')} Yazı rengi ile zemin rengi arasındaki oran en az 4,5:1 olmalı (büyük başlıkta 3:1). Renkleri değiştir.`,build:'kontrast'});
+add({t:'app',mod:ME,n:3,app:2,h:'🛠️ Uygulama 3 · Bilim Bülteni Haber Yazısı',goal:'"Yeşil Gezegen" bülteni: arılar haberini gazete sayfası gibi okunur yap; süs harfi, harfli liste, üç noktalı başlıklar.',time:'30–35 dakika',
+ know:[['font-*','yazı tipi'],['line-height','aralık'],['text-*','hiza, biçim'],['list-style-type','liste'],['::first-letter','S2']]});
+
+/* ===== F. GERÇEK HAYATTA ===== */
+add({t:'demo',mod:MR,h:'🏁 Kartopu tamamlandı: hangi kural nerede?',say:'Bir kurala bas: maketteki eşleşen kutular mavi parlar.',build:'maket',cfg:'kartopu'});
+add({t:'demo',mod:MR,h:'🌐 Gerçek sitede: müzik dinleme uygulaması',say:'Çalma listesi sayfaları bugünkü kurallarla boyanır. Bir kurala bas.',build:'maket',cfg:'ezgi'});
+add({t:'html',mod:MR,h:'🔍 F12 görevi: renk seçiciyi aç',html:`<div class="f12"><div class="dtp"><div class="dth">Styles</div><div class="dtr"><b>.fistik</b> {<label>background-color: <i class="dsw" style="background:#93C572"></i>#93C572;</label>}</div><div class="pick"><div class="pk-g"></div><div class="pk-h"></div></div><div class="pkt">HEX #93C572 ⇄ RGB 147 197 114</div></div>
+<div class="list"><div class="it"><span class="em">1️⃣</span><span>Bir sitede renkli bir düğmeye sağ tık → <b>İncele</b></span></div><div class="it"><span class="em">2️⃣</span><span><b>Styles</b>'ta renk değerinin yanındaki <b>küçük kareye</b> tıkla</span></div><div class="it"><span class="em">3️⃣</span><span>Seçicide rengi değiştir, sayfayı canlı izle</span></div><div class="it"><span class="em">4️⃣</span><span>Kareye <b>Shift + tık</b>: yazım hex ⇄ rgb ⇄ hsl değişir</span></div></div></div>`});
+add({t:'cards',mod:MR,h:'🏢 Sektörde nasıl yapılıyor?',bn:PLUS('web.dev: Learn CSS · Color, Typography'),n:3,items:[
+ ['🎨','Renk paleti','Tasarımcı 4–6 renk seçer: ana, vurgu, zemin, yazı. Kodun her yerinde aynı #kodlar kullanılır.'],
+ ['🔤','Web yazı tipleri','Bilgisayarda olmayan yazı tipi sunucudan indirilir; yine de yedek ve genel aile yazılır.'],
+ ['♿','Kontrast denetimi','Yayından önce F12 Lighthouse ile kontrast ölçülür; 4,5:1 altı düzeltilir.']]});
+
+/* ===== G. PEKİŞTİRME ===== */
+add({t:'list',mod:MP,cls:'bad',h:'⚠️ Sık hatalar (1): renk ve geçiş',items:[
+ ['❌','Kodu eksik ya da diyezsiz yazmak: <code>#93C57</code>, <code>93C572</code> geçersizdir, kural yok sayılır.'],
+ ['❌','Alfaya <code>50</code> yazmak: 0–1 arası olmalı; 50 yazınca 1 gibi davranır, saydamlık gelmez.'],
+ ['❌','<code>background-color: linear-gradient(…)</code>: geçiş bir resimdir; <code>background</code> yazılır.'],
+ ['❌','Açıyı birimsiz yazmak: <code>linear-gradient(90, …)</code> çalışmaz, <code>90deg</code> olmalı.']]});
+add({t:'list',mod:MP,cls:'bad',h:'⚠️ Sık hatalar (2): hareket ve yazı',items:[
+ ['❌','<code>transition</code>\'ı yalnız <code>:hover</code>\'a yazmak: fare çekilince eleman bir anda geri döner.'],
+ ['❌','<code>font-family</code>\'ye tek yazı tipi yazmak: okuyucuda yoksa tarayıcı rastgele seçer.'],
+ ['❌','<code>text-overflow: ellipsis</code>\'i tek başına yazmak: <code>nowrap</code> ve <code>overflow: hidden</code> gerekir.'],
+ ['❌','Açık zemine açık yazı: renk güzel ama okunmuyor; kontrastı ölç.']]});
+add({t:'ex',mod:MP,h:'✍️ Alıştırma (1): renkleri çöz',items:[
+ {g:'1. Ekranda ne görünür?',t:'<code>#00FF00</code>, <code>rgb(255, 0, 255)</code> ve <code>rgba(0, 0, 255, 0)</code> ekranda nasıl görünür?',h:'Hangi ışıklar tam açık? Alfa 0 ne demek?',c:'#00FF00 → yalnız yeşil ışık: parlak yeşil (adı lime)\nrgb(255, 0, 255) → kırmızı + mavi: macenta\nrgba(0, 0, 255, 0) → alfa 0: tamamen saydam, görünmez'},
+ {g:'2. Koda çevir',t:'<code>rgb(255, 140, 0)</code> rengini onaltılık koda çevir. Tablo 4.14\'teki adı ne?',h:'140 = ? × 16 + ?',c:'255 = 15×16 + 15 → FF\n140 = 8×16 + 12 → 8C\n0 → 00\nSonuç: #FF8C00 (darkorange)'}]});
+add({t:'ex',mod:MP,h:'✍️ Alıştırma (2): düzelt ve yaz',items:[
+ {g:'3. İki hata',t:'<code>.kart { background-color: linear-gradient(to right, pink, white); }</code> boş görünüyor. <code>.dugme:hover { background-color: crimson; transition-duration: 0.5s; }</code> geri dönerken bir anda değişiyor. Düzelt.',h:'Geçiş bir resimdir. Geçiş kuralı normal durumda olmalı.',c:'.kart { background: linear-gradient(to right, pink, white); }\n.dugme { transition-property: background-color;\n         transition-duration: 0.5s; }\n.dugme:hover { background-color: crimson; }'},
+ {g:'4. Başlığı biçimlendir',t:'Haber başlığı: yazı tipi Georgia (yedeği serif), boyut 2em, tamamı büyük harf, harf aralığı 0.1em, sağ alta 2px kayan gri gölge.',h:'Tablo 4.15: font-family, font-size, text-transform, letter-spacing, text-shadow',c:'h1 {\n  font-family: Georgia, serif;\n  font-size: 2em;\n  text-transform: uppercase;\n  letter-spacing: 0.1em;\n  text-shadow: 2px 2px 3px gray;\n}'}]});
+add({t:'app',mod:MP,n:4,app:3,h:'🏁 Mini proje · Kuyucak Lavanta Çiftliği',goal:'Isparta\'daki lavanta köyünün tanıtım sayfası: mor geçişli bant, saydam fotoğraf yazısı, ürün kartları, yumuşak düğmeler, okunaklı hikâye.',time:'40 dakika + evde tamamlama',
+ know:[['gradient','üst bant'],['rgba()','fotoğraf'],['transition','düğme'],['tipografi','hikâye'],['filter','tükendi']]});
+add({t:'quiz',mod:MP,h:'📝 Kendini test et (1/3)',qs:[
+ {q:'<code>rgba(0, 0, 0, 0)</code> zeminli kutu nasıl görünür?',o:['Siyah','Gri','Tamamen saydam','Beyaz'],c:2,a:'Alfa 0: tamamen saydam; arkası olduğu gibi görünür.'},
+ {q:'Hangisi kırmızının onaltılık kodudur?',o:['#00FF00','#FF0000','#0000FF','#FFFFFF'],c:1,a:'İlk iki hane kırmızı: FF tam; yeşil ve mavi 00.'}]});
+add({t:'quiz',mod:MP,h:'📝 Kendini test et (2/3)',qs:[
+ {q:'<code>linear-gradient(90deg, red, white)</code> geçişinin yönü nedir?',o:['Yukarıdan aşağıya','Aşağıdan yukarıya','Soldan sağa','Sağdan sola'],c:2,a:'90deg = to right: kırmızı solda, beyaz sağda.'},
+ {q:'<code>transition-duration: 0.5s;</code> ne anlatır?',o:['Geçiş 0,5 s sonra başlar','Geçiş 0,5 s sürer','Geçiş 5 kez tekrarlanır','Yazı 0,5 s görünür'],c:1,a:'duration süredir; bekleme transition-delay ile verilir.'}]});
+add({t:'quiz',mod:MP,h:'📝 Kendini test et (3/3)',qs:[
+ {q:'Paragrafların ilk satırı 2em içeriden başlasın. Hangisi yazılır?',o:['text-align: 2em','line-height: 2em','text-indent: 2em','letter-spacing: 2em'],c:2,a:'text-indent paragrafın başlangıç girintisidir (Tablo 4.1).'}]});
+
+/* ===== KAPANIŞ ===== */
+add({t:'html',mod:MK,h:'🧭 Özet şeması',html:`<div class="ozet">
+<div class="oz o1"><h4>🎨 Renk</h4><span>isim: <code>crimson</code>, <code>lightblue</code></span><span><code>rgb(255, 0, 0)</code> 0–255</span><span><code>#FF0000</code> onaltılık, 00–FF</span><span><code>rgba(…, 0.5)</code> alfa 0–1</span></div>
+<div class="oz o2"><h4>🌅 Zemin ve hareket</h4><span><code>linear-gradient</code> to · deg</span><span><code>background-image</code> size · position · repeat · attachment</span><span><code>filter</code> grayscale · blur</span><span><code>transition</code> property · duration · delay</span></div>
+<div class="oz o3"><h4>🔤 Tipografi</h4><span><code>font-family</code> size · weight · style</span><span><code>line-height</code> · letter/word-spacing</span><span><code>text-align</code> indent · transform · decoration · shadow</span><span><code>list-style-type</code> · <code>text-overflow</code></span></div>
+</div>`});
+add({t:'html',mod:MK,h:'📖 Sözlük',html:`<div class="sozluk">
+<div><b>RGB</b>kırmızı-yeşil-mavi ışık</div>
+<div><b>rgb()</b>0–255 arası üç değer</div>
+<div><b>onaltılık kod</b>#RRGGBB, 00–FF</div>
+<div><b>alfa · rgba()</b>saydamlık, 0–1</div>
+<div><b>linear-gradient</b>doğrusal renk geçişi</div>
+<div><b>to · deg</b>geçiş yönü · açısı</div>
+<div><b>background-image</b>zemin resmi</div>
+<div><b>transition</b>yumuşak geçiş</div>
+<div><b>tipografi</b>yazının biçimlendirilmesi</div>
+<div><b>font-family</b>yazı tipi (yedekli)</div>
+<div><b>line-height</b>satır yüksekliği</div>
+<div><b>text-indent</b>paragraf girintisi</div></div>`});
+add({t:'html',mod:MK,h:'📚 Kaynaklar ve gelecek sunum',html:`<div class="kapanis"><div class="kc"><h4>Kaynaklar</h4><span>Ders kitabı: Web Tabanlı Uygulama Geliştirme 11, s. 108–109, 137–142</span><span>MDN Web Docs: color, linear-gradient, background, transition, font-family, text-overflow</span><span>web.dev: Learn CSS · Color, Typography · Color and contrast accessibility</span></div>
+<div class="kc nx"><h4>Gelecek sunum: Duyarlılık ve medya sorguları</h4><span>Kartopu sayfası bilgisayarda güzel. Peki telefonda? Dört kart yan yana sığmaz, başlık taşar. Sırada <code>@media</code> ile ekran genişliğine göre <b>farklı CSS</b> çalıştırmak var.</span></div></div>`});
+
+/* ---------- etkileşimli bileşenler ---------- */
+function adimci(b,n,cb,ilk){
+  let i=ilk||0;
+  const c=ctl('<button class="btn" data-a="b">⟲ Baştan</button><button class="btn" data-a="p">&larr; Geri</button><button class="btn pri" data-a="n">İleri &rarr;</button><span class="adno"></span>');b.appendChild(c);
+  const draw=()=>{$('.adno',c).textContent='Adım '+(i+1)+' / '+n;cb(i)};
+  c.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const a=t.dataset.a;i=a==='b'?0:Math.max(0,Math.min(n-1,i+(a==='n'?1:-1)));draw()});
+  return draw;
+}
+function segc(vals,on,cls){return '<div class="seg '+(cls||'')+'">'+vals.map((v,i)=>'<button data-i="'+i+'"'+(i===on?' class="on"':'')+'>'+v+'</button>').join('')+'</div>'}
+function segBind(c,sel,f){$$(sel+' button',c).forEach(x=>x.onclick=()=>{$$(sel+' button',c).forEach(y=>y.classList.toggle('on',y===x));f(+x.dataset.i)})}
+function codeBox(name){const d=document.createElement('div');d.className='pane code';d.innerHTML='<div class="pane-h"><span>'+name+'</span></div><pre></pre>';return {el:d,set:t=>{$('pre',d).innerHTML=hlCSS(t)}}}
+/* iki sütunlu düzen: solda sahne, sağda kod + açıklama */
+function ikili(b,sol,oran){const g=document.createElement('div');g.className='cr';g.style.gridTemplateColumns=oran||'1.4fr 1fr';b.appendChild(g);g.innerHTML=sol+'<div class="col" style="justify-content:center;gap:1.5vh"></div>';
+  const cb=codeBox('CSS');$('.col',g).appendChild(cb.el);const hb=document.createElement('div');hb.className='hintbox';$('.col',g).appendChild(hb);return {g,cb,hb}}
+const hx2=n=>n.toString(16).toUpperCase().padStart(2,'0');
+function lum(c){const a=c.map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)});return 0.2126*a[0]+0.7152*a[1]+0.0722*a[2]}
+function hexRgb(h){h=h.replace('#','');return [0,2,4].map(i=>parseInt(h.substr(i,2),16))}
+
+const DEMOS={
+ acilis(b){
+  b.insertAdjacentHTML('beforeend','<div class="fcap">Yerleşim aynı. Fark <b>renkte</b> ve <b>yazıda</b>: geçişli bant, lezzet renkleri, saydam etiket, yazı tipleri, girintili paragraf.</div>');
+  const g=document.createElement('div');g.className='duo';b.insertBefore(g,b.firstChild);
+  [['bad','Taslak: varsayılan renk ve yazı',KAR_TASLAK],['good','Hedef: renk + tipografi',KAR_HEDEF]].forEach(x=>{
+   const col=document.createElement('div');col.className='col';col.innerHTML='<span class="lbl '+x[0]+'">'+(x[0]==='bad'?'✗ ':'✓ ')+x[1]+'</span>';
+   const mk=mkFrame(ckDoc('<style>'+x[2]+'</style>',KAR_HTML),560,'Kartopu Dondurma',330);col.appendChild(mk.el);g.appendChild(col);mk.fit()});
+  setTimeout(()=>CKS.forEach(m=>m.fit()),0);
+ },
+ isik(b){
+  const N=['🔴 Kırmızı','🟢 Yeşil','🔵 Mavi'],V=[255,255,255];
+  const c=ctl(N.map((n,i)=>'<label>'+n+': <input type="range" min="0" max="255" value="'+V[i]+'" class="r'+i+'"> <b class="v'+i+'">'+V[i]+'</b></label>').join(''));b.appendChild(c);
+  const g=document.createElement('div');g.className='cr';g.style.gridTemplateColumns='1.4fr 1fr';b.appendChild(g);
+  g.innerHTML='<div class="isahne"><div class="ihuz ih0"></div><div class="ihuz ih1"></div><div class="ihuz ih2"></div></div><div class="col" style="justify-content:center;gap:2vh"><div class="isonuc"><span class="isw"></span><b class="ikod"></b></div><div class="hintbox ih"></div></div>';
+  const AD={'000':'siyah (hiç ışık yok)','100':'kırmızı','010':'yeşil','001':'mavi','110':'sarı: kırmızı + yeşil!','101':'macenta: kırmızı + mavi','011':'camgöbeği: yeşil + mavi','111':'beyaz: üç ışık birden'};
+  const draw=()=>{$$('.ihuz',g).forEach((e,i)=>{const a=[0,0,0];a[i]=V[i];e.style.background='rgb('+a.join(',')+')'});
+   $('.isw',g).style.background='rgb('+V.join(',')+')';$('.ikod',g).textContent='rgb('+V.join(', ')+')';
+   V.forEach((v,i)=>$('.v'+i,c).textContent=v);
+   $('.ih',g).innerHTML='Üçünün kesiştiği yer: <b>'+AD[V.map(v=>v>127?1:0).join('')]+'</b><br>Boya karışınca koyulaşır; ışık karışınca <b>açılır</b>.'};
+  [0,1,2].forEach(i=>$('.r'+i,c).addEventListener('input',e=>{V[i]=+e.target.value;draw()}));draw();
+ },
+ karistir(b){
+  const T=[255,105,135],V=[128,128,128],N=['Kırmızı','Yeşil','Mavi'];
+  const c=ctl(N.map((n,i)=>'<label>'+n+': <input type="range" min="0" max="255" value="128" class="r'+i+'"> <b class="v'+i+'">128</b></label>').join(''));b.appendChild(c);
+  const o=ikili(b,'<div class="kar2"><div><span class="ksw kh"></span><b>Hedef: çilek</b></div><div><span class="ksw ks"></span><b>Senin rengin</b></div></div>','1.2fr 1fr');
+  $('.kh',o.g).style.background='rgb('+T+')';
+  const draw=()=>{V.forEach((v,i)=>$('.v'+i,c).textContent=v);$('.ks',o.g).style.background='rgb('+V+')';
+   o.cb.set('.cilek {\n  background-color: rgb('+V.join(', ')+');\n}\n/* aynı renk #'+V.map(hx2).join('')+' */');
+   const F=V.map((v,i)=>Math.abs(v-T[i])),f=Math.max(...F),k=F.indexOf(f);
+   o.hb.innerHTML=f<=20?'✅ <b>Buldun!</b> Hedef <code>rgb(255, 105, 135)</code>: kırmızı tam, yeşil ve mavi az.':'En uzak ışık: <b>'+N[k]+'</b> ('+f+' birim). İpucu: '+N[k].toLowerCase()+' ışığını '+(V[k]<T[k]?'artır':'azalt')+'.'};
+  [0,1,2].forEach(i=>$('.r'+i,c).addEventListener('input',e=>{V[i]=+e.target.value;draw()}));draw();
+ },
+ hexadim(b){
+  const D='0123456789ABCDEF'.split('');
+  const ST=[
+   ['Onluk tabanda <b>10 rakam</b> var: 0–9. 9\'dan sonra yeni hane açılır: 10.',D.slice(0,10),[],0],
+   ['Onaltılık (hexadecimal) tabanda <b>16 rakam</b> var: 0–9, sonra A = 10 … F = 15.',D,[],0],
+   ['İki hanede soldaki hane <b>16\'lık</b>, sağdaki <b>birlik</b>: <code>FF</code> = 15 × 16 + 15 = <b>255</b>. <code>00</code> = 0.',D,['F'],0],
+   ['Kırmızı 147: 147 = <b>9</b> × 16 + <b>3</b> → <code>93</code>',D,['9','3'],1],
+   ['Yeşil 197: 197 = <b>12</b> × 16 + <b>5</b> → C = 12 → <code>C5</code>',D,['C','5'],2],
+   ['Mavi 114: 114 = <b>7</b> × 16 + <b>2</b> → <code>72</code>. Fıstık rengi: <code>#93C572</code> = <code>rgb(147, 197, 114)</code>',D,['7','2'],3]];
+  const w=document.createElement('div');w.className='col';w.style.flex='1';w.style.gap='2.2vh';w.style.justifyContent='center';
+  w.innerHTML='<div class="hxs">'+D.map((d,i)=>'<span data-d="'+d+'">'+d+'<small>'+i+'</small></span>').join('')+'</div><div class="hesap hxa"></div><div style="display:flex;align-items:center;gap:2vw"><div class="hxk"><span>#</span><span class="c1">··</span><span class="c2">··</span><span class="c3">··</span></div><div class="hxw"></div></div>';
+  const draw=adimci(b,ST.length,i=>{const s=ST[i];
+   $$('.hxs span',w).forEach(x=>{x.classList.toggle('on',s[1].includes(x.dataset.d));x.classList.toggle('hot2',s[2].includes(x.dataset.d))});
+   $('.hxa',w).innerHTML='<b>Adım '+(i+1)+':</b> '+s[0];
+   const P=['93','C5','72'];[1,2,3].forEach(k=>$('.c'+k,w).textContent=s[3]>=k?P[k-1]:'··');
+   $('.hxw',w).style.background=s[3]>=3?'#93C572':'transparent'});
+  b.appendChild(w);draw();
+  const c=ctl('<label>Kendin çevir: <input type="range" min="0" max="255" value="200" class="rh"> <b class="vh"></b></label>');b.appendChild(c);
+  const cv=()=>{const n=+$('.rh',c).value;$('.vh',c).textContent=n+' = '+Math.floor(n/16)+' × 16 + '+(n%16)+' → '+hx2(n)};$('.rh',c).addEventListener('input',cv);cv();
+ },
+ kartela(b){
+  const T=[['red',255,0,0],['green',0,128,0],['blue',0,0,255],['pink',255,192,203],['yellow',255,255,0],['purple',128,0,128],['black',0,0,0],['lightblue',173,216,230],['darkorange',255,140,0]];
+  const g=document.createElement('div');g.className='cr';g.style.gridTemplateColumns='1.2fr 1fr';b.appendChild(g);
+  g.innerHTML='<div class="kte">'+T.map((t,i)=>'<button data-i="'+i+'"><i style="background:rgb('+t.slice(1)+')"></i>'+t[0]+'</button>').join('')+'</div><div class="col" style="justify-content:center;gap:1.5vh"><div class="kbig"></div></div>';
+  const cb=codeBox('Aynı renk, üç yazım');$('.col',g).appendChild(cb.el);const hb=document.createElement('div');hb.className='hintbox';$('.col',g).appendChild(hb);
+  const pick=i=>{const t=T[i],h='#'+t.slice(1).map(hx2).join('');$$('.kte button',g).forEach((x,k)=>x.classList.toggle('on',k===i));$('.kbig',g).style.background=h;
+   cb.set('.ornek {\n  background-color: '+t[0]+';\n  background-color: rgb('+t.slice(1).join(', ')+');\n  background-color: '+h+';\n}');
+   hb.innerHTML=t[0]==='green'?'Dikkat: <code>green</code> = <code>#008000</code> (orta yeşil). Tam parlak yeşil <code>#00FF00</code>\'ın adı <b>lime</b>.':'Üç satır da aynı rengi verir. Son yazılan geçerli olur ama sonuç değişmez.'};
+  $$('.kte button',g).forEach(x=>x.onclick=()=>pick(+x.dataset.i));pick(3);
+ },
+ alfa(b){
+  const R=[['siyah cam',[0,0,0],'#fff'],['beyaz cam',[255,255,255],'#3b2417'],['çilek cam',[190,30,45],'#fff']];let A=0.55,M=0;
+  const c=ctl('<label>alfa: <input type="range" min="0" max="1" step="0.05" value="0.55" class="ra"> <b class="va">0.55</b></label>'+segc(R.map(r=>r[0]),0));b.appendChild(c);
+  const o=ikili(b,'<div class="foto">🍨<div class="etk">Yeni lezzet: Antep fıstığı<small>Top 45 ₺ · bugünden itibaren</small></div></div>');
+  const draw=()=>{const r=R[M];const e=$('.etk',o.g);e.style.background='rgba('+r[1].join(',')+','+A+')';e.style.color=r[2];$('.va',c).textContent=A.toFixed(2);
+   o.cb.set('.etiket {\n  background-color:\n    rgba('+r[1].join(', ')+', '+A.toFixed(2)+');\n  color: '+(r[2]==='#fff'?'white':'#3b2417')+';\n}');
+   o.hb.innerHTML=A<0.1?'<b>Alfa ≈ 0:</b> zemin tamamen saydam; yazı fotoğrafın renklerinde kayboluyor.':A>0.9?'<b>Alfa ≈ 1:</b> tam opak; fotoğrafın o kısmı hiç görünmüyor.':'<b>Yarı saydam:</b> fotoğraf arkadan seziliyor, yazı da okunuyor. Çoğu sitede 0.4–0.7 kullanılır.'};
+  $('.ra',c).addEventListener('input',e=>{A=+e.target.value;draw()});segBind(c,'.seg',i=>{M=i;draw()});draw();
+ },
+ alfaOpak(b){
+  let A=0.5;
+  const c=ctl('<label>saydamlık değeri: <input type="range" min="0.1" max="1" step="0.05" value="0.5" class="ra"> <b class="va">0.50</b></label>');b.appendChild(c);
+  const g=document.createElement('div');g.className='duo2';b.appendChild(g);
+  g.innerHTML=[['rgba() ile','e1'],['opacity ile (S4)','e2']].map(x=>'<div class="col"><span class="lbl neu">'+x[0]+'</span><div class="foto">🍦<div class="etk '+x[1]+'">Yeni lezzet<small>Top 45 ₺</small></div></div></div>').join('');
+  const c1=codeBox('CSS');const c2=codeBox('CSS');$$('.col',g)[0].appendChild(c1.el);$$('.col',g)[1].appendChild(c2.el);
+  const hb=document.createElement('div');hb.className='hintbox';hb.innerHTML='<b>rgba()</b> yalnız zemin rengini saydam yapar: yazı net kalır. <b>opacity</b> bütün elemanı, yazısıyla birlikte saydam yapar.';b.appendChild(hb);
+  const draw=()=>{$('.va',c).textContent=A.toFixed(2);const e1=$('.e1',g),e2=$('.e2',g);e1.style.background='rgba(0,0,0,'+A+')';e2.style.background='#000';e2.style.opacity=A;
+   c1.set('.etiket {\n  background-color: rgba(0, 0, 0, '+A.toFixed(2)+');\n}');c2.set('.etiket {\n  background-color: black;\n  opacity: '+A.toFixed(2)+';\n}')};
+  $('.ra',c).addEventListener('input',e=>{A=+e.target.value;draw()});draw();
+ },
+ yon(b){
+  const Y=[['to top left','↖'],['to top','↑'],['to top right','↗'],['to left','←'],null,['to right','→'],['to bottom left','↙'],['to bottom','↓'],['to bottom right','↘']];
+  const TR={'to top':'aşağıdan yukarıya','to right':'soldan sağa','to bottom':'yukarıdan aşağıya (yön yazılmazsa da böyle)','to left':'sağdan sola','to top right':'sağ üst çapraza','to top left':'sol üst çapraza','to bottom right':'sağ alt çapraza','to bottom left':'sol alt çapraza'};
+  const o=ikili(b,'<div class="yong">'+Y.map((y,i)=>y?'<button data-i="'+i+'">'+y[1]+'</button>':'<div class="yprev"></div>').join('')+'</div>');
+  const pick=i=>{const y=Y[i][0];$$('.yong button',o.g).forEach(x=>x.classList.toggle('on',+x.dataset.i===i));$('.yprev',o.g).style.background='linear-gradient('+y+', red, white)';
+   o.cb.set('.kutu {\n  background: linear-gradient(\n    '+y+', red, white);\n}');o.hb.innerHTML='<b>'+y+':</b> '+TR[y]+'. Kırmızı başlar, beyaz okun ucunda biter.'};
+  $$('.yong button',o.g).forEach(x=>x.onclick=()=>pick(+x.dataset.i));pick(5);
+ },
+ aci(b){
+  let D=90;const ES={0:'to top',90:'to right',180:'to bottom',270:'to left',360:'to top'};
+  const c=ctl('<label>açı: <input type="range" min="0" max="360" step="15" value="90" class="rd"> <b class="vd">90deg</b></label>');b.appendChild(c);
+  const o=ikili(b,'<div class="cr" style="grid-template-columns:1fr 1fr;gap:1.5vw;min-height:0"><div class="kadran"><i class="q0">0</i><i class="q90">90</i><i class="q180">180</i><i class="q270">270</i><div class="ibre"></div><div class="mrk"></div></div><div class="aprev"></div></div>','1.5fr 1fr');
+  const draw=()=>{$('.vd',c).textContent=D+'deg';$('.ibre',o.g).style.transform='rotate('+(D+180)+'deg)';$('.aprev',o.g).style.background='linear-gradient('+D+'deg, red, white)';
+   o.cb.set('.kutu {\n  background: linear-gradient(\n    '+D+'deg, red, white);\n}');
+   o.hb.innerHTML=(ES[D]?'<b>'+D+'deg = '+ES[D]+'</b>. ':'<b>'+D+'deg:</b> çapraz bir yön. ')+'İbre geçişin gittiği yönü gösterir. Açı 0–360 arası verilebilir.'};
+  $('.rd',c).addEventListener('input',e=>{D=+e.target.value;draw()});draw();
+ },
+ bgLab(b){
+  const RP=['repeat','no-repeat','repeat-x','repeat-y'],SZ=['auto','40px 40px','cover','contain'],PS=['left top','center','right bottom'];let r=0,s=0,p=0;
+  const c=ctl(segc(RP,0,'s1')+segc(SZ,0,'s2')+segc(PS,0,'s3'));b.appendChild(c);
+  const o=ikili(b,'<div class="bgk"></div>');
+  const H=['Resim her yöne tekrar ederek zemini doldurur (varsayılan).','Resim yalnız bir kez görünür.','Resim yalnız yatayda tekrar eder: şerit.','Resim yalnız dikeyde tekrar eder: sütun.'];
+  const draw=()=>{const k=$('.bgk',o.g);k.style.backgroundImage='url("'+DESEN+'")';k.style.backgroundRepeat=RP[r];k.style.backgroundSize=SZ[s];k.style.backgroundPosition=PS[p];
+   o.cb.set('.zemin {\n  background-image: url(kulah.png);\n  background-repeat: '+RP[r]+';\n  background-size: '+SZ[s]+';\n  background-position: '+PS[p]+';\n}');
+   o.hb.innerHTML='<b>'+RP[r]+':</b> '+H[r]+(s===2?' <b>cover</b>: resim kutuyu tamamen kaplar.':s===3?' <b>contain</b>: resim kutuya bütünüyle sığar.':'')};
+  segBind(c,'.s1',i=>{r=i;draw()});segBind(c,'.s2',i=>{s=i;draw()});segBind(c,'.s3',i=>{p=i;draw()});draw();
+ },
+ ekli(b){
+  let S0=0,M=0;
+  const c=ctl('<label>Sayfayı kaydır: <input type="range" min="0" max="200" value="0" class="rs"> <b class="vs">0</b></label>'+segc(['scroll (varsayılan)','fixed'],0));b.appendChild(c);
+  const o=ikili(b,'<div class="ekv"><div class="eki"><div>🍨 Kartopu Dondurma</div><div>Antep fıstığı · 45 ₺</div><div>Çilek · 40 ₺</div><div>Limon · 40 ₺</div><div>Kakao · 45 ₺</div><div>Hikâyemiz: 1952</div><div>Sipariş: 0344 555 19 52</div></div></div>');
+  const draw=()=>{const v=$('.ekv',o.g);v.style.backgroundImage='url("'+DESEN+'")';$('.eki',o.g).style.transform='translateY('+(-S0)+'px)';v.style.backgroundPosition='0 '+(M?0:-S0)+'px';$('.vs',c).textContent=S0;
+   o.cb.set('body {\n  background-image: url(kulah.png);\n  background-attachment: '+(M?'fixed':'scroll')+';\n}');
+   o.hb.innerHTML=M?'<b>fixed:</b> desen ekrana çivili; yazılar kayıyor, desen yerinde duruyor.':'<b>scroll:</b> desen sayfaya yapışık; sayfayla birlikte kayıyor.'};
+  $('.rs',c).addEventListener('input',e=>{S0=+e.target.value;draw()});segBind(c,'.seg',i=>{M=i;draw()});draw();
+ },
+ zaman(b){
+  let P=0,Du=0.5,De=0.1,on=false;const PR=['width','background-color'];
+  const c=ctl(segc(PR,0)+'<label>duration: <input type="range" min="0" max="2" step="0.1" value="0.5" class="ru"> <b class="vu">0.5s</b></label><label>delay: <input type="range" min="0" max="1" step="0.1" value="0.1" class="rl"> <b class="vl">0.1s</b></label><label><input type="checkbox" class="ch"> 🖱️ Fare üstünde</label>');b.appendChild(c);
+  const o=ikili(b,'<div class="stg zsah"><div class="zbar">Sipariş ver</div><div><div class="ztl"><div class="zd"></div><div class="zu"></div><div class="zm"></div></div><div class="zeks"><span>0 s</span><span>1 s</span><span>2 s</span><span>3 s</span></div></div></div>','1.3fr 1fr');
+  const bar=$('.zbar',o.g),m=$('.zm',o.g);
+  const set=()=>{bar.style.transitionProperty=PR[P];bar.style.transitionDuration=Du+'s';bar.style.transitionDelay=De+'s';bar.classList.toggle('pw',P===0);bar.classList.toggle('pc',P===1)};
+  const draw=()=>{set();$('.vu',c).textContent=Du+'s';$('.vl',c).textContent=De+'s';
+   const zd=$('.zd',o.g),zu=$('.zu',o.g);zd.style.left='0';zd.style.width=(De/3*100)+'%';zd.textContent=De>=0.4?'bekle':'';zu.style.left=(De/3*100)+'%';zu.style.width=(Du/3*100)+'%';zu.textContent=Du>=0.4?'geçiş':'';
+   o.cb.set('.siparis {\n  transition-property: '+PR[P]+';\n  transition-duration: '+Du+'s;\n  transition-delay: '+De+'s;\n}\n.siparis:hover {\n  '+(P?'background-color: #6b3e26;':'width: 92%;')+'\n}');
+   o.hb.innerHTML='Fare gelince önce <b>'+De+' s</b> bekler, sonra <b>'+Du+' s</b> içinde '+(P?'renk koyulaşır':'genişler')+'.'+(Du===0?' Süre 0: geçiş yok, bir anda değişir.':'')};
+  const hover=v=>{on=v;$('.ch',c).checked=v;bar.classList.toggle('on',v);m.style.transition=v?'left '+(De+Du)+'s linear':'none';m.style.left=v?((De+Du)/3*100)+'%':'0'};
+  segBind(c,'.seg',i=>{P=i;draw()});$('.ru',c).addEventListener('input',e=>{Du=+e.target.value;draw()});$('.rl',c).addEventListener('input',e=>{De=+e.target.value;draw()});
+  $('.ch',c).addEventListener('change',e=>hover(e.target.checked));bar.addEventListener('mouseenter',()=>hover(true));bar.addEventListener('mouseleave',()=>hover(false));draw();
+ },
+ donus(b){
+  const c=ctl('<label><input type="checkbox" class="ch"> 🖱️ İkisinin de üstüne gel (işaretle / kaldır)</label>');b.appendChild(c);
+  const g=document.createElement('div');g.className='duo2';b.appendChild(g);
+  const K2=[['bad','Yalnız :hover\'da','dn-a','.dugme:hover {\n  width: 92%;\n  transition-property: width;\n  transition-duration: 1.2s;\n}'],['good','Normal durumda','dn-b','.dugme {\n  transition-property: width;\n  transition-duration: 1.2s;\n}\n.dugme:hover { width: 92%; }']];
+  K2.forEach(k=>{const col=document.createElement('div');col.className='col';col.innerHTML='<span class="lbl '+k[0]+'">'+(k[0]==='bad'?'✗ ':'✓ ')+k[1]+'</span>';const cb=codeBox('CSS');cb.set(k[3]);col.appendChild(cb.el);
+   col.insertAdjacentHTML('beforeend','<div class="stg dnst"><div class="dn '+k[2]+'">Sipariş ver</div></div>');g.appendChild(col)});
+  const hb=document.createElement('div');hb.className='hintbox';hb.innerHTML='Soldaki: fare çekilince <code>:hover</code> kuralı, geçiş satırlarıyla birlikte kalkar; düğme <b>bir anda</b> geri döner. Sağdaki: gidiş de dönüş de yumuşak. Kısa yazım: <code>transition: width 1.2s;</code>';b.appendChild(hb);
+  $('.ch',c).addEventListener('change',e=>$$('.dn',g).forEach(x=>x.classList.toggle('on',e.target.checked)));
+ },
+ aralik(b){
+  let L=1.2,LS=0,WS=0;
+  const c=ctl('<label>line-height: <input type="range" min="0.9" max="2.2" step="0.1" value="1.2" class="r1"> <b class="v1"></b></label><label>letter-spacing: <input type="range" min="0" max="0.3" step="0.02" value="0" class="r2"> <b class="v2"></b></label><label>word-spacing: <input type="range" min="0" max="1" step="0.1" value="0" class="r3"> <b class="v3"></b></label>');b.appendChild(c);
+  const o=ikili(b,'<div class="stg mak"><h3>Hikâyemiz</h3><p class="ap">Dedemiz dondurmayı keçi sütü ve salepten yaptı. Uzun kepçelerle dakikalarca dövülen dondurma uzar ama erimez. Bugün de aynı tarifle, aynı kepçelerle hazırlıyoruz.</p></div>','1.4fr 1fr');
+  const draw=()=>{const p=$('.ap',o.g);p.style.lineHeight=L;p.style.letterSpacing=LS+'em';p.style.wordSpacing=WS+'em';$('.v1',c).textContent=L.toFixed(1);$('.v2',c).textContent=LS.toFixed(2)+'em';$('.v3',c).textContent=WS.toFixed(1)+'em';
+   o.cb.set('p {\n  line-height: '+L.toFixed(1)+';\n  letter-spacing: '+LS.toFixed(2)+'em;\n  word-spacing: '+WS.toFixed(1)+'em;\n}');
+   o.hb.innerHTML=L<1.3?'<b>Satırlar sıkışık:</b> göz bir sonraki satırı zor buluyor. Gövde yazısında 1.5 civarı rahattır.':L>1.9?'<b>Satırlar çok açık:</b> paragraf dağılıyor.':'<b>Rahat okunuyor.</b> Birimsiz line-height yazı boyutunun katıdır (1.6 = 1,6 kat).'};
+  [['.r1',v=>L=v],['.r2',v=>LS=v],['.r3',v=>WS=v]].forEach(x=>$(x[0],c).addEventListener('input',e=>{x[1](+e.target.value);draw()}));draw();
+ },
+ donusum(b){
+  const TT=['none','uppercase','lowercase','capitalize'],TD=['none','underline','overline','line-through'];let t=1,d=3;
+  const HT=['olduğu gibi','hepsi büyük harf','hepsi küçük harf','her kelimenin baş harfi büyük'],HD=['çizgi yok (bağlantılarda alt çizgiyi kaldırır)','alt çizgi','üst çizgi','üstü çizili: eski fiyat için ideal'];
+  const c=ctl('<b>text-transform</b>'+segc(TT,1,'s1')+'<b>text-decoration</b>'+segc(TD,3,'s2'));b.appendChild(c);
+  const o=ikili(b,'<div class="stg mak" style="display:flex;flex-direction:column;justify-content:center;gap:2vh"><p class="dt1" style="font-size:1.5rem;font-weight:800;color:#be1e2d">kahramanmaraş usulü dövme dondurma</p><p style="font-size:1.3rem">Fıstıklı külah: <span class="dt2">60 ₺</span> <b>45 ₺</b></p><p style="font-size:.9rem;color:#6b5a4e">HTML\'de yazan: "kahramanmaraş usulü dövme dondurma"</p></div>');
+  const draw=()=>{$('.dt1',o.g).style.textTransform=TT[t];$('.dt2',o.g).style.textDecoration=TD[d];
+   o.cb.set('.slogan {\n  text-transform: '+TT[t]+';\n}\n.eski {\n  text-decoration: '+TD[d]+';\n}');o.hb.innerHTML='<b>'+TT[t]+':</b> '+HT[t]+'.<br><b>'+TD[d]+':</b> '+HD[d]+'.'};
+  segBind(c,'.s1',i=>{t=i;draw()});segBind(c,'.s2',i=>{d=i;draw()});draw();
+ },
+ golge(b){
+  let X=3,Y=3,B=4,C=0;const CL=['gray','gold','rgba(0, 0, 0, 0.4)'];
+  const c=ctl('<label>yatay: <input type="range" min="-8" max="8" value="3" class="rx"> <b class="vx"></b></label><label>dikey: <input type="range" min="-8" max="8" value="3" class="ry"> <b class="vy"></b></label><label>bulanıklık: <input type="range" min="0" max="12" value="4" class="rb"> <b class="vb"></b></label>'+segc(CL,0));b.appendChild(c);
+  const o=ikili(b,'<div class="stg" style="display:flex;align-items:center;justify-content:center;background:#fff8f0"><div class="gbas">Kartopu Dondurma</div></div>');
+  const draw=()=>{const v=X+'px '+Y+'px '+B+'px '+CL[C];$('.gbas',o.g).style.textShadow=v;$('.vx',c).textContent=X+'px';$('.vy',c).textContent=Y+'px';$('.vb',c).textContent=B+'px';
+   o.cb.set('h1 {\n  text-shadow: '+v+';\n}');o.hb.innerHTML='Sıra: <b>yatay</b> · <b>dikey</b> · <b>bulanıklık</b> · <b>renk</b>. Eksi değer gölgeyi sola / yukarı alır. Hafif gölge okunurluğu artırır, abartılı gölge bozar.'};
+  [['.rx',v=>X=v],['.ry',v=>Y=v],['.rb',v=>B=v]].forEach(x=>$(x[0],c).addEventListener('input',e=>{x[1](+e.target.value);draw()}));segBind(c,'.seg',i=>{C=i;draw()});draw();
+ },
+ kontrast(b){
+  const YZ=[['kakao','#6B3E26'],['beyaz','#FFFFFF'],['fıstık','#93C572'],['çilek','#FF6987']],ZM=[['limon','#FFF44F'],['fıstık','#93C572'],['kakao','#6B3E26'],['beyaz','#FFFFFF']];let y=0,z=0;
+  const c=ctl('<b>Yazı</b>'+segc(YZ.map(x=>x[0]),0,'s1')+'<b>Zemin</b>'+segc(ZM.map(x=>x[0]),0,'s2'));b.appendChild(c);
+  const o=ikili(b,'<div class="kort"><div class="kb">Antep fıstığı · Top 45 ₺</div><div class="kk">Bugün taze Antep fıstığıyla hazırlandı. Stoklar sınırlı.</div></div>','1.3fr 1fr');
+  const draw=()=>{const k=$('.kort',o.g),F=YZ[y][1],Z=ZM[z][1];k.style.color=F;k.style.background=Z;
+   const l1=lum(hexRgb(F)),l2=lum(hexRgb(Z)),r=(Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);
+   o.cb.set('.kart {\n  color: '+F+';\n  background-color: '+Z+';\n}');
+   o.hb.innerHTML='<span class="oran">Oran: '+r.toFixed(1)+' : 1</span><br>'+(r>=4.5?'<span class="ok2">✓ Gövde yazısı için uygun</span>':r>=3?'<span class="no2">✗ Gövde yazısı için zayıf</span> · <span class="ok2">✓ büyük başlık olur</span>':'<span class="no2">✗ Okunmuyor: rengi değiştir</span>')};
+  segBind(c,'.s1',i=>{y=i;draw()});segBind(c,'.s2',i=>{z=i;draw()});draw();
+ },
+ maket(b,s){
+  const M=MAKET[s.cfg];
+  const c=ctl('<div class="seg mk">'+M.rules.map((r,i)=>'<button data-i="'+i+'">'+esc(r[0])+'</button>').join('')+'</div>');b.appendChild(c);
+  const g=document.createElement('div');g.className='cr site';b.appendChild(g);
+  const mk=mkFrame(ckDoc('<style>'+M.css+'</style>',M.html),M.w,M.n,M.h);g.appendChild(mk.el);mk.fit();
+  const r=document.createElement('div');r.className='col';g.appendChild(r);
+  const p=mkPane('',{name:'Kural (CSS)',lang:'css'});r.appendChild(p.el);
+  const inf=document.createElement('div');inf.className='hintbox';r.appendChild(inf);
+  let cur=0;
+  const pick=i=>{cur=i;const ru=M.rules[i];p.set(ru[0].split(' / ')[0]+' {\n'+ru[1].split('\n').map(x=>'  '+x).join('\n')+'\n}');inf.innerHTML=ru[3];
+   $$('button',c).forEach((x,k)=>x.classList.toggle('on',k===i));mk.send({hv:ru[2],k:i})};
+  mk.ready=()=>pick(cur);
+  mk.extra=d=>{if(d.n!==undefined&&d.k===cur)inf.innerHTML=M.rules[cur][3]+' <b>('+d.n+' eleman)</b>'};
+  $$('button',c).forEach((x,i)=>x.onclick=()=>pick(i));pick(0);
+ }
+};
+
+
+
+/* ---------- slaytları oluştur ---------- */
+const stage=$('#stage');
+S.forEach((s,idx)=>{
+  const el=document.createElement('section');el.className='slide '+(s.t==='hero'?'hero':s.t==='sec'?'sec':s.t==='app'?'app':'')+(s.t==='csite'||s.t==='app'?' sitesl':'')+' t-'+s.t;
+  el.dataset.title=(s.h||'').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');el.dataset.mod=s.mod;
+  let h='<span class="mod">'+esc(s.mod)+'</span>';
+  if(s.t==='sec')h+='<div class="big">'+s.em+'</div>';
+  h+='<h2 class="h">'+s.h+'</h2>';
+  if(s.say)h+='<p class="say">'+s.say+'</p>';
+  if(s.bn)h+='<p class="bn">'+s.bn+'</p>';
+  el.innerHTML=h;
+  const body=document.createElement('div');body.className='body';
+  el.appendChild(body);if(s.t==='hero'||s.t==='sec')body.style.display='none';
+  s.el=el;s.body=body;s.built=false;
+  stage.appendChild(el);
+});
+const EKFILE='ek-uygulamalar.html';
+function buildSlide(s){
+  if(s.built)return;s.built=true;const b=s.body;
+  if(s.t==='cards'){b.innerHTML='<div class="cards" style="--n:'+Math.min(s.n,3)+'">'+s.items.map(i=>'<div class="card"><div class="em">'+i[0]+'</div><b>'+i[1]+'</b><span>'+i[2]+'</span></div>').join('')+'</div>'}
+  else if(s.t==='list'){b.innerHTML='<div class="list '+(s.cls||'')+'">'+s.items.map(i=>'<div class="it"><span class="em">'+i[0]+'</span><span>'+i[1]+'</span></div>').join('')+'</div>'}
+  else if(s.t==='html'){b.innerHTML=s.html}
+  else if(s.t==='cr'){
+    codeRes(b,s.code,{hl:s.hl,note:s.note,css:s.css||'raw',run:s.run,fs:s.fs||3,band:s.band,edit:s.edit,off:s.off});
+    if(s.try)b.insertAdjacentHTML('beforeend','<div class="try">🧪 <b>Dene:</b> '+s.try+'</div>');
+  }
+  else if(s.t==='quiz'){
+    b.innerHTML='<div class="qz n'+s.qs.length+'">'+s.qs.map((q,k)=>'<div class="qc" data-q="'+k+'"><div class="qq">'+q.q+'</div><div class="qo">'+q.o.map((o,j)=>'<button class="qb" data-j="'+j+'"><b>'+'ABCD'[j]+'</b> '+(/<code>/.test(o)?o:esc(o))+'</button>').join('')+'</div><div class="qa"></div></div>').join('')+'</div>';
+    b.addEventListener('click',e=>{const t=e.target.closest('.qb');if(!t)return;const c=t.closest('.qc'),q=s.qs[+c.dataset.q];
+      $$('.qb',c).forEach(x=>{x.classList.remove('okb','nob');if(+x.dataset.j===q.c)x.classList.add('okb')});
+      const ok=+t.dataset.j===q.c;if(!ok)t.classList.add('nob');
+      $('.qa',c).innerHTML=(ok?'✅ Doğru. ':'❌ Doğru cevap '+'ABCD'[q.c]+'. ')+q.a});
+  }
+  else if(s.t==='app'){
+    const a=APPS[s.app];
+    b.innerHTML='<div class="appbox"><div class="c1"><div class="c"><h3>🎯 Senaryo</h3><p>'+s.goal+'</p></div><div class="c"><h3>✅ Bitti sayılması için</h3><ul>'+a.olcut.slice(0,4).map(x=>'<li>'+x+'</li>').join('')+'<li>… tamamı ('+a.olcut.length+' madde) ek dosyada</li>'+'</ul></div></div><div class="c2"><div class="c knw"><h3>🧰 Kullanacakların · ⏱️ '+s.time+'</h3><div class="kn">'+s.know.map(k=>'<span><code>'+esc(k[0])+'</code> '+k[1]+'</span>').join('')+'</div></div><div class="appprev"></div></div></div><a class="appbtn" target="_blank" rel="noopener" href="'+EKFILE+'#uygulama-'+s.n+'">Ek uygulamalar dosyasında aç &rarr; '+s.n+'. sekme</a>';
+    const mk=mkFrame(ckDoc(a.css+(a.onizCss||''),a.govde),1000,'Hedef sayfa (küçük önizleme)');
+    mk.ready=()=>{};
+    $('.appprev',b).appendChild(mk.el);mk.fit();
+  }
+  else if(s.t==='ex'){
+    b.innerHTML='<div class="exl">'+s.items.map(x=>'<div class="exr"><span class="exg">'+x.g+'</span><div class="ext">'+x.t+'</div><details><summary>💡 İpucu</summary><div class="exh">'+x.h+'</div></details><details><summary>✅ Çözümü göster</summary><pre class="exs">'+esc(x.c)+'</pre></details></div>').join('')+'</div>';
+  }
+  else if(s.t==='cmp'){
+    const g=document.createElement('div');g.className='cr';b.appendChild(g);
+    [s.a,s.b].forEach(x=>{
+      const col=document.createElement('div');col.className='col';
+      col.innerHTML='<span class="lbl '+x.cls+'">'+(x.cls==='bad'?'✗ ':x.cls==='good'?'✓ ':'')+x.lbl+'</span>';
+      col.appendChild(mkPane(x.code,{name:'Kod'}).el);
+      if(s.run!==false){const r=mkRes(x.code,{css:x.css||s.css||'raw',fs:4});col.appendChild(r.el)}
+      g.appendChild(col);
+    });
+  }
+  else if(s.t==='csite')buildCSite(b,s);
+  else if(s.t==='demo'){DEMOS[s.build](b,s)}
+}
+
+/* ---------- gezinme ---------- */
+
+/* ---------- gezinme ---------- */
+let cur=0;
+const KEY='web-u4s5-son-slayt-v1';
+function buildMenu(){
+  const m=$('#menu');m.innerHTML='';let last='';
+  S.forEach((s,i)=>{if(s.mod!==last){last=s.mod;m.insertAdjacentHTML('beforeend','<div class="mh">'+esc(last)+'</div>')}
+    const b=document.createElement('button');b.className='mi'+(i===cur?' cur':'');b.innerHTML='<span class="n">'+(i+1)+'</span><span>'+esc(S[i].el.dataset.title)+'</span>';
+    b.onclick=()=>{go(i);m.classList.remove('open')};m.appendChild(b)});
+}
+function go(i){
+  i=Math.max(0,Math.min(S.length-1,i));
+  clearTimers();
+  S.forEach((s,k)=>{s.el.classList.toggle('active',k===i);s.el.classList.toggle('past',k<i)});
+  cur=i;buildSlide(S[i]);if(S[i+1])setTimeout(()=>buildSlide(S[i+1]),400);
+  $('#counter').textContent=(i+1)+' / '+S.length;
+  $('#prog').style.width=((i+1)/S.length*100)+'%';
+  $('#prev').disabled=i===0;$('#next').disabled=i===S.length-1;
+  document.title='U4 S5 · '+S[i].el.dataset.title;
+  try{localStorage.setItem(KEY,String(i))}catch(e){}
+  $$('.mi').forEach((x,k)=>x.classList.toggle('cur',k===i));
+}
+$('#next').onclick=()=>go(cur+1);$('#prev').onclick=()=>go(cur-1);
+$('#bMenu').onclick=()=>$('#menu').classList.toggle('open');
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea,select'))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ')go(cur+1);
+  else if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(S.length-1);
+  else if(e.key==='m'||e.key==='M')$('#bMenu').click();
+  else if(e.key==='t'||e.key==='T')$('#bTheme').click();
+  else if(e.key==='Escape')$('#menu').classList.remove('open');
+});
+let tx=null;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;
+  if(e.target.closest('textarea,input,iframe,pre,.mediabox,.tree,.drawer,.mockwrap'))return;if(Math.abs(dx)>70)go(cur+(dx<0?1:-1))},{passive:true});
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('web-tema',t)}catch(e){}}
+let th=null;try{th=localStorage.getItem('web-tema')}catch(e){}
+if(!th)th=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+setTheme(th);
+$('#bTheme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+buildMenu();
+let start=0;try{start=parseInt(localStorage.getItem(KEY)||'0',10)||0}catch(e){}
+go(start);
+window.__S=S;
+
+</script>
+</body>
+</html>

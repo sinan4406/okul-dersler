@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U4 S7 · Bootstrap: Bağlantı, Konteyner ve Grid</title>
+<style>
+:root{
+  --bg:#f4f5ff;--panel:#ffffff;--panel2:#eceefb;--text:#0e1230;--muted:#434a6d;--line:#c9cfea;
+  --accent:#5b36f2;--accent2:#00a3c4;--pink:#e8337f;--ok:#0b8a45;--bad:#d63a3f;--warn:#c76a00;
+  --grad:linear-gradient(135deg,#5b36f2 0%,#9a3cf0 55%,#f0407f 100%);
+  --code-bg:#ffffff;--c-tag:#c2185b;--c-attr:#1550d0;--c-str:#0a7a3e;--c-com:#6b7390;--c-css:#a35a00;--c-text:#0e1230;
+}
+:root[data-theme="dark"]{
+  --bg:#090c1c;--panel:#141935;--panel2:#1d2348;--text:#ffffff;--muted:#c3c9ea;--line:#38417a;
+  --accent:#a592ff;--accent2:#3cd8f5;--pink:#ff7ab0;--ok:#55e08f;--bad:#ff8085;--warn:#ffc04d;
+  --grad:linear-gradient(135deg,#7a5cff 0%,#b05cff 55%,#ff6fae 100%);
+  --code-bg:#0e1229;--c-tag:#ff86bd;--c-attr:#86bcff;--c-str:#7ef0a8;--c-com:#8c96bb;--c-css:#ffbf66;--c-text:#ffffff;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(16px,min(1.6vw,2.9vh),36px)}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:"Inter","Segoe UI Variable","Segoe UI",system-ui,Arial,sans-serif;line-height:1.35}
+button{font:inherit;color:inherit;cursor:pointer}
+code,pre,textarea{font-family:"JetBrains Mono","Cascadia Code",ui-monospace,Consolas,monospace}
+
+#prog{position:fixed;top:0;left:0;height:.6vh;min-height:5px;background:var(--grad);width:0;z-index:50;transition:width .4s}
+#stage{position:fixed;inset:0 0 9vh 0}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;gap:1.3vh;padding:2.4vh 3vw 1vh;opacity:0;visibility:hidden;transform:translateX(5vw);transition:opacity .4s,transform .4s cubic-bezier(.2,.8,.2,1),visibility .4s;overflow:hidden}
+.slide.active{opacity:1;visibility:visible;transform:none}
+.slide.past{transform:translateX(-5vw)}
+@media(max-aspect-ratio:1/1){.slide{overflow-y:auto}}
+.mod{align-self:flex-start;font-size:.55rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);padding:.15em .8em;border-radius:99px}
+.h{font-size:1.75rem;font-weight:800;line-height:1.12;letter-spacing:-.01em;margin:0}
+.say{font-size:1.05rem;margin:0;font-weight:500}
+.bn{font-size:.95rem;margin:0;color:var(--muted)}
+.bn b{color:var(--pink)}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:1.4vh}
+.grad-t{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* kapak / bölüm */
+.slide.hero,.slide.sec{background:var(--grad);color:#fff;justify-content:center;align-items:flex-start;padding:6vh 6vw;gap:2.5vh}
+.slide.hero .h,.slide.sec .h{font-size:2.6rem;color:#fff}
+.slide.hero .say,.slide.sec .say{font-size:1.3rem;color:#ffffffe6}
+.slide.sec .big{font-size:5rem;line-height:1}
+.slide.hero .mod,.slide.sec .mod{background:#ffffff30;color:#fff}
+
+/* kod + sonuç */
+.cr{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+.cr.one{grid-template-columns:1fr}.cr.one .pane pre{font-size:1.1rem}
+@media(max-aspect-ratio:1/1){.cr{grid-template-columns:1fr}.slide{overflow-y:auto}.cr{flex:none}.pane{min-height:35vh}}
+.col{display:flex;flex-direction:column;gap:1vh;min-height:0;min-width:0}
+.pane{display:flex;flex-direction:column;min-height:0;min-width:0;border:2px solid var(--line);border-radius:1rem;overflow:hidden;background:var(--code-bg);flex:1}
+.pane.code{flex:none;max-height:100%}
+.col .pane.code{flex:0 1 auto}
+.pane-h{display:flex;justify-content:space-between;align-items:center;font-size:.5rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);background:var(--panel2);padding:.25em .9em;border-bottom:2px solid var(--line)}
+.pane pre{margin:0;padding:.5em .8em;font-size:.82rem;line-height:1.5;color:var(--c-text);overflow:auto;white-space:pre;flex:1;min-height:0}
+.pane iframe{border:0;width:100%;flex:1;min-height:0;background:#fff}
+.pane textarea{flex:1;min-height:0;border:0;outline:0;resize:none;padding:.5em .8em;font-size:.82rem;line-height:1.5;background:var(--code-bg);color:var(--c-text)}
+.cp{border:2px solid var(--line);background:var(--panel);border-radius:.5em;padding:0 .6em;font-size:.5rem;text-transform:none;letter-spacing:0}
+.cp.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.t-tag{color:var(--c-tag);font-weight:800}.t-attr{color:var(--c-attr);font-weight:600}.t-str{color:var(--c-str);font-weight:600}.t-com{color:var(--c-com);font-style:italic}.t-pun{color:var(--c-com)}.t-cssp{color:var(--c-css)}
+.reg{background:rgba(245,158,11,.22);border-left:.25em solid #f59e0b;margin-left:-.8em;padding-left:.55em}
+.hot{background:#ffd43b;color:#14142b!important;border-radius:.2em;box-shadow:0 0 0 .1em #ffd43b;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 .22em #ffd43b66}}
+.balloon{align-self:flex-start;position:relative;background:#ffd43b;color:#14142b;border-radius:1rem;padding:.3em 1em;font-size:.95rem;font-weight:800;margin-top:.5em}
+.balloon::before{content:"";position:absolute;top:-.4em;left:1.4em;border:.45em solid transparent;border-top:0;border-bottom:.45em solid #ffd43b}
+.lbl{font-size:.8rem;font-weight:800;padding:.1em .8em;border-radius:99px;align-self:flex-start}
+.lbl.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.lbl.neu{background:var(--panel2);color:var(--accent)}
+.lbl.good{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+
+/* kontroller */
+.ctrls{display:flex;flex-wrap:wrap;gap:1vh 1.6vw;align-items:center;font-size:.8rem}
+.ctrls label{display:inline-flex;align-items:center;gap:.4em}
+.ctrls input[type=checkbox]{width:1em;height:1em;accent-color:var(--accent)}
+.ctrls input[type=range]{accent-color:var(--accent);width:10em}
+.ctrls input[type=text],.ctrls select{font-size:.75rem;padding:.1em .5em;border:2px solid var(--line);border-radius:.5em;background:var(--panel);color:var(--text)}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:.8em;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:.2em .9em;border-right:2px solid var(--line);font-size:.8rem}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--grad);color:#fff;font-weight:800}
+.pane-h .seg button{font-size:.55rem;padding:0 .7em;text-transform:none;letter-spacing:0}
+.btn{border:2px solid var(--line);background:var(--panel);border-radius:.8em;padding:.2em .9em;font-size:.8rem}
+.btn.pri{background:var(--grad);color:#fff;border:0;font-weight:800}
+
+/* fikir / liste / seçim kartları */
+.cards{flex:1;min-height:0;display:grid;gap:2vw;grid-template-columns:repeat(var(--n,3),1fr);align-items:stretch}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:1.2rem;padding:1.5vh 1.4vw;display:flex;flex-direction:column;justify-content:center;gap:.6vh;text-align:center}
+.card .em{font-size:5rem;line-height:1}
+.card b{font-size:1.5rem}
+.card span{font-size:1.1rem;color:var(--muted)}
+.card code{font-size:1.5rem;color:var(--c-tag);font-weight:800}
+.list{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2vh}
+.list .it{display:flex;align-items:center;gap:1.2vw;font-size:1.15rem;font-weight:600;background:var(--panel);border:2px solid var(--line);border-radius:1.2rem;padding:1.2vh 1.5vw}
+.list .it .em{font-size:2rem}
+.list.bad .it{border-left:.5rem solid var(--bad)}.list.good .it{border-left:.5rem solid var(--ok)}
+code.i{background:var(--panel2);padding:0 .3em;border-radius:.3em;border:1px solid var(--line);color:var(--c-tag);font-weight:700}
+
+/* sayfa haritası */
+.pmap{flex:1;min-height:0;display:grid;gap:.6vh;grid-template-columns:1fr 14vw;grid-template-rows:auto auto 1fr auto;grid-template-areas:"hd hd" "nv nv" "mn sd" "ft ft";padding:.8vh;background:var(--panel2);border-radius:1rem;border:2px solid var(--line)}
+.pmap .z{border:3px dashed var(--line);border-radius:.8rem;padding:.3em .8em;font-weight:800;font-size:.9rem;opacity:.15;transform:scale(.96);transition:all .5s;display:flex;align-items:center}
+.pmap .z.show{opacity:1;transform:none;border-style:solid}
+.z-hd{grid-area:hd;background:#ffe3d6;color:#7c2d12}.z-nv{grid-area:nv;background:#dbe9ff;color:#1e3a8a}.z-mn{grid-area:mn;background:#d9f5de;color:#14532d;flex-wrap:wrap;gap:.5em}.z-sd{grid-area:sd;background:#fff1bd;color:#713f12}.z-ft{grid-area:ft;background:#e7d8ff;color:#4c1d95}
+.pmap.soup .z{background:var(--panel);color:var(--text);border-color:var(--muted)}
+.pmap .z.hl{outline:4px solid var(--accent)}
+.mn-in{display:flex;gap:.5em;width:100%}
+.mn-in span{flex:1;border:3px dashed #2f855a;border-radius:.6rem;padding:0 .5em;font-size:.8rem;background:#ffffffaa;color:#14532d;opacity:.15;transition:opacity .5s}
+.pmap.soup .mn-in span{background:var(--panel);color:var(--text);border-color:var(--muted)}
+
+.tree{font-family:ui-monospace,Consolas,monospace;font-size:.8rem;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:1vh 1vw;overflow:auto;min-height:0}
+.tree div{padding:.05em .5em;border-radius:.4em;white-space:nowrap}
+.tree .f{cursor:pointer}.tree .f:hover{background:var(--panel2)}
+.tree .from{background:#ffd2bd;color:#7c2d12;font-weight:800}.tree .to{background:#bfeccf;color:#14532d;font-weight:800}
+.pathout{font-size:.9rem;padding:.5em .8em;background:var(--code-bg);border:2px solid var(--line);border-radius:1rem;overflow:auto}
+.bars{display:grid;gap:.8vh;font-size:.7rem}
+.bars .row{display:flex;align-items:center;gap:.6em}
+.bars .lab{width:11em;flex:none}
+.bars .bg{flex:1;height:.9em;background:var(--panel2);border-radius:.5em;overflow:hidden;border:1px solid var(--line)}
+.bars .fill{display:block;height:100%;background:var(--muted)}
+.bars .row.pick .fill{background:var(--ok)}.bars .row.pick .lab{font-weight:800;color:var(--ok)}
+.vp{border:3px solid var(--muted);border-radius:1rem;background:var(--panel2);padding:.4em;text-align:center;font-weight:800;font-size:.75rem;transition:width .15s;max-width:100%}
+.mediabox{flex:1;display:grid;place-items:center;background:var(--panel2);text-align:center;padding:.5em;min-height:0}
+.mediabox video,.mediabox audio{max-width:100%;max-height:100%;border-radius:.6em}
+.hintw{font-size:.6rem;color:var(--warn);font-weight:700}
+
+/* uygulama ara slaytları */
+.slide.app{background:linear-gradient(135deg,#0f766e 0%,#0891b2 55%,#2563eb 100%);color:#fff;border-top:.6vh dashed #fde047}
+.slide.app .h{color:#fff}.slide.app .mod{background:#ffffff30;color:#fff}
+.slide.app .body{flex:1;justify-content:center}
+.appbox{display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+@media(max-aspect-ratio:1/1){.appbox{grid-template-columns:1fr}}
+.appbox .c{background:#ffffff1f;border:2px solid #ffffff66;border-radius:1rem;padding:1.2vh 1.2vw;font-size:.95rem}
+.appbox h3{margin:0 0 .3em;font-size:1rem;color:#fde047}.appbox p{margin:0 0 .6em}.appbox ul{margin:0;padding-left:1.2em}.appbox code{color:#fff;font-weight:800}
+.appbtn{align-self:flex-start;background:#fde047;color:#14142b;font-weight:800;font-size:1.05rem;padding:.4em 1.4em;border-radius:1rem;text-decoration:none}
+/* alt çubuk */
+#bottom{position:fixed;inset:auto 0 0 0;height:9vh;display:flex;align-items:center;justify-content:space-between;gap:1vw;padding:0 2vw;background:var(--panel);border-top:2px solid var(--line);z-index:40}
+.nbtn{background:var(--grad);color:#fff;border:0;border-radius:1rem;padding:.25em 1.6em;font-weight:800;font-size:1rem;min-width:7em;height:75%}
+.nbtn:disabled{opacity:.3}
+.sbtn{border:2px solid var(--line);background:var(--panel2);border-radius:1rem;padding:.25em .8em;font-size:.85rem;height:75%}
+#counter{font-size:.9rem;font-weight:700;color:var(--muted);min-width:5em;text-align:center}
+.mid{display:flex;align-items:center;gap:1vw;flex:1;justify-content:center}
+.drawer{position:fixed;top:0;bottom:9vh;left:0;width:min(30rem,92vw);background:var(--panel);border-right:2px solid var(--line);z-index:60;overflow:auto;padding:1vh 1vw;transform:translateX(-105%);transition:transform .3s}
+.drawer.open{transform:none}
+.mi{display:flex;gap:.6em;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:.25em .3em;font-size:.65rem}
+.mi:hover{background:var(--panel2)}.mi.cur{background:var(--panel2);font-weight:800;color:var(--accent)}
+.mi .n{width:2em;color:var(--muted)}
+.mh{font-size:.55rem;font-weight:800;text-transform:uppercase;color:var(--muted);margin:.8em 0 .1em}
+@media(prefers-reduced-motion:reduce){.slide{transition:none}.hot{animation:none}}
+
+.try{flex:none;background:color-mix(in srgb,var(--warn) 16%,var(--panel));border:2px solid var(--warn);border-radius:1rem;padding:.35em 1em;font-size:.85rem}
+.flow{flex:1;min-height:0;position:relative;display:flex;justify-content:space-between;align-items:stretch;padding:1.5vh 2vw;background:var(--panel2);border:2px solid var(--line);border-radius:1rem}
+.fbox{width:34%;background:var(--panel);border:3px solid var(--line);border-radius:1rem;padding:.5em .8em;transition:border-color .4s,box-shadow .4s;overflow:auto}
+.fbox.act{border-color:var(--accent);box-shadow:0 0 0 .25em color-mix(in srgb,var(--accent) 25%,transparent)}
+.fbox h4{margin:0 0 .3em;font-size:.8rem;color:var(--accent)}
+.fbox .fl,.fbox .fr{font-size:.85rem}
+.fpk{position:absolute;top:50%;left:18%;transform:translate(-50%,-50%);background:#ffd43b;color:#14142b;border-radius:.8rem;padding:.25em .8em;font-weight:800;font-size:.8rem;transition:left 1s ease,opacity .4s;white-space:nowrap;box-shadow:0 3px 10px #0004;z-index:2}
+.fcap{flex:none;font-size:1rem;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em 1em}
+.addr{font-family:ui-monospace,Consolas,monospace;font-size:.85rem;padding:.5em .8em;overflow:auto;word-break:break-all}
+.addr mark{background:#ffd43b;color:#14142b;border-radius:.2em;padding:0 .2em}
+.why{font-size:.85rem;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em .9em}
+.hintbox{flex:none;font-size:.9rem;background:var(--panel);border:2px solid var(--accent);border-radius:1rem;padding:.3em 1em}
+
+/* ek bileşenler */
+:root{--u:.055rem}
+.bxd{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto;padding:1vh;background:var(--panel2)}
+.ly{transition:background .5s,border-color .5s,padding .3s,border-width .3s;box-sizing:content-box}
+.ly-m{background:#f9cc9d}
+.ly-b{background:#fddc69;border-style:solid;border-color:#c79100}
+.ly-p{background:#c1e1a6}
+.ly-c{background:#8ec5f0;color:#0b3a66;display:grid;place-items:center;font-size:.7rem;font-weight:800;text-align:center;transition:width .3s,height .3s,background .5s}
+.ly.off{background:transparent!important;border-color:transparent!important}
+.ly-c.off{color:transparent}
+.legend{font-size:.8rem;display:grid;gap:.3em;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em .9em}
+.legend i{display:inline-block;width:1.1em;height:.8em;border-radius:.2em;vertical-align:middle;border:1px solid #0003}
+.legend .tot{border-top:1px solid var(--line);padding-top:.3em}
+.anat{font-family:ui-monospace,Consolas,monospace;font-size:1.7rem;line-height:1.6;background:var(--code-bg);border:2px solid var(--line);border-radius:1rem;padding:.6em .9em}
+.ap{cursor:pointer;border-radius:.2em;padding:0 .05em;border-bottom:3px dotted var(--muted)}
+.ap:hover{background:var(--panel2)}.ap.on{background:#ffd43b;color:#14142b;border-bottom-color:transparent}
+.sbox{flex:1;min-height:0;overflow:auto;background:#fff;color:#14183a;font-family:system-ui,Arial,sans-serif;font-size:.8rem;padding:.4em .6em}
+.sbox h1{font-size:1.3rem;margin:.2em 0}.sbox nav a{margin-right:.8em}.sbox p,.sbox ul{margin:.3em 0}
+.rules{display:grid;gap:.4em;padding:.6em .8em;background:var(--panel)}
+.ru{display:flex;align-items:center;gap:.5em;padding:.25em .5em;border:2px solid var(--line);border-radius:.7em;font-size:.8rem}
+.ru small{color:var(--muted);margin-left:auto}.ru .win{display:none;background:var(--ok);color:#fff;border-radius:.5em;padding:0 .5em;font-weight:800;font-size:.65rem}
+.ru.w{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--panel))}.ru.w .win{display:inline}
+.bsb{flex:1;display:flex;flex-direction:column;justify-content:center;gap:.5em;padding:.5em .8em;background:var(--panel2);overflow:auto}
+.rul{height:calc(10 * var(--u));background:gray;border-radius:.2em;min-height:6px}
+.bxx{background:lightblue;color:#0b2a4a;font-weight:800;text-align:left}
+.bsr{font-weight:600;text-transform:none;letter-spacing:0}
+.pane textarea{resize:vertical}
+.chgmsg{flex:1;text-align:center;color:#0b8a45;font-weight:800;text-transform:none;letter-spacing:0;font-size:.5rem;padding:0 .5em}
+.chgmsg.rem{color:#d63a3f}
+.chgl{background:rgba(16,185,129,.22);border-left:.25em solid #10b981;margin-left:-.8em;padding-left:.55em;animation:chgfl 1.6s ease-out}
+@keyframes chgfl{0%{background:rgba(16,185,129,.7)}100%{background:rgba(16,185,129,.22)}}
+
+.plus{display:inline-block;font-size:.85em;font-weight:800;background:color-mix(in srgb,var(--accent2) 22%,transparent);border:1px solid var(--accent2);border-radius:99px;padding:0 .6em;margin-right:.3em}
+.rl{display:block;margin-left:-.8em;padding-left:.55em;border-left:.25em solid transparent;white-space:pre;cursor:default}
+.rl.on{background:rgba(245,158,11,.22);border-left-color:#f59e0b}
+.rl.hv{background:rgba(37,99,235,.22);border-left-color:#2563eb}
+.tree .f.tr-sel{background:#bfdbfe;color:#14142b;font-weight:800}
+.tree .f.tr-par{background:#fed7aa;color:#14142b}
+.tree .f.tr-ch{background:#bbf7d0;color:#14142b}
+.tree .f.tr-gc{background:#dcfce7;color:#14142b}
+.tree .f.tr-sib{background:#e9d5ff;color:#14142b}
+.tree .f.tr-m{outline:3px solid #f59e0b;outline-offset:-2px}
+.exl{flex:1;min-height:0;display:grid;gap:1.2vh;overflow:auto;align-content:start}
+.exr{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em 1em;font-size:.85rem}
+.exg{font-weight:800;color:var(--accent)}
+.ext{margin:.2em 0}
+.exr details{margin:.2em 0}.exr summary{cursor:pointer;font-weight:700}
+.exh{padding:.3em .8em;background:var(--panel2);border-radius:.5em}
+.exs{margin:.3em 0;padding:.5em .8em;background:var(--code-bg);border:2px solid var(--line);border-radius:.6em;font-size:.75rem;overflow:auto;color:var(--c-text)}
+.slide.app .appbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.4vw;flex:1;min-height:0;overflow:hidden}
+.slide.app .appbox .c1,.slide.app .appbox .c2{display:flex;flex-direction:column;gap:1vh;min-height:0;min-width:0}
+.slide.app .appbox .c{font-size:.72rem;line-height:1.3;padding:.7vh .9vw;overflow:auto;min-height:0}
+.slide.app .appbox .c1 .c:last-child{flex:1}
+.slide.app .appbox h3{font-size:.8rem}.slide.app .appbox p{margin:0 0 .3em}.slide.app .appbox li{margin:.1em 0}
+.appprev{flex:1;min-height:0;display:flex}
+.appprev .pane{flex:1;color:var(--text)}.appprev .pane-h{color:#14183a}
+.slide.app .h{font-size:1.35rem}
+@media(max-aspect-ratio:1/1){.slide.app .appbox{grid-template-columns:1fr;overflow:visible}.appprev{min-height:40vh}.slide.app .appbox .c{overflow:visible}}
+
+/* C2: gerçek sayfa maketleri */
+.usebar{font-size:.8rem;background:color-mix(in srgb,#f59e0b 16%,transparent);border-left:.3em solid #f59e0b;padding:.25em .8em;border-radius:.5em}
+.infobar{font-size:.75rem;color:var(--muted);min-height:1.4em}
+.infobar b{color:var(--accent)}
+.cr.site{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.cr.site .pane{min-height:0;max-height:100%}
+.mockwrap{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-start;overflow:auto;background:#eef0f7}
+.mockbox{position:relative;flex:none}
+.mockbox iframe{position:absolute;left:0;top:0;transform-origin:0 0;background:#fff;flex:none;border:0}
+.sl{display:block;margin-left:-.8em;padding-left:.55em;border-left:.25em solid transparent;cursor:default}
+.sl.on{background:rgba(245,158,11,.22);border-left-color:#f59e0b}
+.sl.hv{background:rgba(37,99,235,.22);border-left-color:#2563eb}
+.mx{border-collapse:collapse;font-size:.7rem;width:100%}
+.mx th,.mx td{border:1px solid var(--line);padding:.2em .5em;text-align:center}
+.mx th{background:var(--panel2)}.mx td:first-child{text-align:left;font-family:ui-monospace,Consolas,monospace;font-weight:800;color:var(--c-tag)}
+.mx td.y{background:color-mix(in srgb,var(--ok) 22%,transparent);font-weight:800}
+.mx td.z{color:var(--bad);font-weight:800}
+.tblwrap{flex:1;min-height:0;overflow:auto;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:1vh 1vw}
+.fnote{font-size:.7rem;color:var(--muted)}
+@media(max-aspect-ratio:1/1){.cr.site{grid-template-columns:minmax(0,1fr);flex:none}.mockwrap{min-height:45vh}.ctrls .seg{flex-wrap:wrap}.slide .body,.usebar,.infobar{min-width:0;max-width:100%}.ctrls{max-width:100%}}
+@media(min-aspect-ratio:1/1){.cr.site{grid-template-columns:minmax(0,2.3fr) minmax(0,1fr)}.cr.site.vm,.cr.site.vk{grid-template-columns:minmax(0,1fr)}}
+.slide.sitesl{gap:.8vh}.slide.sitesl .h{font-size:1.35rem}.slide.sitesl .say{font-size:.72rem;line-height:1.3}
+.usebar{font-size:.72rem}.infobar{font-size:.68rem}.cr.site .pane pre{font-size:.62rem}.slide.sitesl .ctrls{font-size:.7rem}.slide.sitesl .seg button{font-size:.7rem}
+.pane pre,.pane textarea{font-size:.8rem}
+.cr.one .pane pre{font-size:.9rem}
+.defbox{flex:1;display:flex;flex-direction:column;justify-content:center;gap:3vh}
+.defbig{font-size:1.45rem;font-weight:600;background:var(--panel);border:2px solid var(--line);border-left:.5rem solid var(--accent);border-radius:1rem;padding:.6em 1em}
+.defrow{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5vw}
+.defrow>div{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.5em .8em;font-size:1.05rem;font-weight:700}
+.dk{display:block;font-size:.75rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.defnote{font-size:.95rem;color:var(--muted)}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:.95rem;background:var(--panel);border:2px solid var(--line);border-radius:1rem;overflow:hidden;margin:auto 0}
+.tbl th,.tbl td{padding:.45em .7em;border-bottom:2px solid var(--line);text-align:left;vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl th{background:var(--panel2);color:var(--accent);font-size:1rem}
+.tbl td:first-child{font-weight:800;color:var(--muted);white-space:nowrap}
+.tbl code{color:var(--c-tag);font-weight:700}
+.okb{background:color-mix(in srgb,var(--ok) 25%,var(--panel))!important;border-color:var(--ok)!important}
+.nob{background:color-mix(in srgb,var(--bad) 22%,var(--panel))!important;border-color:var(--bad)!important}
+.qz{flex:1;display:grid;gap:2vh;align-content:center}
+.qc{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.6em 1em;display:flex;flex-direction:column;gap:.6vh}
+.qq{font-size:1.05rem;font-weight:700}
+.qo{display:grid;grid-template-columns:1fr 1fr;gap:.6vh 1vw}
+.qb{text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:.7em;padding:.25em .7em;font-size:.88rem}
+.qb b{color:var(--accent);margin-right:.3em}
+.qa{font-size:.88rem;min-height:1.3em;color:var(--muted)}
+.qz.n1 .qq{font-size:1.25rem}.qz.n1 .qb{font-size:1.05rem;padding:.6em .9em}.qz.n1 .qa{font-size:1rem}
+.ozet{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.5vw;align-items:stretch}
+.oz{background:var(--panel);border:2px solid var(--line);border-top:.5rem solid var(--accent);border-radius:1rem;padding:.7em .9em;display:flex;flex-direction:column;gap:.6em;font-size:.95rem;justify-content:center}
+.oz h4{margin:0;font-size:1.15rem;color:var(--accent)}
+.oz code{color:var(--c-tag);font-weight:800}
+.oz.o2{border-top-color:var(--accent2)}.oz.o3{border-top-color:var(--pink)}
+.sozluk{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vh 1.2vw;align-content:center}
+.sozluk>div{background:var(--panel);border:2px solid var(--line);border-radius:.8rem;padding:.35em .7em;font-size:.82rem;color:var(--muted)}
+.sozluk b{display:block;font-size:.95rem;color:var(--text)}
+.kapanis{flex:1;display:grid;grid-template-columns:1fr 1.3fr;gap:2vw;align-items:center}
+.kc{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.8em 1em;display:flex;flex-direction:column;gap:.6em;font-size:.95rem}
+.kc h4{margin:0;font-size:1.15rem;color:var(--accent)}
+.kc.nx{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
+.kc code{color:var(--c-tag);font-weight:700}
+.slide.app .appbox .c{font-size:.74rem}
+.slide.app .kn{display:flex;flex-wrap:wrap;gap:.4em}
+.slide.app .kn span{background:#ffffff26;border-radius:.5em;padding:.1em .5em}
+.slide.app .appbox .c2 .knw{flex:none}
+.slide.app .appbtn{font-size:.9rem}
+.exr{font-size:.9rem}.exs{font-size:.8rem}
+.list .it{font-size:1.05rem}
+.pane-h,.cp{font-size:.62rem}
+.pane-h .seg button{font-size:.62rem}
+.mockwrap{align-items:center}
+
+.slide.app .appbox .c{font-size:.84rem}.slide.app .appbox h3{font-size:.9rem}
+/* ===== U4 S7 · konuya özel ===== */
+.defbig code,.defnote code,.defrow code{color:var(--c-tag);font-weight:800}
+.cr .pane pre{font-size:.8rem}
+.duo{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+.duo>.col{min-height:0;gap:.8vh}
+.tri{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:1.4vw}
+.tri .pane pre{font-size:.72rem}
+.adno{font-size:.8rem;font-weight:800;color:var(--muted)}
+.col .pane.code pre{flex:none}
+.pane-h b{color:var(--accent)}
+.cr.gen{grid-template-columns:1.55fr 1fr}
+.hintbox.nb{border-color:var(--line)}
+.hintbox code,.try code{color:var(--c-tag);font-weight:800}
+/* tarayıcı penceresi (ölçekli iframe) */
+.ekr{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--panel2);border:2px solid var(--line);border-radius:1rem;padding:.5vh .5vw .6vh}
+.ekr-bar{flex:none;display:flex;justify-content:space-between;gap:1em;font-size:.65rem;font-weight:800;color:var(--muted);padding:0 .4em .4vh}
+.ekr-bar b{color:var(--accent)}
+.ekr-in{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-start}
+.ekr-box{position:relative;flex:none;background:#fff;border:3px solid #1f2937;border-radius:.5rem;overflow:hidden}
+.ekr-box iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fff}
+.fl1{flex:1;min-height:0}
+.fl1 code.i{align-self:flex-start;font-size:.75rem}
+/* benzetme */
+.benz{flex:1;display:grid;grid-template-columns:1fr auto 1fr;gap:1.5vw;align-items:center}
+.benz .bk{background:var(--panel);border:2px solid var(--line);border-radius:1.2rem;padding:1em 1.2em;display:flex;flex-direction:column;gap:1.4vh}
+.benz h4{margin:0;font-size:1.25rem;color:var(--accent)}
+.benz .sr{display:flex;align-items:center;gap:.6em;font-size:1rem;font-weight:600}
+.benz .sr i{font-style:normal;background:var(--panel2);border-radius:.5em;padding:.15em .6em}
+.benz .ok{font-size:3rem}
+.benznot{flex:none;font-size:1rem;font-weight:700;text-align:center}
+/* özellikler */
+.ozl{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:1.2vw;align-items:stretch}
+.ozl>div{background:var(--panel);border:2px solid var(--line);border-top:.45rem solid var(--accent);border-radius:1rem;padding:.7em .8em;display:flex;flex-direction:column;gap:1.2vh;justify-content:center}
+.ozl>div:nth-child(2){border-top-color:var(--accent2)}.ozl>div:nth-child(3){border-top-color:var(--pink)}.ozl>div:nth-child(4){border-top-color:var(--ok)}
+.ozl b{font-size:1.2rem}.ozl span{font-size:.88rem;color:var(--muted);background:var(--panel2);border-radius:.6em;padding:.3em .5em}
+/* sınıfın arkası */
+.cls{cursor:pointer;border-bottom:3px dotted var(--accent);border-radius:.2em}
+.cls.on{background:#ffd43b;color:#14142b!important;border-bottom-color:transparent}
+/* üç küçük açıklama kartı */
+.ucl{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vw}
+.ucl>div{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em .8em;display:flex;flex-direction:column;gap:.3vh}
+.ucl b{font-size:.9rem;color:var(--accent)}.ucl span{font-size:.85rem}
+/* CDN */
+.cdn{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.25fr;gap:2vw;align-items:center}
+.cdn-m{position:relative;height:100%;min-height:14rem;background:var(--panel2);border:2px solid var(--line);border-radius:1rem}
+.cdn-s,.cdn-u{position:absolute;background:var(--panel);border:2px solid var(--line);border-radius:.8rem;padding:.2em .6em;font-weight:800;font-size:.85rem;white-space:nowrap}
+.cdn-s.c1{left:8%;top:12%}.cdn-s.c2{left:52%;top:40%;border-color:var(--ok);box-shadow:0 0 0 .2em color-mix(in srgb,var(--ok) 30%,transparent)}.cdn-s.c3{left:6%;top:70%}
+.cdn-u{left:46%;top:76%;border-color:var(--accent)}
+.cdn-ok{position:absolute;left:58%;top:60%;font-size:.75rem;font-weight:800;color:var(--ok)}
+.cdn-ok::before{content:"⬇ "}
+.cdn-y{display:flex;flex-direction:column;gap:2vh}
+.cdn-y .defbig{font-size:1.1rem}
+/* beş boyut sayı doğrusu */
+.nl{flex:none;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:1.2vh 1.2vw .4vh}
+.nl-in{position:relative;height:4.2rem}
+.nl-s{position:absolute;top:0;bottom:0;border-radius:.5em;display:flex;flex-direction:column;justify-content:center;padding:0 .4em;color:#fff;opacity:.4;transition:opacity .2s;overflow:hidden;border:2px solid #fff}
+.nl-s b{font-size:.85rem;white-space:nowrap}.nl-s span{font-size:.72rem;white-space:nowrap}
+.nl-s.on{opacity:1}
+.bz0{background:#6f42c1}.bz1{background:#007bff}.bz2{background:#17a2b8}.bz3{background:#28a745}.bz4{background:#fd7e14}
+.nl-m{position:absolute;top:-.4rem;bottom:-.4rem;width:.3rem;margin-left:-.15rem;background:var(--pink);border-radius:.2rem}
+.nl-ax{position:relative;height:1.5em;font-size:.68rem;font-weight:700;color:var(--muted)}
+.nl-ax span{position:absolute;transform:translateX(-50%)}.nl-ax span:first-child{transform:none}
+.boyk{flex:1;display:flex;align-items:center;gap:2vw;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:1vh 2vw;font-size:1.1rem}
+.boyk code{color:var(--c-tag);font-weight:800}
+.bk-a{font-size:3.5rem;border-radius:1rem;padding:.1em .3em;line-height:1.2}
+/* container grafiği */
+.kgw{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.5vh .5vw}
+.kg{width:100%;height:100%;max-height:100%}
+.kg .ax{stroke:var(--muted);stroke-width:3}
+.kg .st{fill:none;stroke:#007bff;stroke-width:7;stroke-linejoin:round}
+.kg .fl{stroke:var(--pink);stroke-width:4;stroke-dasharray:14 10}
+.kg .lb{fill:#007bff;font-size:30px;font-weight:800}
+.kg .lbf{fill:var(--pink);font-size:28px;font-weight:800}
+.kg .tk{fill:var(--muted);font-size:26px;font-weight:700}
+.kg .mk{fill:#ffd43b;stroke:#14142b;stroke-width:3}
+.kg .mv{stroke:#f59e0b;stroke-width:3;stroke-dasharray:6 6}
+/* renk paleti */
+.pal{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:1.2vh 1.2vw;align-content:center}
+.pal button{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.5em;display:flex;flex-direction:column;gap:.5vh}
+.pal button.on{border-color:var(--accent);box-shadow:0 0 0 .2em color-mix(in srgb,var(--accent) 30%,transparent)}
+.pz{display:block;border-radius:.6rem;padding:.5em .3em;font-weight:800;font-size:.95rem;font-family:ui-monospace,Consolas,monospace}
+.py{display:block;font-weight:800;font-size:.95rem;font-family:ui-monospace,Consolas,monospace;background:#fff;border-radius:.6rem;padding:.2em}
+.py.dk{background:#343a40}
+/* 12 sütun cetveli */
+.r12{flex:none;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:1vh 1vw;display:flex;flex-direction:column;gap:.8vh}
+.r12-n,.r12-b{display:grid;grid-template-columns:repeat(12,1fr);gap:.3vw}
+.r12-n span{text-align:center;font-weight:800;font-size:.8rem;color:var(--muted);background:var(--panel2);border-radius:.4em;padding:.2em 0}
+.r12-b span{color:#fff;font-weight:800;font-size:.9rem;text-align:center;border-radius:.5em;padding:.6em 0;font-family:ui-monospace,Consolas,monospace;transition:all .3s}
+.r12.mini{padding:1.2vh 1vw}
+code.i.big{font-size:1rem;align-self:flex-start}
+/* 12'yi aşma rafı */
+.raf{width:64%;display:flex;flex-direction:column;gap:1.4vh}
+.raf-r{position:relative;display:grid;grid-template-columns:repeat(12,1fr);gap:.3vw;min-height:4.6rem;background:repeating-linear-gradient(90deg,var(--panel2) 0 calc(100%/12 - 2px),var(--line) calc(100%/12 - 2px) calc(100%/12));border:3px solid var(--muted);border-radius:.6rem;padding:.4rem}
+.raf-r i{position:absolute;left:-.2rem;top:-1.5em;font-style:normal;font-weight:800;font-size:.75rem;color:var(--muted)}
+.raf-r span{color:#fff;font-weight:800;font-size:.85rem;display:grid;place-items:center;border-radius:.5em;font-family:ui-monospace,Consolas,monospace;animation:girs .45s ease-out}
+@keyframes girs{from{transform:translateY(-1.2rem);opacity:0}}
+.raf-r .hayal{position:absolute;left:100%;top:.4rem;bottom:.4rem;width:48%;margin-left:.4rem;border:3px dashed var(--bad);border-radius:.5em;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:.85rem;color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--panel))}
+.sl{display:block;margin-left:-.8em;padding-left:.55em;border-left:.25em solid transparent}
+.sl.on{background:rgba(245,158,11,.22);border-left-color:#f59e0b}
+/* sınıf adı çözücü */
+.coz{flex:1;display:grid;grid-template-columns:.8fr 1fr 1fr;gap:1.4vw;align-items:stretch}
+.coz .ct{background:var(--panel);border:3px solid var(--line);border-radius:1rem;padding:.6em .9em;display:flex;flex-direction:column;justify-content:center;gap:.8vh}
+.coz .ct b{font-family:ui-monospace,Consolas,monospace;font-size:3.2rem;line-height:1.1}
+.coz .ct span{font-size:1.3rem;font-weight:600}
+.coz .t1{border-color:var(--accent)}.coz .t1 b{color:var(--accent)}
+.coz .t2{border-color:#17a2b8}.coz .t2 b{color:#138496}
+.coz .t3{border-color:#fd7e14}.coz .t3 b{color:#c25e00}
+.coz .bos b{color:var(--muted);font-size:1.4rem}
+:root[data-theme="dark"] .coz .t2 b{color:#5fd3e6}:root[data-theme="dark"] .coz .t3 b{color:#ffa94d}
+/* boyut şeridi */
+.bps{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:.5vw}
+.bps>div{background:var(--panel);border:2px solid var(--line);border-radius:.7rem;padding:.15em .5em;display:flex;flex-direction:column;opacity:.55}
+.bps>div b{font-size:.75rem}.bps>div span{font-size:.68rem;color:var(--muted);font-weight:700}
+.bps>div.on{opacity:1;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
+.bps.cz5>div{padding:.4em .6em}.bps.cz5>div b{font-size:.9rem}.bps.cz5>div span{font-size:.85rem}
+.cact{background:#ffd43b;color:#14142b!important;border-radius:.2em;font-weight:800}
+.cpas{opacity:.55}
+/* miras tablosu */
+.mtb{width:100%;border-collapse:separate;border-spacing:0 .5vh;font-size:.9rem}
+.mtb th{text-align:left;color:var(--accent);font-size:.8rem;padding:0 .6em}
+.mtb td{background:var(--panel);border-top:2px solid var(--line);border-bottom:2px solid var(--line);padding:.35em .6em;opacity:.2;transition:opacity .3s}
+.mtb td:first-child{border-left:2px solid var(--line);border-radius:.7rem 0 0 .7rem;font-weight:800}.mtb td:last-child{border-right:2px solid var(--line);border-radius:0 .7rem .7rem 0;font-weight:800}
+.mtb td small{display:block;font-size:.7rem;color:var(--muted)}
+.mtb td code{color:var(--c-tag);font-weight:800}
+.mtb tr.gz td{opacity:1}
+.mtb tr.on td{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+/* F12 maketi */
+.f12m{flex:1;min-height:0;display:grid;grid-template-columns:1.15fr 1fr;gap:2vw;align-items:center}
+.dt{background:#fff;border:2px solid var(--line);border-radius:.8rem;overflow:hidden;color:#1e293b;font-family:ui-monospace,Consolas,monospace}
+.dt-b{display:flex;gap:.6em;background:#e2e8f0;padding:.3em .8em;font-family:system-ui,Arial,sans-serif;font-size:.72rem;font-weight:700}
+.dt-b span{padding:0 .4em}.dt-b .ac{border-bottom:3px solid #2563eb;color:#1d4ed8}
+.dt-e{display:flex;flex-direction:column;padding:.5em .8em;font-size:.75rem;color:#881280}
+.dt-e .sel{background:#cfe8fc;border-radius:.2em}
+.dt-s{display:flex;flex-direction:column;gap:.5em;border-top:2px solid #e2e8f0;padding:.5em .8em;font-size:.75rem}
+.dt-s b{font-family:system-ui,Arial,sans-serif}
+.dt-s span{background:#f8fafc;border-left:4px solid #2563eb;padding:.2em .5em}
+.dt-s span.ust{text-decoration:line-through;color:#94a3b8;border-left-color:#cbd5e1}
+.dt-s i{font-style:normal;color:#9d174d}
+.f12m .list{gap:1.2vh}.f12m .list .it{font-size:.9rem;padding:.8vh 1vw}
+.ozet .oz span{line-height:1.35}
+
+
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<div id="stage"></div>
+<div id="menu" class="drawer"></div>
+<div id="bottom">
+  <button class="sbtn" id="bMenu" title="Slayt listesi (M)">&#9776;</button>
+  <div class="mid">
+    <button class="nbtn" id="prev">&larr; Geri</button>
+    <div id="counter"></div>
+    <button class="nbtn" id="next">İleri &rarr;</button>
+  </div>
+  <button class="sbtn" id="bTheme" title="Tema (T)">&#9680;</button>
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function escA(s){return esc(s).replace(/"/g,'&quot;')}
+const TIMERS=[];
+function clearTimers(){while(TIMERS.length)clearInterval(TIMERS.pop())}
+
+/* ---------- kod renklendirme ---------- */
+function hlCSS(css){
+  return esc(css).replace(/([^{}]+)\{([^{}]*)\}/g,(m,sel,body)=>(sel.match(/^\s*/)[0])+'<span class="t-tag">'+sel.replace(/^\s+/,'').replace(/\s+$/,'')+'</span>'+(sel.match(/\s*$/)[0])+'{'+body.replace(/([a-z-]+)(\s*:\s*)([^;]+)(;?)/g,(x,p,c,v,s)=>'<span class="t-cssp tk" data-k="c:'+p+'">'+p+'</span>'+c+'<span class="t-str">'+v+'</span>'+s)+'}').replace(/(@media)([^{<]*)/g,'<span class="t-tag">$1</span><span class="t-attr">$2</span>');
+}
+function hl2(code){
+  const parts=[];let i=0;
+  const re=/(<!--[\s\S]*?-->)|<(\/?)([a-zA-Z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;let m;
+  while((m=re.exec(code))){
+    parts.push(esc(code.slice(i,m.index)));
+    if(m[1]){parts.push('<span class="t-com">'+esc(m[1])+'</span>');i=re.lastIndex;continue}
+    let a=m[4],self='';
+    if(/\/\s*$/.test(a)){self='/';a=a.replace(/\/\s*$/,'')}
+    const nm=m[3].toLowerCase();
+    const at=a.replace(/([^\s=]+)(?:(=)("[^"]*"|'[^']*'|[^\s]+))?/g,(x,n,e,v)=>'<span class="t-attr tk" data-k="a:'+escA(n)+'">'+esc(n)+'</span>'+(v?'<span class="t-pun">'+esc(e)+'</span><span class="t-str tk" data-k="a:'+escA(n)+'">'+esc(v)+'</span>':''));
+    parts.push('<span class="t-pun">&lt;'+esc(m[2])+'</span><span class="t-tag tk" data-k="t:'+nm+'">'+m[3]+'</span>'+at+'<span class="t-pun">'+self+'&gt;</span>');
+    i=re.lastIndex;
+    if(nm==='style'&&!m[2]){const e=code.indexOf('</style>',i);if(e>-1){parts.push(hlCSS(code.slice(i,e)));i=e;re.lastIndex=e}}
+  }
+  parts.push(esc(code.slice(i)));
+  return parts.join('');
+}
+function copyText(t,btn){
+  const done=()=>{const o=btn.textContent;btn.textContent='Kopyalandı';btn.classList.add('ok');setTimeout(()=>{btn.textContent=o;btn.classList.remove('ok')},1200)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fb);else fb();
+  function fb(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done()}
+}
+
+/* ---------- sonuç penceresi ---------- */
+function pageCss(mode,fs){
+  if(mode==='bare')return '<style>body{font:'+fs+'vw/1.45 system-ui,"Segoe UI",Arial,sans-serif;color:#14183a;background:#fff;margin:.6em}</style>';
+  if(mode==='raw')return '<style>body{font:'+fs+'vw/1.45 system-ui,"Segoe UI",Arial,sans-serif;color:#14183a;background:#fff}img{max-width:100%}</style>';
+  const base=`body{font:${fs}vw/1.4 system-ui,"Segoe UI",Arial,sans-serif;margin:0;color:#14183a;background:#fff;scroll-behavior:smooth}img{max-width:100%}`+
+  `label{display:block;font-weight:700;margin:.35em 0 .1em}input,select,textarea,button{font:inherit;padding:.15em .4em;margin:.1em 0;max-width:100%}input[type=checkbox],input[type=radio]{padding:0;margin:.1em .4em .1em 0}label>input{font-weight:400}`+
+  `button{background:#6d4aff;color:#fff;border:0;border-radius:.4em;padding:.25em .9em;font-weight:700;cursor:pointer}button[type=reset]{background:#6b7390}`+
+  `fieldset{border:1px solid #aab2d6;border-radius:.5em;margin:.4em 0;padding:.2em .7em}legend{font-weight:800;color:#5b36f2;padding:0 .3em}`+
+  `a.dugme,button.dugme{display:inline-block;background:#6d4aff;color:#fff;padding:.25em .9em;border-radius:.5em;border:0;text-decoration:none;font:inherit;font-weight:700}`+
+  `:target{background:#fff3b0!important}.sol{color:#8a90ab;font-weight:400}`;
+  if(mode==='plain')return '<style>'+base+'body{margin:.5em}h2{margin:.15em 0;font-size:1.3em}p{margin:.15em 0}a{color:#5b36f2}</style>';
+  return '<style>'+base+`body{background:#f3f4fb}header,.ust{background:linear-gradient(135deg,#6d4aff,#a14bff);color:#fff;padding:.4em .8em}header h1{margin:0;font-size:1.4em;font-weight:800}header p{margin:0}nav{background:#fff;padding:.3em .8em;border-bottom:1px solid #e2e6f3}nav a{margin-right:.7em}a{color:#6d4aff;font-weight:700}main{display:block;padding:.2em .6em}section,article,details,.kart{background:#fff;border-radius:.5em;padding:.3em .7em;margin:.3em 0;box-shadow:0 1px 5px #0002}h2,h3{margin:.1em 0;font-size:1.15em}p{margin:.1em 0}aside{background:#fff4c9;margin:.3em .6em;padding:.3em .7em;border-radius:.5em}footer{background:#232846;color:#cfd4ef;padding:.4em .8em;font-size:.85em}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:.1em .5em}</style>`;
+}
+const RUN_JS='<script>(function(){'+
+ 'var t;function toast(m){var d=document.getElementById("__t");if(!d){d=document.createElement("div");d.id="__t";d.style.cssText="position:fixed;left:.4em;right:.4em;bottom:.4em;background:#232846;color:#fff;padding:.4em .7em;border-radius:.5em;font:700 12px/1.3 system-ui,Arial;z-index:9;box-shadow:0 2px 8px #0006";document.body.appendChild(d)}d.textContent=m;d.style.display="block";clearTimeout(t);t=setTimeout(function(){d.style.display="none"},3500)}'+
+ 'document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");if(!a)return;var h=a.getAttribute("href");if(h===null){toast("href yok: bu bir bağlantı değil, tıklayınca bir şey olmaz");e.preventDefault();return}if(h.charAt(0)==="#"&&h.length>1)return;e.preventDefault();'+
+ 'var m;if(/^mailto:/.test(h))m="E-posta programı açılırdı: "+h.slice(7);else if(/^tel:/.test(h))m="Telefon araması başlardı: "+h.slice(4);else if(a.hasAttribute("download"))m="Dosya indirilirdi: "+h;else m="Giderdi: "+h+(a.getAttribute("target")==="_blank"?" (YENİ sekmede)":" (aynı sekmede)");toast(m)},true);'+
+ 'document.addEventListener("submit",function(e){e.preventDefault();var f=e.target,d=new FormData(f),s=[];d.forEach(function(v,k){s.push(k+"="+(v&&v.name!==undefined?v.name:v))});var o=document.getElementById("__out");if(!o){o=document.createElement("pre");o.id="__out";o.style.cssText="background:#e8f8ee;color:#064;padding:.4em;border-radius:.4em;font:700 .85em ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:.3em .6em";f.parentNode.insertBefore(o,f.nextSibling)}o.textContent="Sunucuya giden: "+(s.join("&")||"(hiçbir şey: alanlarda name yok ya da hepsi boş)")},true);'+
+ '})()<\/script>';
+function runDoc(code,o){
+  const ol=o.outline?'<style>'+o.outline+'{outline:.2em dashed #f59e0b!important;outline-offset:-.1em;box-shadow:0 0 0 .3em #f59e0b66!important}</style>':'';
+  const sc=o.outline?'<script>try{var e=document.querySelector('+JSON.stringify(o.outline)+');if(e)e.scrollIntoView({block:"center"})}catch(x){}<\/script>':'';
+  return '<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">'+pageCss(o.css||'club',o.fs||3)+ol+'</head><body>'+prepImg(code)+RUN_JS+sc+(o.js?'<script>'+o.js+'<\/script>':'')+'</body></html>'}
+/* "Özellik yok / var" önce-sonra düğmesi */
+function ctl(html){const d=document.createElement('div');d.className='ctrls';d.innerHTML=html;return d}
+function offSeg(host,before,apply){
+  const c=ctl('<div class="seg"><button data-v="0">Özellik yok</button><button data-v="1" class="on">Özellik var</button></div>');
+  host.insertBefore(c,before||null);
+  $$('button',c).forEach(x=>x.onclick=()=>{$$('button',c).forEach(y=>y.classList.remove('on'));x.classList.add('on');apply(x.dataset.v==='1')});
+}
+
+/* ---------- kod/sonuç parçaları ---------- */
+function mkPane(code,o){
+  o=o||{};
+  const p=document.createElement('div');p.className='pane code';
+  p.innerHTML='<div class="pane-h"><span>'+esc(o.name||'Kod')+'</span><span class="chgmsg"></span><button class="cp">Kopyala</button></div>';
+  const pre=document.createElement('pre');p.appendChild(pre);
+  const msg=$('.chgmsg',p);let msgT=null;
+  const ta=document.createElement('textarea');ta.spellcheck=false;ta.style.display='none';p.appendChild(ta);
+  let cur=code,edit=false,onChange=null,first=true;
+  /* o.band: {s:'başlangıç satırı regex', e:'bitiş satırı regex (yoksa tek satır)'} ya da dizi */
+  const bands=()=>{const L=cur.split('\n'),R=[];
+    [].concat(o.band||[]).forEach(b=>{const rs=new RegExp(b.s);const a=L.findIndex(l=>rs.test(l));if(a<0)return;let z=a;
+      if(b.e){const re=new RegExp(b.e);for(let j=a;j<L.length;j++)if(re.test(L[j])){z=j;break}}
+      R.push([a,z])});
+    return R};
+  /* önceki ve yeni kod arasındaki değişen satır aralığı */
+  const diff=(a,b)=>{const A=a.split('\n'),B=b.split('\n');let s=0;while(s<A.length&&s<B.length&&A[s]===B[s])s++;let e=0;while(e<A.length-s&&e<B.length-s&&A[A.length-1-e]===B[B.length-1-e])e++;return {s:s,add:B.length-s-e,rem:A.length-s-e}};
+  const render=(prev)=>{
+    const keep=pre.scrollTop,keepL=pre.scrollLeft;
+    let h=(o.lang==='css'&&typeof hlCSS==='function')?hlCSS(cur):hl2(cur);
+    const R=bands();let D=null;
+    if(prev!=null&&prev!==cur){D=diff(prev,cur);if(!D.add&&!D.rem)D=null}
+    const isB=i=>R.some(r=>i>=r[0]&&i<=r[1]),isC=i=>D&&D.add>0&&i>=D.s&&i<D.s+D.add;
+    if(R.length||(D&&D.add>0)){const Ls=h.split('\n');h=Ls.map((l,i)=>{const c=(isB(i)?'reg ':'')+(isC(i)?'chgl':'');return c?'<span class="'+c.trim()+'" style="display:block">'+(l||' ')+'</span>':l+(i<Ls.length-1?'\n':'')}).join('')}
+    pre.innerHTML=h;(o.hl||[]).forEach(k=>$$('.tk[data-k="'+k+'"]',pre).forEach(x=>x.classList.add('hot')));
+    if(first){first=false;const r=$('.reg',pre);if(r)pre.scrollTop=Math.max(0,r.offsetTop-pre.clientHeight/3)}
+    else{pre.scrollTop=keep;pre.scrollLeft=keepL}
+    clearTimeout(msgT);
+    if(D){const t=D.add>0?'+ '+D.add+' satır eklendi (satır '+(D.s+1)+(D.add>1?'-'+(D.s+D.add):'')+', yeşil)':'− '+D.rem+' satır çıkarıldı (satır '+(D.s+1)+' civarı)';msg.textContent=t;msg.classList.toggle('rem',D.add===0);msgT=setTimeout(()=>{msg.textContent=''},7000)}
+    else msg.textContent='';
+  };
+  render();
+  $('.cp',p).onclick=e=>copyText(cur,e.target);
+  if(o.edit){
+    const b=document.createElement('button');b.className='cp';b.textContent='✎ Düzenle';$('.pane-h',p).insertBefore(b,$('.cp',p));
+    b.onclick=()=>{edit=!edit;
+      if(edit){
+        const rem=parseFloat(getComputedStyle(document.documentElement).fontSize)||16;
+        const ph=Math.max(p.getBoundingClientRect().height,13*rem);
+        p.style.minHeight=ph+'px';
+        ta.value=cur;ta.style.display='block';ta.style.flex='1 1 auto';ta.style.minHeight=(ph-2*rem)+'px';
+        const st=pre.scrollTop;pre.style.display='none';ta.scrollTop=st;b.textContent='✓ Bitti'}
+      else{const st=ta.scrollTop;cur=ta.value;ta.style.display='none';p.style.minHeight='';pre.style.display='block';b.textContent='✎ Düzenle';first=false;render();pre.scrollTop=st;onChange&&onChange(cur)}};
+    ta.addEventListener('input',()=>{cur=ta.value;onChange&&onChange(cur)});
+  }
+  return {el:p,set(c,h){const prev=cur;cur=c;if(h)o.hl=h;if(edit){const st=ta.scrollTop;ta.value=c;ta.scrollTop=st}render(prev)},get:()=>cur,onChange(f){onChange=f}};
+}
+function mkRes(code,o){
+  o=o||{};
+  const p=document.createElement('div');p.className='pane';
+  p.innerHTML='<div class="pane-h"><span>Sonuç'+(o.outline?' <small>(turuncu çerçeve = bu parça)</small>':'')+'</span></div>';
+  const fr=document.createElement('iframe');fr.setAttribute('sandbox','allow-scripts');fr.title='Sonuç';p.appendChild(fr);
+  const upd=c=>{fr.srcdoc=runDoc(c,o)};upd(code);
+  return {el:p,set:upd};
+}
+function codeRes(host,code,o){
+  o=o||{};
+  const cr=document.createElement('div');cr.className='cr'+(o.run===false?' one':'');
+  const left=document.createElement('div');left.className='col';
+  const cp=mkPane(code,o);left.appendChild(cp.el);
+  if(o.note){const b=document.createElement('div');b.className='balloon';b.innerHTML=o.note;left.appendChild(b)}
+  cr.appendChild(left);
+  let rs=null;
+  if(o.run!==false){rs=mkRes(code,o);cr.appendChild(rs.el)}
+  host.appendChild(cr);
+  if(o.edit&&rs)cp.onChange(c=>rs.set(c));
+  if(o.off&&rs){let saved=code;offSeg(host,cr,on=>{if(!on){saved=cp.get();const c=saved.replace(new RegExp(o.off,'g'),'');cp.set(c,[]);rs.set(c)}else{cp.set(saved,o.hl);rs.set(saved)}})}
+  return {set(c,h){cp.set(c,h);if(rs)rs.set(c)},cp,rs};
+}
+const IMG_DATA='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d4aff"/><stop offset="1" stop-color="#1b1b3a"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><circle cx="380" cy="70" r="32" fill="#ffd166"/><path d="M0 270 L140 160 L240 220 L340 140 L480 270Z" fill="rgba(255,255,255,.35)"/></svg>');
+function prepImg(c){return c.replace(/(src|poster)="[^"]+\.(jpg|jpeg|png|gif)"/g,'$1="'+IMG_DATA+'"').replace(/url\((['"]?)[^)'"]+\.(jpg|jpeg|png|gif)\1\)/g,'url("'+IMG_DATA+'")')}
+/* ---------- U4 S7 · Bootstrap 4.6 bağlantı adresleri ve internetsiz gösterim için alt küme ---------- */
+const BS_V='4.6.2';
+const CDN_CSS='https:'+'//cdn.jsdelivr.net/npm/bootstrap@'+BS_V+'/dist/css/bootstrap.min.css';
+const CDN_JQ='https:'+'//code.jquery.com/jquery-3.5.1.slim.min.js';
+const CDN_JS='https:'+'//cdn.jsdelivr.net/npm/bootstrap@'+BS_V+'/dist/js/bootstrap.bundle.min.js';
+const BP=[['',0],['sm',576],['md',768],['lg',992],['xl',1200]];
+const BS_RENK=[['primary','#007bff','#b8daff'],['secondary','#6c757d','#d6d8db'],['success','#28a745','#c3e6cb'],['info','#17a2b8','#bee5eb'],['warning','#ffc107','#ffeeba'],['danger','#dc3545','#f5c6cb'],['light','#f8f9fa','#fdfdfe'],['dark','#343a40','#c6c8ca']];
+const BSCSS=(function(){
+ let c='*,*::before,*::after{box-sizing:border-box}'+
+ 'body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:1rem;font-weight:400;line-height:1.5;color:#212529;text-align:left;background-color:#fff}'+
+ 'h1,h2,h3,h4,h5,h6{margin-top:0;margin-bottom:.5rem;font-weight:500;line-height:1.2}h1{font-size:2.5rem}h2{font-size:2rem}h3{font-size:1.75rem}h4{font-size:1.5rem}h5{font-size:1.25rem}h6{font-size:1rem}'+
+ 'p,ul,ol,dl{margin-top:0;margin-bottom:1rem}dt{font-weight:700}dd{margin-bottom:.5rem;margin-left:0}b,strong{font-weight:bolder}small{font-size:80%;font-weight:400}'+
+ 'blockquote{margin:0 0 1rem}.blockquote{margin-bottom:1rem;font-size:1.25rem}.blockquote-footer{display:block;font-size:80%;color:#6c757d}.blockquote-footer::before{content:"\\2014\\00A0"}'+
+ 'code,kbd,pre{font-family:SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace}kbd{padding:.2rem .4rem;font-size:87.5%;color:#fff;background-color:#212529;border-radius:.2rem}pre{display:block;margin-top:0;margin-bottom:1rem;font-size:87.5%;color:#212529;overflow:auto}'+
+ 'img{vertical-align:middle;border-style:none}a{color:#007bff;text-decoration:none}table{border-collapse:collapse}th{text-align:inherit}'+
+ '.container,.container-fluid{width:100%;padding-right:15px;padding-left:15px;margin-right:auto;margin-left:auto}'+
+ '@media(min-width:576px){.container{max-width:540px}}@media(min-width:768px){.container{max-width:720px}}@media(min-width:992px){.container{max-width:960px}}@media(min-width:1200px){.container{max-width:1140px}}'+
+ '.row{display:flex;flex-wrap:wrap;margin-right:-15px;margin-left:-15px}'+
+ '.col,[class^="col-"],[class*=" col-"]{position:relative;width:100%;padding-right:15px;padding-left:15px}';
+ const w=n=>(Math.round(n/12*1e6)/1e4)+'%';
+ BP.forEach(function(b){const p=b[0]?'-'+b[0]:'';let r='.col'+p+'{flex-basis:0;flex-grow:1;max-width:100%}';
+  for(let n=1;n<=12;n++)r+='.col'+p+'-'+n+'{flex:0 0 '+w(n)+';max-width:'+w(n)+'}';
+  c+=b[1]?'@media(min-width:'+b[1]+'px){'+r+'}':r});
+ BS_RENK.forEach(function(r){c+='.bg-'+r[0]+'{background-color:'+r[1]+'!important}.text-'+r[0]+'{color:'+r[1]+'!important}'});
+ c+='.bg-white{background-color:#fff!important}.text-white{color:#fff!important}.text-muted{color:#6c757d!important}';
+ c+='.table{width:100%;margin-bottom:1rem;color:#212529}.table th,.table td{padding:.75rem;vertical-align:top;border-top:1px solid #dee2e6}.table thead th{vertical-align:bottom;border-bottom:2px solid #dee2e6}.table-sm th,.table-sm td{padding:.3rem}'+
+ '.table-bordered{border:1px solid #dee2e6}.table-bordered th,.table-bordered td{border:1px solid #dee2e6}.table-bordered thead th{border-bottom-width:2px}'+
+ '.table-borderless th,.table-borderless td,.table-borderless thead th{border:0}'+
+ '.table-striped tbody tr:nth-of-type(odd){background-color:rgba(0,0,0,.05)}.table-hover tbody tr:hover{color:#212529;background-color:rgba(0,0,0,.075)}';
+ BS_RENK.forEach(function(r){if(r[0]!=='dark')c+='.table-'+r[0]+',.table-'+r[0]+'>th,.table-'+r[0]+'>td{background-color:'+r[2]+'}'});
+ c+='tr.table-dark,tr.table-dark>td{background-color:#c6c8ca}table.table-dark{color:#fff;background-color:#343a40}table.table-dark th,table.table-dark td{border-color:#454d55}table.table-dark.table-striped tbody tr:nth-of-type(odd){background-color:rgba(255,255,255,.05)}table.table-dark.table-hover tbody tr:hover{color:#fff;background-color:rgba(255,255,255,.075)}'+
+ '.table .thead-dark th{color:#fff;background-color:#343a40;border-color:#454d55}.table .thead-light th{color:#495057;background-color:#e9ecef;border-color:#dee2e6}'+
+ '.table-responsive{display:block;width:100%;overflow-x:auto}'+
+ '.rounded{border-radius:.25rem!important}.rounded-circle{border-radius:50%!important}.img-thumbnail{padding:.25rem;background-color:#fff;border:1px solid #dee2e6;border-radius:.25rem;max-width:100%;height:auto}.img-fluid{max-width:100%;height:auto}'+
+ '.alert{position:relative;padding:.75rem 1.25rem;margin-bottom:1rem;border:1px solid transparent;border-radius:.25rem}.alert-success{color:#155724;background-color:#d4edda;border-color:#c3e6cb}.alert-danger{color:#721c24;background-color:#f8d7da;border-color:#f5c6cb}.alert-warning{color:#856404;background-color:#fff3cd;border-color:#ffeeba}.alert-info{color:#0c5460;background-color:#d1ecf1;border-color:#bee5eb}.alert-primary{color:#004085;background-color:#cce5ff;border-color:#b8daff}';
+ return c;
+})();
+/* önizlemede gerçek CDN bağlantısı yerine gömülü alt küme kullanılır */
+function bsOniz(code){return code.replace(/<link[^>]*bootstrap[^>]*>/i,'<style>'+BSCSS+'</style>').replace(/<link[^>]*>\s*/g,'').replace(/<script[^>]*src=[^>]*><\/script>\s*/g,'')}
+
+const APPS=[
+{
+ ad:`1. Nöbetçi Eczaneler`,
+ baslik:`Altınova · Nöbetçi Eczaneler`,
+ ozet:`Senaryo: Altınova İlçe Sağlık Müdürlüğü, her akşam "Bu gece hangi eczaneler açık?" sorusuna cevap veren tek sayfalık bir duyuru istiyor. Sayfa her gün güncellenecek ve hızlı hazırlanmalı; bu yüzden tasarım Bootstrap sınıflarıyla yapılacak, kendi CSS'in yalnız birkaç boşluk ayarından ibaret olacak. Üstte ekranı boydan boya kaplayan kırmızı bir bant, altında bu gece nöbetçi olan üç eczane eşit sütunlarda, en altta "Nasıl ulaşırım?" açıklaması ile acil numaralar kutusu yan yana duracak.`,
+ haftalar:[`U4 S7: Bootstrap bağlantısı (link + script)`,`U4 S7: container · container-fluid`,`U4 S7: text-* ve bg-* renk sınıfları`,`U4 S7: row + col, col-8 / col-4`,`U4 S1: sayfa dışı CSS (stil.css)`,`U3: başlık, paragraf, br`],
+ adimlar:[`Yeni bir <code>index.html</code> oluştur. Bootstrap 4.6'nın CSS bağlantısını <code>head</code> içine, iki JS bağlantısını <code>&lt;/body&gt;</code> etiketinden hemen önceye koy. Kendi <code>stil.css</code> dosyanı Bootstrap'ten SONRA bağla.`,`Üst bandı ekranın tamamını kaplayan bir konteynerle kur: zemin kırmızı, yazı beyaz. Bantta "Nöbetçi Eczaneler" başlığı, altında müdürlük adı, tarih ve nöbet saatleri olsun.`,`Sayfanın geri kalanı kenarlarda boşluk bırakan bir konteynerin içinde dursun.`,`Bu gece nöbetçi üç eczaneyi bir satırda, sınıf adına sayı yazmadan eşit genişlikte üç sütuna yerleştir. Her eczanede ad, adres ve telefon olsun; kutuların zemini açık gri.`,`"Eczaneye gitmeden önce telefonla arayın" cümlesini kırmızı yazıyla vurgula. Rengi kendi CSS'inle değil Bootstrap'in yazı rengi sınıfıyla ver.`,`İkinci bir satır aç: solda geniş "Nasıl ulaşırım?" bölümü, sağda dar "Acil numaralar" kutusu. İki sütunun toplamı 12 birim olsun; acil kutusu koyu zemin üzerinde beyaz yazı.`,`stil.css içine yalnız bandın ve kutuların iç boşluğunu, eczane kutularının alt boşluğunu yaz.`],
+ olcut:[`Bootstrap CSS bağlantısı head içinde`,`İki JS bağlantısı &lt;/body&gt;'den hemen önce`,`stil.css Bootstrap'ten sonra bağlanmış`,`Üst bant tam genişlikte: container-fluid + bg-danger + text-white`,`İçerik container içinde, geniş ekranda kenarlarda boşluk var`,`Üç eczane tek satırda eşit üç sütun (col)`,`İkinci satır col-8 + col-4 (toplam 12)`,`Bütün renkler Bootstrap sınıflarıyla verilmiş`],
+ hatalar:[`<code>col</code> kutularını <code>row</code> olmadan doğrudan <code>container</code> içine koymak: kutular yan yana durmaz, alt alta dizilir.`,`Kendi CSS'ini Bootstrap'ten önce bağlamak: aynı seçicide Bootstrap sonra geldiği için senin kuralın ezilir.`,`<code>col-8</code> + <code>col-5</code> yazmak: toplam 13 olur, ikinci kutu alt satıra düşer.`],
+ ekstra:{metin:`Telefon numaralarına dokununca arama başlasın (U3'teki tel: bağlantısı). Ardından bu bağlantılara Bootstrap'in düğme görünümünü vermeyi araştır (S8'de işlenecek btn sınıfı).`,link:`https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a#linking_to_telephone_numbers`,ad:`MDN: a etiketi ile telefon bağlantısı`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="${CDN_CSS}">
+  <link rel="stylesheet" href="stil.css">
+  <!-- stil.css içeriği (önizleme için burada gösteriliyor) -->
+  <style>
+    .bant { padding: 18px 15px 6px; }
+    .eczane {
+      padding: 12px 15px;
+      margin-bottom: 15px;
+      border: 3px solid white;
+    }
+    .acil { padding: 12px 15px; }
+  </style>`,
+ govde:`<div class="container-fluid bg-danger text-white bant">
+  <h1>Nöbetçi Eczaneler</h1>
+  <p>Altınova İlçe Sağlık Müdürlüğü · 14 Mart Cumartesi · 19.00'dan sabah 09.00'a kadar</p>
+</div>
+<div class="container">
+  <h2>Bu gece nöbette</h2>
+  <div class="row">
+    <div class="col bg-light eczane">
+      <h4>Şifa Eczanesi</h4>
+      <p>Cumhuriyet Cad. No: 12<br>0362 555 12 12</p>
+    </div>
+    <div class="col bg-light eczane">
+      <h4>Hayat Eczanesi</h4>
+      <p>Gazi Mah. Lale Sok. 4<br>0362 555 34 34</p>
+    </div>
+    <div class="col bg-light eczane">
+      <h4>Deniz Eczanesi</h4>
+      <p>Sahil Yolu No: 88<br>0362 555 56 56</p>
+    </div>
+  </div>
+  <p class="text-danger"><b>Eczaneye gitmeden önce telefonla arayın.</b></p>
+  <div class="row">
+    <div class="col-8">
+      <h3>Nasıl ulaşırım?</h3>
+      <p>Şifa Eczanesi belediye binasının karşısındadır. Hayat Eczanesi'ne 3 numaralı dolmuşla, Deniz Eczanesi'ne sahil otobüsüyle gidebilirsiniz. Gece 00.00'dan sonra eczanenin zilini çalın.</p>
+    </div>
+    <div class="col-4 bg-dark text-white acil">
+      <h4>Acil numaralar</h4>
+      <p>Acil çağrı: 112<br>Zehir danışma: 114<br>Devlet hastanesi: 0362 555 00 00</p>
+    </div>
+  </div>
+</div>
+<script src="${CDN_JQ}"><\/script>
+<script src="${CDN_JS}"><\/script>`
+},
+{
+ ad:`2. Bilim Fuarı Vitrini`,
+ baslik:`Merak 2027 · Bilim Fuarı Proje Vitrini`,
+ ozet:`Senaryo: Yeşiltepe Anadolu Lisesi'nin bilim fuarı "Merak 2027" için velilerin ve jürinin telefondan da bakacağı bir proje vitrini hazırlanacak. Altı proje kart olarak sıralanacak: telefonda alt alta, küçük ekranda ikişer, geniş ekranda üçer. Her kartta projenin fotoğrafı çerçeveli ve köşeleri yuvarlak, takımdaki öğrencinin küçük fotoğrafı daire biçiminde olacak. Sayfanın altında jüri başkanının sözü alıntı olarak, değerlendirme ölçütleri de başlık-açıklama listesi olarak yer alacak.`,
+ haftalar:[`U4 S7: col-12 col-sm-6 col-lg-4 (kırılma noktası sınıfları)`,`U4 S7: small, blockquote, blockquote-footer, dl`,`U4 S7: img-thumbnail, rounded-circle`,`U4 S7: text-muted, bg-* renkleri`,`U4 S7: container-fluid + container`,`U3: img alt, dl-dt-dd`],
+ adimlar:[`Bootstrap bağlantılarını ve stil.css'i doğru yerlere ekle (Uygulama 1'deki gibi).`,`Üst bant tam genişlikte, mavi zemin, beyaz yazı. Başlıkta "Merak 2027" büyük, yanında "Bilim Fuarı" daha küçük yazılsın (başlığın içinde küçük metin elemanı).`,`"Proje vitrini" başlığının yanına gri ve küçük "6 proje · 14 öğrenci" notunu ekle.`,`Altı proje kartını bir satıra koy. Telefonda (en küçük) her kart tam genişlik, küçük ekranda iki, geniş ekranda üç kart yan yana olsun. Orta boy ve en geniş ekran için ayrıca sınıf yazma; hangisinden miras aldıklarını düşün.`,`Her kartta proje fotoğrafı çerçeveli ve köşeleri yuvarlak olsun; öğrencinin 48 × 48 fotoğrafı daire biçiminde, adının yanında dursun.`,`"Jüri ne dedi?" bölümüne jüri başkanının sözünü Bootstrap alıntı biçimiyle, adını alıntının altında kaynak satırı olarak yaz.`,`Değerlendirme ölçütlerini (Özgünlük, Bilimsel yöntem, Sunum) başlık-açıklama listesiyle yaz.`],
+ olcut:[`Kartlar telefonda alt alta (col-12)`,`576 px ve üstünde iki kart yan yana (col-sm-6)`,`992 px ve üstünde üç kart yan yana (col-lg-4)`,`Başlıklarda small elemanı kullanılmış`,`Proje fotoğrafları img-thumbnail, öğrenci fotoğrafları rounded-circle`,`Jüri sözü blockquote.blockquote + blockquote-footer`,`Ölçütler dl / dt / dd ile yazılmış`,`Kartlar row içinde, row container içinde`],
+ hatalar:[`<code>col-sm-6</code> yazıp <code>col-12</code>'yi unutmak sorun değildir (en küçükte zaten tam genişlik), ama <code>col-6</code> yazmak telefonda da iki sütun yapar: kartlar sıkışır.`,`<code>rounded-circle</code>'ı en-boyu farklı bir fotoğrafa vermek: daire yerine elips çıkar. Genişlik ve yüksekliği eşit ver.`,`<code>blockquote</code> etiketine <code>blockquote</code> sınıfını vermemek: Bootstrap biçimi (büyük yazı, gri kaynak satırı) gelmez.`],
+ ekstra:{metin:`Kart fotoğrafları telefonda kartın genişliğine sığsın, hiç taşmasın. Bootstrap'in "esnek resim" sınıfını araştır ve img-thumbnail ile birlikte kullan.`,link:`https://developer.mozilla.org/en-US/docs/Learn/HTML/Multimedia_and_embedding/Responsive_images`,ad:`MDN: Responsive images`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="${CDN_CSS}">
+  <link rel="stylesheet" href="stil.css">
+  <!-- stil.css içeriği (önizleme için burada gösteriliyor) -->
+  <style>
+    .bant { padding: 18px 15px 6px; margin-bottom: 15px; }
+    .proje { margin-bottom: 20px; }
+    .proje h4 { margin-top: 10px; }
+  </style>`,
+ govde:`<div class="container-fluid bg-primary text-white bant">
+  <h1>Merak 2027 <small>Bilim Fuarı</small></h1>
+  <p>Yeşiltepe Anadolu Lisesi · 22 Mayıs · Spor salonu, 10.00–16.00</p>
+</div>
+<div class="container">
+  <h2>Proje vitrini <small class="text-muted">6 proje · 14 öğrenci</small></h2>
+  <div class="row">
+    <div class="col-12 col-sm-6 col-lg-4 proje">
+      <img src="yagmur-sayaci.jpg" class="img-thumbnail" alt="Yağmur suyu sayacı düzeneği">
+      <h4>Yağmur Suyu Sayacı</h4>
+      <p><img src="ela.jpg" class="rounded-circle" width="48" height="48" alt="Ela"> Ela ve Tuna · 10-B</p>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-4 proje">
+      <img src="gunes-sarj.jpg" class="img-thumbnail" alt="Güneş panelli şarj istasyonu">
+      <h4>Güneşle Şarj İstasyonu</h4>
+      <p><img src="defne.jpg" class="rounded-circle" width="48" height="48" alt="Defne"> Defne ve Alp · 11-A</p>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-4 proje">
+      <img src="akilli-saksi.jpg" class="img-thumbnail" alt="Nem algılayıcılı saksı">
+      <h4>Akıllı Saksı</h4>
+      <p><img src="lina.jpg" class="rounded-circle" width="48" height="48" alt="Lina"> Lina, Efe ve Can · 9-C</p>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-4 proje">
+      <img src="atik-yag.jpg" class="img-thumbnail" alt="Atık yağdan yapılmış sabunlar">
+      <h4>Atık Yağdan Sabun</h4>
+      <p><img src="berk.jpg" class="rounded-circle" width="48" height="48" alt="Berk"> Berk ve Duygu · 10-A</p>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-4 proje">
+      <img src="ses-isik.jpg" class="img-thumbnail" alt="Alkışla yanan lamba">
+      <h4>Alkışla Yanan Işık</h4>
+      <p><img src="asya.jpg" class="rounded-circle" width="48" height="48" alt="Asya"> Asya, Ozan ve İpek · 11-B</p>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-4 proje">
+      <img src="mikroplastik.jpg" class="img-thumbnail" alt="Çamaşır makinesi için mikroplastik filtresi">
+      <h4>Mikroplastik Filtresi</h4>
+      <p><img src="mira.jpg" class="rounded-circle" width="48" height="48" alt="Mira"> Mira ve Tolga · 12-A</p>
+    </div>
+  </div>
+  <h2>Jüri ne dedi?</h2>
+  <blockquote class="blockquote">
+    <p>Bu yıl projelerin çoğu okulun kendi sorunlarından doğmuş. En çok sevindiğimiz şey bu oldu.</p>
+    <footer class="blockquote-footer">Dr. Aylin Sezer, jüri başkanı</footer>
+  </blockquote>
+  <h2>Değerlendirme ölçütleri</h2>
+  <dl>
+    <dt>Özgünlük (30 puan)</dt>
+    <dd>Fikir başka bir projeden kopyalanmamış, okulun ya da çevrenin bir sorununa çözüm olmalı.</dd>
+    <dt>Bilimsel yöntem (40 puan)</dt>
+    <dd>Hipotez, deney düzeneği ve ölçüm sonuçları posterde yazılı olmalı.</dd>
+    <dt>Sunum (30 puan)</dt>
+    <dd>Anlatım 5 dakikayı geçmemeli; her takım üyesi söz almalı.</dd>
+  </dl>
+</div>
+<script src="${CDN_JQ}"><\/script>
+<script src="${CDN_JS}"><\/script>`
+},
+{
+ ad:`3. Kan Bağışı Programı`,
+ baslik:`Can Damlası Gönüllüleri · Mobil Bağış Aracı`,
+ ozet:`Senaryo: Can Damlası Gönüllüleri, mobil kan bağışı aracının nisan ayı programını yayımlayacak. Program bir tablo: tarih, gün, yer, saat ve durum. Tamamlanan duraklar yeşil, yeri değişen sarı, iptal edilen kırmızı satırla gösterilecek; okunması kolay olsun diye satırlar bir arayla renkli, fareyle üstüne gelinen satır belirgin olacak. Tablo telefonda sayfayı yana kaydırmamalı. Geniş ekranda tablonun yanında "Kimler bağış yapabilir?" kutusu, telefonda ise tablonun altında duracak.`,
+ haftalar:[`U4 S7: table, table-striped, table-hover, table-bordered, table-sm`,`U4 S7: thead-dark, table-success / warning / danger`,`U4 S7: table-responsive (kitabın ötesinde)`,`U4 S7: col-12 col-md-8 + col-md-4`,`U4 S7: dl, blockquote, text-muted`,`U3: thead, tbody, th, td`],
+ adimlar:[`Bootstrap bağlantılarını ve stil.css'i ekle; bant tam genişlikte, kırmızı zemin, beyaz yazı.`,`İçeriği iki sütuna ayır: telefonda alt alta; orta boy (768 px) ve üstü ekranlarda solda geniş program (8 birim), sağda dar bilgi kutusu (4 birim).`,`Programı thead ve tbody'si olan bir tabloyla yaz: Tarih, Gün, Yer, Saat, Durum; yedi durak.`,`Tabloya Bootstrap görünümünü ver: satırlar bir arayla renkli, fareyle gelinen satır vurgulu, her hücrede kenarlık, satır yükseklikleri azaltılmış. Başlık satırı koyu zeminli olsun.`,`Tamamlanan iki durağın satırını yeşil, yeri değişen durağı sarı, iptal edilen durağı kırmızı yap. Tablonun altına bu renklerin anlamını gri küçük bir notla yaz.`,`Tabloyu telefonda yalnız kendi içinde yana kayacak bir kutuya al; sayfanın tamamı kaymasın.`,`Sağ sütunda açık gri bir kutuda "Kimler bağış yapabilir?" bilgilerini başlık-açıklama listesiyle (yaş, kilo, iki bağış arası süre), altında gönüllü sloganını alıntı biçiminde yaz.`],
+ olcut:[`Tabloda table, striped, hover, bordered, sm birlikte`,`Başlık satırı thead-dark`,`Tamamlanan satırlar table-success, yer değişen table-warning, iptal table-danger`,`Tablo table-responsive kutusunun içinde`,`768 px ve üstünde program 8, bilgi kutusu 4 birim yan yana`,`Telefonda bilgi kutusu tablonun altında`,`Bağış koşulları dl ile, slogan blockquote ile yazılmış`],
+ hatalar:[`Satır rengini tabloya vermek: <code>table-success</code> <code>&lt;table&gt;</code>'a yazılırsa bütün tablo yeşil olur; yalnız ilgili <code>&lt;tr&gt;</code>'ye yazılır.`,`<code>table-striped</code> çalışmıyor sanmak: satırların <code>tbody</code> içinde olması gerekir; başlık satırını da <code>thead</code>'e al.`,`<code>table-responsive</code> sınıfını tabloya vermek: bu sınıf tabloyu saran <code>div</code>'e verilir.`],
+ ekstra:{metin:`Tabloya, ekran okuyucuların ve arama motorlarının tabloyu tanıması için bir başlık (caption) ekle ve Bootstrap'in caption'ı tablonun üstüne alan sınıfını bul.`,link:`https://developer.mozilla.org/en-US/docs/Web/HTML/Element/caption`,ad:`MDN: caption`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="${CDN_CSS}">
+  <link rel="stylesheet" href="stil.css">
+  <!-- stil.css içeriği (önizleme için burada gösteriliyor) -->
+  <style>
+    .bant { padding: 18px 15px 6px; margin-bottom: 15px; }
+    .kutu { padding: 14px 16px; margin-bottom: 15px; }
+  </style>`,
+ govde:`<div class="container-fluid bg-danger text-white bant">
+  <h1>Can Damlası Gönüllüleri</h1>
+  <p>Mobil kan bağışı aracı · Nisan programı</p>
+</div>
+<div class="container">
+  <div class="row">
+    <div class="col-12 col-md-8">
+      <h2>Araç nerede, ne zaman?</h2>
+      <div class="table-responsive">
+        <table class="table table-striped table-hover table-bordered table-sm">
+          <thead class="thead-dark">
+            <tr><th>Tarih</th><th>Gün</th><th>Yer</th><th>Saat</th><th>Durum</th></tr>
+          </thead>
+          <tbody>
+            <tr class="table-success"><td>3 Nisan</td><td>Cuma</td><td>Merkez Meydanı</td><td>10.00–17.00</td><td>Tamamlandı · 86 ünite</td></tr>
+            <tr class="table-success"><td>7 Nisan</td><td>Salı</td><td>Meslek Yüksekokulu</td><td>09.30–16.00</td><td>Tamamlandı · 92 ünite</td></tr>
+            <tr class="table-danger"><td>10 Nisan</td><td>Cuma</td><td>Sanayi Sitesi</td><td>10.00–15.00</td><td>İptal (fırtına uyarısı)</td></tr>
+            <tr class="table-warning"><td>14 Nisan</td><td>Salı</td><td>Spor Kompleksi otoparkı</td><td>11.00–18.00</td><td>Yer değişti</td></tr>
+            <tr><td>17 Nisan</td><td>Cuma</td><td>Liman Çarşısı önü</td><td>11.00–19.00</td><td>Planlandı</td></tr>
+            <tr><td>21 Nisan</td><td>Salı</td><td>Devlet Hastanesi bahçesi</td><td>09.00–15.00</td><td>Planlandı</td></tr>
+            <tr><td>24 Nisan</td><td>Cuma</td><td>Merkez Meydanı</td><td>10.00–17.00</td><td>Planlandı</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-muted">Yeşil: tamamlandı · Sarı: yer değişti · Kırmızı: iptal</p>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="bg-light kutu">
+        <h3>Kimler bağış yapabilir?</h3>
+        <dl>
+          <dt>Yaş</dt>
+          <dd>18–65 arası</dd>
+          <dt>Kilo</dt>
+          <dd>En az 50 kg</dd>
+          <dt>İki bağış arası</dt>
+          <dd>Erkeklerde 90, kadınlarda 120 gün</dd>
+        </dl>
+      </div>
+      <blockquote class="blockquote">
+        <p>Bir ünite kan, üç hastaya umut olur.</p>
+        <footer class="blockquote-footer">Gönüllü sloganımız</footer>
+      </blockquote>
+    </div>
+  </div>
+</div>
+<script src="${CDN_JQ}"><\/script>
+<script src="${CDN_JS}"><\/script>`
+},
+{
+ ad:`🏁 Mini proje · Üretici Pazarı`,
+ baslik:`Bereket Üretici Pazarı`,
+ ozet:`Senaryo: Akçayazı köy meydanında her cumartesi kurulan Bereket Üretici Pazarı'nın tanıtım sayfasını hazırlıyorsun. Sayfada bu haftanın ürün ve fiyat tablosu, pazar kuralları, dört üreticinin fotoğraflı tanıtımı ve bir üreticinin sözü yer alacak. Ziyaretçilerin çoğu sayfaya telefondan bakacak; geniş ekranda tablo ve kurallar yan yana, üreticiler dörder dizilecek. Bütün düzen ve renkler Bootstrap sınıflarıyla kurulacak; kendi CSS'in yalnız yazı tipini ve birkaç boşluğu değiştirecek.`,
+ haftalar:[`U4 S7: bağlantı + kendi CSS'ini sonra bağlama`,`U4 S7: container-fluid, container, row, kırılma noktası sınıfları`,`U4 S7: renk sınıfları, tipografi (small, blockquote, dl, kbd)`,`U4 S7: table sınıf ailesi, table-responsive`,`U4 S7: rounded-circle`,`U4 S5: font-family (yedekli)`],
+ adimlar:[`Bootstrap bağlantılarını ekle. stil.css'i Bootstrap'ten sonra bağla ve orada sayfanın yazı tipini Georgia (yedeği serif) yap. Bootstrap'in yazı tipi neden ezildi, açıklayabilmelisin.`,`Bant tam genişlikte, yeşil zemin, beyaz yazı: "Bereket Üretici Pazarı" başlığının yanında küçük "her cumartesi"; altında yer ve saat.`,`İlk satırda telefonda alt alta, geniş ekranda (992 px ve üstü) solda 8 birimlik fiyat tablosu, sağda 4 birimlik açık gri "Pazar kuralları" kutusu olsun.`,`Fiyat tablosu: Ürün, Üretici, Fiyat, Not. Satırlar bir arayla renkli, fareyle gelinen satır vurgulu, satırlar sıkışık, başlık satırı koyu. Yeni ürünün satırı yeşil, azalan ürünün "Not" hücresi sarı. Tablo telefonda yalnız kendi içinde kaysın.`,`Pazar kurallarını başlık-açıklama listesiyle yaz. "Fiyat sorarken QR kodu okutun" gibi bir kuralda telefonun tuşunu klavye/tuş elemanıyla göster (örnek: <kbd>Kamera</kbd>).`,`"Üreticilerimiz" bölümünde dört üretici: telefonda bir, küçük ekranda iki, geniş ekranda dört sütun. Fotoğraflar 120 × 120 ve daire biçiminde; adın altında ürünleri gri yazıyla.`,`Sayfanın sonuna bir üreticinin sözünü alıntı + kaynak satırıyla ekle. Sayfayı 375, 768 ve 1280 px genişlikte dene.`],
+ olcut:[`stil.css Bootstrap'ten sonra, yazı tipi Georgia`,`Bant: container-fluid + bg-success, başlıkta small`,`≥992 px: tablo 8, kurallar 4 birim; telefonda alt alta`,`Tablo: striped + hover + sm + thead-dark, table-responsive içinde`,`Bir satır table-success, bir hücre table-warning`,`Kurallar dl ile; içinde en az bir kbd`,`Üreticiler 1 → 2 → 4 sütun (col-12 col-sm-6 col-lg-3), fotoğraflar rounded-circle`,`Sayfa sonunda blockquote + blockquote-footer`],
+ hatalar:[`Yazı tipini Bootstrap'ten önce bağlanan stil.css'te değiştirmek: Bootstrap'in <code>body</code> kuralı sonra geldiği için yazı tipi değişmez.`,`Üretici kartlarına yalnız <code>col-lg-3</code> yazmak: 576–991 px arasında kartlar tam genişlik olur; iki sütun için <code>col-sm-6</code> de gerekir.`,`Hücre rengini <code>&lt;tr&gt;</code>'ye vermek: bütün satır boyanır; yalnız bir hücre için <code>&lt;td&gt;</code>'ye yazılır.`],
+ ekstra:{metin:`Pazarın yerini gösteren bir harita ekle ve haritanın telefonda da en-boy oranını koruyarak tam genişlikte görünmesini sağla. Bootstrap'in "embed-responsive" sınıflarını araştır.`,link:`https://developer.mozilla.org/en-US/docs/Web/HTML/Element/iframe`,ad:`MDN: iframe`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="${CDN_CSS}">
+  <link rel="stylesheet" href="stil.css">
+  <!-- stil.css içeriği (önizleme için burada gösteriliyor) -->
+  <style>
+    body { font-family: Georgia, serif; }
+    .bant { padding: 18px 15px 6px; margin-bottom: 15px; }
+    .kutu { padding: 14px 16px; margin-bottom: 15px; }
+    .uretici { margin-bottom: 20px; }
+    .uretici h4 { margin: 10px 0 0; }
+  </style>`,
+ govde:`<div class="container-fluid bg-success text-white bant">
+  <h1>Bereket Üretici Pazarı <small>her cumartesi</small></h1>
+  <p>Akçayazı köy meydanı · 08.00–14.00 · Aracısız, köylüden sofraya</p>
+</div>
+<div class="container">
+  <div class="row">
+    <div class="col-12 col-lg-8">
+      <h2>Bu hafta tezgâhta</h2>
+      <div class="table-responsive">
+        <table class="table table-striped table-hover table-sm">
+          <thead class="thead-dark">
+            <tr><th>Ürün</th><th>Üretici</th><th>Fiyat</th><th>Not</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Köy yumurtası (30'lu)</td><td>Hatice Akın</td><td>210 ₺</td><td>Gezen tavuk</td></tr>
+            <tr><td>Süzme çiçek balı (1 kg)</td><td>Rıza Yener</td><td>650 ₺</td><td>Tadım ücretsiz</td></tr>
+            <tr class="table-success"><td>Ev eriştesi (1 kg)</td><td>Gülay Öz</td><td>180 ₺</td><td>Bu hafta yeni</td></tr>
+            <tr><td>Domates (kg)</td><td>Osman Kaya</td><td>45 ₺</td><td class="table-warning">Son 20 kg</td></tr>
+            <tr><td>Tulum peyniri (1 kg)</td><td>Gülay Öz</td><td>480 ₺</td><td>6 ay olgunlaştırma</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="bg-light kutu">
+        <h3>Pazar kuralları</h3>
+        <dl>
+          <dt>Çanta</dt>
+          <dd>Bez çantanı getir; poşet verilmez.</dd>
+          <dt>Fiyat</dt>
+          <dd>Tezgâhtaki QR kodu <kbd>Kamera</kbd> ile okut, güncel fiyatı gör.</dd>
+          <dt>Ödeme</dt>
+          <dd>Nakit ve kart geçerli.</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <h2>Üreticilerimiz</h2>
+  <div class="row">
+    <div class="col-12 col-sm-6 col-lg-3 uretici">
+      <img src="hatice.jpg" class="rounded-circle" width="120" height="120" alt="Hatice Akın">
+      <h4>Hatice Akın</h4>
+      <p class="text-muted">Yumurta, tavuk</p>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3 uretici">
+      <img src="riza.jpg" class="rounded-circle" width="120" height="120" alt="Rıza Yener">
+      <h4>Rıza Yener</h4>
+      <p class="text-muted">Bal, polen</p>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3 uretici">
+      <img src="gulay.jpg" class="rounded-circle" width="120" height="120" alt="Gülay Öz">
+      <h4>Gülay Öz</h4>
+      <p class="text-muted">Erişte, tulum peyniri</p>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3 uretici">
+      <img src="osman.jpg" class="rounded-circle" width="120" height="120" alt="Osman Kaya">
+      <h4>Osman Kaya</h4>
+      <p class="text-muted">Domates, biber, fasulye</p>
+    </div>
+  </div>
+  <blockquote class="blockquote">
+    <p>Toprağa ne verirsen onu alırsın; biz de size tam olarak onu getiriyoruz.</p>
+    <footer class="blockquote-footer">Hatice Akın, yumurta üreticisi</footer>
+  </blockquote>
+</div>
+<script src="${CDN_JQ}"><\/script>
+<script src="${CDN_JS}"><\/script>`
+}
+];
+
+APPS.forEach(a=>{if(a.sayfalar&&!a.govde)a.govde=a.sayfalar[0].govde});
+/* sunumdaki küçük önizleme internetsiz: CDN yerine gömülü alt küme */
+APPS.forEach(a=>{a.css=bsOniz(a.css);a.govde=bsOniz(a.govde)});
+
+
+const CKJS=`(function(){var R=[];
+function sz(){parent.postMessage({ck:1,h:Math.max(document.body.scrollHeight,document.documentElement.scrollHeight)},'*')}
+function mark(a,sel){var x=document.querySelectorAll('['+a+']');for(var i=0;i<x.length;i++)x[i].removeAttribute(a);var n=0;if(sel){try{var q=document.querySelectorAll(sel);n=q.length;for(var j=0;j<q.length;j++)q[j].setAttribute(a,'')}catch(e){}}return n}
+addEventListener('message',function(e){var d=e.data||{};if(d.rules)R=d.rules;if('hi' in d)mark('data-hl',d.hi);if('hv' in d){var n=mark('data-hv',d.hv);parent.postMessage({ck:1,n:n,k:d.k},'*')}});
+document.addEventListener('mouseover',function(e){var el=e.target,idx=[];for(var i=0;i<R.length;i++){try{if(el.matches(R[i]))idx.push(i)}catch(x){}}var c=typeof el.className==='string'&&el.className.trim()?'.'+el.className.trim().split(/\\s+/).join('.'):'';parent.postMessage({ck:1,over:idx,el:el.tagName.toLowerCase()+c},'*')});
+document.documentElement.addEventListener('mouseleave',function(){parent.postMessage({ck:1,over:[],el:''},'*')});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(a)e.preventDefault()},true);
+document.addEventListener('submit',function(e){e.preventDefault()},true);
+addEventListener('load',sz);var t=0,iv=setInterval(function(){sz();if(++t>14)clearInterval(iv)},300);
+})();`;
+function ckDoc(style,html){return '<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">'+style+'<style>[data-hl]{outline:3px dashed #f59e0b!important;outline-offset:-3px}[data-hv]{outline:3px solid #2563eb!important;outline-offset:-3px;background-image:linear-gradient(rgba(37,99,235,.2),rgba(37,99,235,.2))!important}</style></head><body>'+prepImg(html)+'<script>'+CKJS+'<\/script></body></html>'}
+const CKS=[];
+addEventListener('message',e=>{const d=e.data;if(!d||!d.ck)return;const m=CKS.find(x=>x.fr.contentWindow===e.source);if(m)m.onMsg(d)});
+function mkFrame(doc,LW,title,est){
+  const el=document.createElement('div');el.className='pane mock';
+  el.innerHTML='<div class="pane-h"><span>'+title+'</span></div><div class="mockwrap"><div class="mockbox"><iframe sandbox="allow-scripts" title="Sayfa maketi"></iframe></div></div>';
+  const wrap=$('.mockwrap',el),box=$('.mockbox',el),fr=$('iframe',el);let ch=0,got=false;est=est||Math.round(LW*.62);
+  const fit=()=>{const W=wrap.clientWidth,Hh=wrap.clientHeight;if(!W||!Hh)return;const h=ch||est;const sc=Math.min(W/LW,Hh/h,3);box.style.width=LW*sc+'px';box.style.height=h*sc+'px';fr.style.width=LW+'px';fr.style.height=h+'px';fr.style.transform='scale('+sc+')'};
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(wrap);
+  const api={el,fr,fit,send(m){try{fr.contentWindow.postMessage(m,'*')}catch(e){}},onMsg:null,ready:null};
+  api.onMsg=d=>{if(d.h&&d.h!==ch){const first=!got;got=true;ch=d.h;fit();if(first&&api.ready)api.ready()}if(api.extra)api.extra(d)};
+  fr.style.width=LW+'px';fr.style.height=est+'px';fr.style.transform='scale(.25)';box.style.width=LW*.25+'px';box.style.height=est*.25+'px';
+  CKS.push(api);fr.srcdoc=doc;return api;
+}
+
+/* ---------- ağaç yardımcıları ---------- */
+function parseBody(html){const d=new DOMParser().parseFromString('<!DOCTYPE html><html><head></head><body>'+html+'</body></html>','text/html');let n=0;const all=[d.body,...d.body.querySelectorAll('*')];all.forEach(e=>e.setAttribute('data-n',n++));return {doc:d,body:d.body,all}}
+function nodeLab(e){let t='';for(const c of e.childNodes)if(c.nodeType===3)t+=c.nodeValue;t=t.replace(/\s+/g,' ').trim();return t.length>13?t.slice(0,12)+'…':t}
+function treeHTML(root,vis){
+  const rec=e=>{const n=+e.getAttribute('data-n');if(vis&&!vis(n))return '';const kids=[...e.children].map(rec).filter(Boolean);
+    const cl=e.className?'.'+String(e.className).split(' ')[0]:'';
+    return '<li><span class="nd" data-n="'+n+'">'+e.tagName.toLowerCase()+(cl?'<i>'+esc(cl)+'</i>':'')+(nodeLab(e)?'<small>'+esc(nodeLab(e))+'</small>':'')+'</span>'+(kids.length?'<ul>'+kids.join('')+'</ul>':'')+'</li>'};
+  return '<ul>'+rec(root)+'</ul>';
+}
+function miniOf(P){const m=document.createElement('div');m.className='mini';m.innerHTML=P.body.innerHTML;return m}
+function lines(code,on){return code.split('\n').map((l,i)=>'<span class="sl'+(on&&on.includes(i)?' on':'')+'">'+(hl2(l)||' ')+'</span>').join('')}
+
+/* ölçekli tarayıcı penceresi: iframe mantıksal W piksel genişliğinde, kutuya sığdırılır */
+function ekran(host,o){
+  const el=document.createElement('div');el.className='ekr'+(o.cls?' '+o.cls:'');
+  el.innerHTML='<div class="ekr-bar"><span>🔒 '+(o.url||'parmakucu.org')+'</span><b class="ekr-w"></b></div><div class="ekr-in"><div class="ekr-box"><iframe sandbox="allow-scripts" title="Önizleme"></iframe></div></div>';
+  host.appendChild(el);
+  const inn=$('.ekr-in',el),box=$('.ekr-box',el),fr=$('iframe',el);
+  let W=o.W||375;
+  const api={el:el,fr:fr,H:o.H||600,sc:1};
+  const fit=()=>{const bw=inn.clientWidth,bh=inn.clientHeight;if(!bw||!bh)return;
+    const ref=o.maxW||W;const sc=Math.min((bw-6)/ref,o.H?(bh-6)/o.H:9,o.maxSc||1.5);
+    const h=o.H||Math.floor((bh-6)/sc);
+    fr.style.width=W+'px';fr.style.height=h+'px';fr.style.transform='scale('+sc+')';
+    box.style.width=Math.floor(W*sc+6)+'px';box.style.height=Math.floor(h*sc+6)+'px';
+    $('.ekr-w',el).textContent=(o.lab?o.lab+' · ':'')+W+(o.H?' × '+o.H:'')+' px';
+    api.H=h;api.sc=sc;if(api.onfit)api.onfit()};
+  api.fit=fit;api.setW=w=>{W=w;fit()};api.setH=h=>{o.H=h;fit()};api.setDoc=d=>{fr.srcdoc=d};api.setLab=l=>{o.lab=l;fit()};
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(inn);
+  fr.srcdoc=o.doc;setTimeout(fit,0);
+  return api;
+}
+
+/* ---------- U4 S7 · koşan örnek: Parmak Ucu 2027 klavye yarışması ---------- */
+const svgD=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+function avatar(renk,w,h){w=w||200;h=h||200;const m=Math.min(w,h),cx=w/2;
+ return svgD('<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><rect width="'+w+'" height="'+h+'" fill="'+renk+'"/><circle cx="'+cx+'" cy="'+(h*.42)+'" r="'+(m*.21)+'" fill="#fde2c4"/><path d="M'+(cx-m*.22)+' '+(h*.36)+' q'+(m*.22)+' -'+(m*.28)+' '+(m*.44)+' 0" fill="#5b3a29"/><ellipse cx="'+cx+'" cy="'+(h*1.04)+'" rx="'+(m*.4)+'" ry="'+(h*.38)+'" fill="#ffffffd9"/></svg>')}
+const FIN=[['Duru Aksoy','Bafra Anadolu L.',92,98,'#4dabf7','duru'],['Emir Yalçın','Atakum Fen L.',88,97,'#f783ac','emir'],['Nehir Coşkun','Çarşamba MTAL',85,99,'#69db7c','nehir'],['Yiğit Kılınç','Havza Anadolu L.',81,96,'#ffd43b','yigit'],['Selin Öztürk','İlkadım Anadolu L.',79,98,'#b197fc','selin'],['Kerem Doğan','Terme Anadolu L.',77,95,'#ffa94d','kerem']];
+/* önizlemede kişi fotoğrafları (duru.jpg …) yerine çizim */
+function resimler(h){FIN.forEach(f=>{h=h.split('src="'+f[5]+'.jpg"').join('src="'+avatar(f[4])+'"');h=h.split('src="'+f[5]+'-genis.jpg"').join('src="'+avatar(f[4],300,200)+'"')});return h}
+/* stil.css: koşan örneğin kendi küçük kuralları (Bootstrap'ten sonra bağlı) */
+const PU_CSS='.bant{padding:16px 15px 4px}.row>div{border:3px solid #fff;padding-top:8px;padding-bottom:4px}.kart{background:#e7f1ff;border-left:6px solid #007bff;padding:8px 12px;margin-bottom:12px}.kart b{display:block;font-size:1.15em}';
+function bsDoc(html,o){o=o||{};
+ const css=o.bs===false?'body{margin:8px}':(o.once?o.once:'')+BSCSS+(o.sonra||'');
+ return '<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><style>html{font-size:'+(o.fs||22)+'px}'+css+(o.bs===false?'':(o.pu===false?'':PU_CSS))+(o.css||'')+'</style></head><body>'+prepImg(resimler(html.replace(/<link[^>]*>\s*/g,'').replace(/<script[\s\S]*?<\/script>\s*/g,'')))+
+  '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");if(a)e.preventDefault()},true)<\/script></body></html>'}
+const PU_BANT=`<div class="container-fluid bg-dark text-white bant">
+  <h1>Parmak Ucu 2027</h1>
+  <p>Samsun il geneli 10 parmak klavye yarışması</p>
+</div>`;
+const PU_KART=n=>FIN.slice(0,n||6).map(f=>'    <div class="col-12 col-sm-6 col-lg-4">\n      <div class="kart"><b>'+f[0]+'</b>'+f[1]+' · '+f[2]+' kelime/dk</div>\n    </div>').join('\n');
+const PU_TAM=PU_BANT+`
+<div class="container">
+  <p class="text-success"><b>Kayıtlar açık · son gün 20 Mart</b></p>
+  <div class="row">
+    <div class="col bg-info text-white">📅 Final: 12 Nisan</div>
+    <div class="col bg-info text-white">📍 Samsun AKM</div>
+    <div class="col bg-info text-white">🏆 Ödül: dizüstü</div>
+  </div>
+  <h3>Finalistler <small class="text-muted">6 öğrenci</small></h3>
+  <div class="row">
+`+PU_KART()+`
+  </div>
+  <h3>Sıralama</h3>
+  <table class="table table-striped table-hover table-sm">
+    <thead class="thead-dark"><tr><th>#</th><th>Ad Soyad</th><th>Hız</th><th>Doğruluk</th></tr></thead>
+    <tbody>`+FIN.slice(0,4).map((f,i)=>'<tr'+(i<3?' class="table-success"':'')+'><td>'+(i+1)+'</td><td>'+f[0]+'</td><td>'+f[2]+'</td><td>%'+f[3]+'</td></tr>').join('')+`</tbody>
+  </table>
+  <blockquote class="blockquote">
+    <p>Klavyeye bakmamayı öğrendiğim gün hızım ikiye katlandı.</p>
+    <footer class="blockquote-footer">Ilgın Er, 2026 şampiyonu</footer>
+  </blockquote>
+</div>`;
+/* bir class listesinde, W genişliğinde etkin olan col sınıfı */
+function etkin(cls,W){const L=cls.trim().split(/\s+/);let best=null;
+ BP.forEach(b=>{if(W>=b[1])L.forEach(c=>{const m=c.match(/^col(?:-(sm|md|lg|xl))?(?:-(\d+))?$/);if(m&&(m[1]||'')===b[0])best=c})});return best}
+function boyutAd(W){let k=0;BP.forEach((b,i)=>{if(W>=b[1])k=i});return k}
+const BOY=[['En küçük','<576 px','col-','📱 telefon (dikey)'],['Küçük','≥576 px','col-sm-','📱 telefon (yatay)'],['Orta','≥768 px','col-md-','📟 tablet'],['Geniş','≥992 px','col-lg-','💻 dizüstü'],['En geniş','≥1200 px','col-xl-','🖥️ geniş masaüstü']];
+const BOY_PRE=[['📱 En küçük',400],['Küçük',640],['📟 Orta',860],['💻 Geniş',1080],['🖥️ En geniş',1260]];
+
+/* gerçek site maketi: çevrim içi kurs platformu */
+const GS_CSS='.kutu{padding:12px 16px;margin-bottom:15px;border-radius:.4rem}.kurs{background:#fff;border:1px solid #dee2e6;border-radius:.4rem;padding:8px;margin-bottom:15px}.kurs h5{margin:6px 0 0}.kurs img{width:100%;height:110px;border-radius:.3rem}body{background:#f1f3f5}.row>div{border:0;padding-top:0;padding-bottom:0}';
+const GS_HTML=`<div class="container-fluid bg-dark text-white bant"><b>📘 DersAtlası</b> · Kurslar · Eğitmenler · Giriş yap</div>
+<div class="container">
+  <div class="row">
+    <div class="col-12 col-md-8"><div class="bg-primary text-white kutu"><h3>Yaz okulu başladı</h3><p>Bütün kodlama kurslarında ilk ders ücretsiz.</p></div></div>
+    <div class="col-12 col-md-4"><div class="bg-warning kutu"><h4>Bugünün canlı dersi</h4><p>HTML formları · 20.00</p></div></div>
+  </div>
+  <div class="row">`+[['Python\'a giriş','24 ders · 4,8 ★'],['Web tasarımın temelleri','18 ders · 4,7 ★'],['Mobil uygulama','30 ders · 4,6 ★'],['Veri tabanı','16 ders · 4,9 ★']].map(k=>'<div class="col-12 col-sm-6 col-lg-3"><div class="kurs"><img src="kurs.jpg" alt=""><h5>'+k[0]+'</h5><span class="text-muted">'+k[1]+'</span></div></div>').join('')+`</div>
+</div>`;
+
+/* ---------- slayt tanımları ---------- */
+const S=[];
+const add=o=>S.push(o);
+const MG='Giriş',MA='A. Bootstrap\'i bağlamak',MB='B. Konteyner ve renk',MD='C. Grid yapısı',ME='D. Tipografi ve kenarlık',MF='E. Tablo sınıfları',MR='F. Gerçek hayatta',MP='G. Pekiştirme',MK='Kapanış';
+const K=x=>'<code class="i">'+esc(x)+'</code>';
+const PLUS=src=>'<span class="plus">➕ Kitabın ötesinde · '+src+'</span>';
+function bs(mod,h,say,code,o){add(Object.assign({t:'demo',build:'bscr',mod:mod,h:h,say:say,code:code},o||{}))}
+
+/* ===== GİRİŞ ===== */
+add({t:'hero',mod:'Web Tabanlı Uygulama Geliştirme · U4 · S7',h:'Hazır sınıflarla hızlı ve duyarlı sayfa:<br>Bootstrap, konteyner ve grid',say:'Kitap 4.4.3 (s. 146–154) · Koşan örnek: Parmak Ucu 2027 klavye yarışması sitesi'});
+add({t:'list',mod:MG,h:'🎯 Bu sunumun sonunda…',items:[
+ ['🔗','Bootstrap\'i sayfaya <b>bağlayıp</b> sınıf adlarıyla stil vereceksin'],
+ ['📦','<b>container</b> ile <b>container-fluid</b> farkını ve beş ekran boyutunu bileceksin'],
+ ['🧱','<b>row</b> ve <b>12 sütunlu grid</b> ile ekrana göre değişen düzen kuracaksın'],
+ ['🎨','Hazır <b>renk</b>, <b>tipografi</b>, <b>tablo</b> ve <b>kenarlık</b> sınıflarını kullanacaksın']]});
+add({t:'cards',mod:MG,h:'🔗 Ön bilgi: önceki konulardan hatırla',n:3,items:[
+ ['🔍','Medya sorgusu (S6)','min-width ile "en az şu genişlikte" kuralı'],
+ ['📄','Sayfa dışı CSS (S1)','link rel="stylesheet" ile dosya bağlamak'],
+ ['📋','Tablo ve dl (U3)','thead, tbody, th, td · dt ile dd']]});
+add({t:'demo',mod:MG,h:'❓ Sorun: yarışma sitesi yarın sabah yayında olmalı',say:'Finalistler telefonda alt alta, tablette ikişer, bilgisayarda üçer dizilecek. Solda S6\'daki gibi elle yazılan CSS, ortada Bootstrap ile yazılan HTML. Sonuç ikisinde de aynı.',build:'acilis'});
+add({t:'html',mod:MG,h:'Benzetme: marangoz mu, hazır modül dolap mı?',html:`<div class="benz"><div class="bk"><h4>🪚 Marangoz</h4><div class="sr"><i>Her dolabı ölçer, keser, boyar</i></div><div class="sr"><i>İstediğin her şey olur ama uzun sürer</i></div><div class="sr"><i>= Kendi CSS'ini sıfırdan yazmak</i></div></div><div class="ok">⇄</div><div class="bk"><h4>🧩 Hazır modül dolap</h4><div class="sr"><i>30, 60, 90 cm'lik modülleri yan yana dizersin</i></div><div class="sr"><i>Hızlı, ölçüler zaten birbirine uyar</i></div><div class="sr"><i>= Framework'ün hazır sınıflarını kullanmak</i></div></div></div>
+<div class="benznot">Framework (okunuşu "freymvörk"): önceden yazılmış, tekrar tekrar kullanılan CSS ve JS sınıfları seti.</div>`});
+add({t:'html',mod:MG,h:'Bootstrap: en çok tercih edilen CSS framework',html:`<div class="ozl"><div><b>✍️ Kolay</b><span>Kolay ve anlaşılır kod yapısı</span><span>Kaynak, doküman ve örneğe ulaşmak kolay</span></div><div><b>📱 Uyumlu</b><span>Neredeyse tüm tarayıcılarla çalışır</span><span>Farklı ekran çözünürlüklerine uygun tasarım</span></div><div><b>🧰 Zengin</b><span>Grid, tipografi, slider gibi hazır yapılar</span><span>Birçok eleman için JS efekt desteği</span></div><div><b>🔓 Açık</b><span>Açık kaynak: kodlarına müdahale edilebilir</span><span>Sürekli güncellenir</span></div></div>
+<div class="defnote">Kitap Bootstrap 4'ü işler; derste de <b>4.6</b> sürümünü kullanacağız. Eskiden: "5 beta aşamasında". Bugün: Bootstrap 5 kararlı sürüm; temel sınıflar büyük ölçüde aynı.</div>`});
+
+/* ===== A. BAĞLAMAK ===== */
+add({t:'sec',mod:MA,em:'🔗',h:'A. Bootstrap\'i sayfaya bağlamak',say:'Sınıflar nereden geliyor ve sayfaya nasıl gelir? Kitap 4.4.3, Uygulama 25 (s. 146–147)'});
+add({t:'demo',mod:MA,h:'Bir sınıf adının arkasında ne var?',say:'Bootstrap, binlerce satırlık hazır bir CSS dosyasıdır. Sınıf adı yazınca o dosyadaki kural çalışır. Koddaki bir sınıfa tıkla.',build:'arka'});
+add({t:'demo',mod:MA,h:'1. Adım: CSS dosyasını head içine bağla',say:'S1\'deki sayfa dışı CSS yöntemi: tek fark, dosya bizim klasörümüzde değil, internetteki bir sunucuda.',build:'baglanti',adim:0});
+add({t:'demo',mod:MA,h:'2. Adım: JS dosyalarını body\'nin sonuna bağla',say:'Açılır menü, slider gibi hareketli parçalar JavaScript ister. Kitap: script kodları </body> etiketinden hemen önceki satıra.',build:'baglanti',adim:1});
+add({t:'html',mod:MA,h:'CDN: dosya en yakın sunucudan gelir',html:`<div class="cdn"><div class="cdn-m"><div class="cdn-s c1">🗄️ Frankfurt</div><div class="cdn-s c2">🗄️ İstanbul</div><div class="cdn-s c3">🗄️ Virginia</div><div class="cdn-u">🧑‍💻 Samsun'daki öğrenci</div><div class="cdn-ok">bootstrap.min.css</div></div>
+<div class="cdn-y"><div class="defbig">${PLUS('MDN Glossary: CDN')}<b>CDN</b> (Content Delivery Network, içerik dağıtım ağı): aynı dosyayı dünyanın her yerinde kopyalayıp ziyaretçiye en yakın sunucudan veren ağ.</div>
+<div class="hintbox">⚠️ <b>İnternet yoksa</b> CDN'e ulaşılamaz, sınıflar çalışmaz. Çözüm: dosyayı indir, <code>css/bootstrap.min.css</code> olarak bağla.</div>
+<div class="hintbox">🕰️ Eskiden (Bootstrap 4) JS için jQuery de gerekirdi. Bugün Bootstrap 5 tek bir bundle dosyası yeter.</div></div></div>`});
+bs(MA,'İlk deneme: Bootstrap çalışıyor mu?','Kitabın Uygulama 25 kontrolü: bağlantı doğruysa yeşil, köşeleri yuvarlak bir kutu görünür. Önce bağlantıyı kopar, sonra geri bağla.',`<div class="alert alert-success">
+  <strong>Başardınız!</strong>
+  Artık Bootstrap 4 Framework
+  kullanıyorsunuz.
+</div>`,{bag:true,W:560,fs:24,pu:false,try:'<code>alert-success</code> yerine <code>alert-danger</code> yaz (S8\'de bütün uyarı kutuları gelecek).'});
+add({t:'demo',mod:MA,h:'Şablon ve kendi CSS\'in: sıra önemli',say:`${PLUS('Bootstrap docs: Introduction')} Kitap: bu iskelet bütün sayfalarda şablon olarak kullanılır. Kendi stil.css\'ini Bootstrap\'ten SONRA bağla: aynı seçicide sonra gelen kazanır (S1).`,build:'ezme'});
+
+/* ===== B. KONTEYNER VE RENK ===== */
+add({t:'sec',mod:MB,em:'📦',h:'B. Konteyner ve renk sınıfları',say:'Her şeyi saran kutu ve tek kelimeyle renk. Kitap 4.4.3.1–4.4.3.2 (s. 147–148)'});
+add({t:'demo',mod:MB,h:'Bootstrap\'in beş ekran boyutu',say:'Bootstrap ekranları beş boyutta tanımlar (Tablo 4.16). S6\'daki kırılma noktaları burada hazır: 576, 768, 992, 1200. Kaydırıcıyı sür.',build:'boyutlar'});
+add({t:'demo',mod:MB,h:'container: basamak basamak büyüyen kutu',say:'Sabit konteyner ekranın tamamını kaplamaz. İki kırılma noktası arasında genişliği sabit kalır, kenar boşlukları değişir. Kaydırıcıyı sür, grafikteki noktayı izle.',build:'kont'});
+add({t:'demo',mod:MB,h:'container mı, container-fluid mi?',say:'Kitabın iki örneği aynı pencerede. Fluid (akışkan) konteyner her genişlikte ekranın tamamını kaplar.',build:'fluid'});
+add({t:'demo',mod:MB,h:'Renk sınıfları: text-* ve bg-*',say:'Kitap: yazı rengi için text, arka plan için bg sınıfı (Tablo 4.17). Renk adları anlam taşır. Bir renge tıkla.',build:'renk'});
+bs(MB,'Parmak Ucu · Adım 1: bant ve duyuru','Bant ekranı boydan boya kaplasın (fluid), içerik kenarlardan boşluklu dursun. "bant" sınıfı bizim stil.css\'teki küçük iç boşluk kuralı.',PU_BANT+`
+<div class="container">
+  <p class="text-success">
+    Kayıtlar açık · son gün 20 Mart
+  </p>
+</div>`,{W:700,fs:22,edit:true,try:'<code>bg-dark</code> yerine <code>bg-primary</code>, <code>text-success</code> yerine <code>text-danger</code> yaz.'});
+
+/* ===== C. GRID ===== */
+add({t:'sec',mod:MD,em:'🧱',h:'C. Grid yapısı: 12 sütun',say:'Sayfayı ekran boyuna göre yeniden düzenlenen sütunlara bölmek. Kitap 4.4.3.3 (s. 148–151)'});
+add({t:'demo',mod:MD,h:'Ekran 12 sütuna ayrılmış kabul edilir',say:'Grid (ızgara): ekranı 12 eşit birime bölen düzen. Sütunlar bazen birleşik, bazen ayrı kullanılır. Benzetme: 12 bölmeli raf. Bir bölme düzeni seç.',build:'oniki'});
+bs(MD,'row + col: eşit paylaşım','Sütunlar kapsayıcı <code>row</code> içinde durur. Sayı yazılmayan <code>col</code> sütunları satırı eşit paylaşır. Kutulardaki beyaz çizgi bizim stil.css\'ten.',`<div class="container">
+  <div class="row">
+    <div class="col bg-info">📅 12 Nisan</div>
+    <div class="col bg-info">📍 Samsun AKM</div>
+    <div class="col bg-info">🏆 Dizüstü</div>
+  </div>
+</div>`,{W:700,fs:24,edit:true,try:'Dördüncü bir <code>col</code> ekle: <code>⏰ 10.00</code>. Kutular ne oldu?'});
+bs(MD,'col-sayı: 12 birimden kaç tane?','<code>col-8</code> 12 birimin 8\'ini, <code>col-4</code> 4\'ünü kaplar. Toplam 12 olunca satır tam dolar.',`<div class="row">
+  <div class="col-8 bg-light">
+    <h4>Duyurular</h4>
+    <p>Deneme turu 5 Nisan'da.</p>
+  </div>
+  <div class="col-4 bg-warning">
+    <h4>Takvim</h4>
+    <p>12 Nisan · 10.00</p>
+  </div>
+</div>`,{W:700,fs:22,edit:true,try:'<code>col-8</code> → <code>col-9</code>, <code>col-4</code> → <code>col-3</code> yap. Toplam yine 12 mi?'});
+add({t:'demo',mod:MD,h:'Toplam 12\'yi geçince ne olur?',say:'Kitap: bir sıradaki toplam sütun sayısı 12\'yi geçtiğinde sonraki sütun bir alt satıra yerleşir. Adım adım izle.',build:'tasma12'});
+add({t:'quiz',mod:MD,h:'✋ Hızlı kontrol: satıra sığar mı?',qs:[
+ {q:'Bir <code>row</code> içinde <code>col-6</code>, <code>col-3</code>, <code>col-3</code> var. Kaç satır oluşur?',o:['1 satır: 6 + 3 + 3 = 12','2 satır','3 satır','Hiçbiri görünmez'],c:0,a:'Toplam tam 12: üç sütun aynı satırda.'},
+ {q:'<code>col-5</code>, <code>col-5</code>, <code>col-4</code>: üçüncü kutu nerede?',o:['Alt satırda, solda','İlk satırda, sıkışmış','Hiç görünmez','İlk iki kutunun üstünde'],c:0,a:'5 + 5 = 10; 4 eklenince 14 > 12. Üçüncü kutu alt satıra iner.'}]});
+add({t:'app',mod:MD,n:1,app:0,h:'🛠️ Uygulama 1 · Nöbetçi Eczaneler',goal:'Altınova İlçe Sağlık Müdürlüğü\'nün nöbetçi eczane duyurusu: tam genişlik kırmızı bant, eşit üç sütunda eczaneler, 8 + 4 bilgi satırı.',time:'20–25 dakika',
+ know:[['link + script','bağlantı'],['container-fluid','bant'],['bg-* · text-*','renk'],['row + col','eşit'],['col-8 · col-4','12 birim']]});
+add({t:'demo',mod:MD,h:'Sınıf adını çöz: col-md-4',say:'Ekrana göre değişen sütunlar için sınıf adına boyut kısaltması eklenir (Tablo 4.18). Bir örnek seç: parçalar ve çalıştığı boyutlar görünsün.',build:'cozucu'});
+add({t:'demo',mod:MD,h:'Parmak Ucu · Adım 2: finalist kartları',say:'Kitap: telefon ekranı genellikle en çok iki sütuna ayrılır. Kaydırıcıyı sür; koddaki sarı sınıf o an çalışan sınıftır.',build:'izgara',cfg:'fin'});
+add({t:'demo',mod:MD,h:'Tanımlanmayan boyutlar: yukarı doğru miras',say:'Kitaptaki örnek: <code>col-sm-6 col-md-3</code>. Bir sınıf kendi boyutunda VE daha büyüklerde çalışır; üstte yeni sınıf yoksa aynen sürer. Adım adım ilerle.',build:'miras'});
+add({t:'demo',mod:MD,h:'Kitabın Uygulama 26\'sı: beş boyut, beş düzen',say:'Önce tahmin et: her boyutta kutular kaç satıra dizilir? Sonra boyut düğmesine bas. Kitap: iyi bir tasarım için tüm ekran boyutlarına özel col sınıfı tanımlanmalı.',build:'izgara',cfg:'alti'});
+
+/* ===== D. TİPOGRAFİ VE KENARLIK ===== */
+add({t:'sec',mod:ME,em:'🔤',h:'D. Tipografi ve kenarlık sınıfları',say:'Bootstrap yazıları ve resimleri de hazır biçimlendirir. Kitap 4.4.3.4 ve 4.4.3.6 (s. 151–154)'});
+add({t:'demo',mod:ME,h:'Bağlantıyı eklemek bile yazıları değiştirir',say:'Aynı HTML, Bootstrap\'li ve Bootstrap\'siz. Kitap: varsayılan yazı boyutu 16 piksel, satır yüksekliği 1.5. Düğmelerle karşılaştır.',build:'tipvars'});
+bs(ME,'small ve blockquote: başlık notu ve alıntı','<code>small</code> başlığın içinde daha küçük metin; <code>blockquote</code> sınıfı alıntıyı, <code>blockquote-footer</code> kaynağını biçimlendirir.',`<h3>Finalistler
+  <small class="text-muted">6 öğrenci</small>
+</h3>
+<blockquote class="blockquote">
+  <p>Klavyeye bakmamayı öğrendiğim
+     gün hızım ikiye katlandı.</p>
+  <footer class="blockquote-footer">
+    Ilgın Er, 2026 şampiyonu
+  </footer>
+</blockquote>`,{W:680,fs:22,edit:true,note:'Bootstrap 4\'te small yalnız küçülür; gri renk için <code>text-muted</code> eklenir.',try:'<code>blockquote</code> etiketinden <code>class="blockquote"</code> sözcüğünü sil. Ne değişti?'});
+bs(ME,'dl, kbd, pre: yarışma kuralları','<code>dl</code>: başlık (dt) ve açıklama (dd) listesi. <code>kbd</code>: tuş gibi vurgulanan metin. <code>pre</code>: yazıldığı düzeni korur.',`<dl>
+  <dt>Doğruluk</dt>
+  <dd>%90'ın altı elenir.</dd>
+</dl>
+<p>Başlamak için <kbd>Enter</kbd>
+  tuşuna bas.</p>
+<pre>Hızlı yazmak değil,
+    doğru yazmak önce gelir.
+Gözün ekranda,
+    parmakların ana sırada.</pre>`,{W:680,fs:22,edit:true,try:'<code>&lt;pre&gt;</code> yerine <code>&lt;p&gt;</code> yaz: deneme metninin satırları ne oldu?'});
+add({t:'demo',mod:ME,h:'Kenarlık sınıfları: rounded, rounded-circle, img-thumbnail',say:'Kitap: bu sınıflar img, div ve daha birçok elemana eklenir (Tablo 4.20). Bir sınıf ve bir fotoğraf biçimi seç.',build:'kenar'});
+add({t:'app',mod:ME,n:2,app:1,h:'🛠️ Uygulama 2 · Bilim Fuarı Vitrini',goal:'Merak 2027 bilim fuarı: telefonda 1, küçük ekranda 2, geniş ekranda 3 proje kartı; çerçeveli proje fotoğrafları, daire öğrenci fotoğrafları, jüri alıntısı.',time:'30–35 dakika',
+ know:[['col-12 col-sm-6 col-lg-4','grid'],['small','başlık'],['blockquote','alıntı'],['dl','ölçütler'],['img-thumbnail','fotoğraf']]});
+
+/* ===== E. TABLO ===== */
+add({t:'sec',mod:MF,em:'📋',h:'E. Tablo sınıfları',say:'U3\'te yazdığın tabloya tek kelimeyle zengin görünüm. Kitap 4.4.3.5, Tablo 4.19, Uygulama 28 (s. 152–153)'});
+add({t:'demo',mod:MF,h:'Sıralama tablosunu sınıf sınıf kur',say:'Önce yalnız <code>table</code>, sonra diğerlerini ekle. Kitap: table sınıfı tek başına ya da alt sınıflarla birlikte kullanılır. Fareyi satırların üstünde gezdir.',build:'tablo'});
+bs(MF,'Renk: tabloya, satıra ya da tek hücreye','Kitap: <code>table-primary</code>, <code>table-success</code> gibi sınıflar tabloya, <code>tr</code>\'ye ya da <code>td</code>\'ye verilir. Birden çok sınıf birlikte kullanılabilir.',`<table class="table table-primary
+              table-bordered">
+  <tr><th>#</th><th>Ad</th><th>Hız</th></tr>
+  <tr class="table-success">
+    <td>1</td><td>Duru</td><td>92</td></tr>
+  <tr>
+    <td>2</td><td>Emir</td><td>88</td></tr>
+  <tr class="table-danger">
+    <td>–</td><td>Bora</td>
+    <td class="table-warning">84</td></tr>
+</table>`,{W:620,fs:22,edit:true,pu:false,note:'Bora elendi: hızı yüksek ama doğruluğu %89.',try:'Emir\'in satırına <code>class="table-success"</code> ekle; Bora\'nın hücresini <code>table-info</code> yap.'});
+add({t:'demo',mod:MF,h:'Telefonda geniş tablo: table-responsive',say:`${PLUS('Bootstrap 4.6 docs: Tables')} Beş sütunlu tablo telefona sığmaz, bütün sayfa yana kayar. Tabloyu <code>table-responsive</code> sınıflı bir div\'e alınca yalnız tablo kayar.`,build:'duyarli'});
+add({t:'demo',mod:MF,h:'Parmak Ucu tamamlandı',say:'Bant, bilgi kutuları, finalist kartları, sıralama tablosu ve alıntı: hepsi Bootstrap sınıflarıyla, tek satır medya sorgusu yazmadan. Boyut düğmelerine bas.',build:'izgara',cfg:'tam'});
+add({t:'app',mod:MF,n:3,app:2,h:'🛠️ Uygulama 3 · Kan Bağışı Programı',goal:'Can Damlası Gönüllüleri\'nin mobil bağış aracı programı: renkli satırlı tablo, telefonda kendi içinde kayan tablo, yanda bağış koşulları.',time:'30–35 dakika',
+ know:[['table-striped · hover','tablo'],['thead-dark','başlık'],['table-success','satır'],['table-responsive','telefon'],['col-md-8 · col-md-4','grid']]});
+add({t:'app',mod:MF,n:4,app:3,h:'🏁 Mini proje · Bereket Üretici Pazarı',goal:'Köy pazarının sayfası: fiyat tablosu ve kurallar yan yana, dörder üretici kartı, kendi yazı tipi.',time:'40 dakika + evde tamamlama',
+ know:[['stil.css','sonra bağla'],['col-lg-8 · col-lg-4','grid'],['table ailesi','fiyatlar'],['dl · kbd','kurallar'],['rounded-circle','üreticiler']]});
+
+/* ===== F. GERÇEK HAYATTA ===== */
+add({t:'demo',mod:MR,h:'🌐 Gerçek sitede: çevrim içi kurs platformu',say:'Kurs sitelerinde kart ızgaraları ve vitrin bantları çoğu zaman grid sınıflarıyla kurulur. Boyut düğmelerine bas; sağda sitenin iskeleti.',build:'izgara',cfg:'site'});
+add({t:'html',mod:MR,h:'🔍 F12 görevi: sınıfın arkasındaki kuralı bul',html:`<div class="f12m"><div class="dt"><div class="dt-b"><span class="ac">Elements</span><span>Console</span><span>Sources</span></div>
+<div class="dt-e"><span>&lt;div class="row"&gt;</span><span class="sel">&nbsp;&nbsp;&lt;div class="col-12 col-sm-6 col-lg-4"&gt;</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&lt;div class="kart"&gt;…</span></div>
+<div class="dt-s"><b>Styles</b><span><i>@media (min-width: 992px)</i><br>.col-lg-4 { max-width: 33.33%; }</span><span class="ust"><i>@media (min-width: 576px)</i><br>.col-sm-6 { max-width: 50%; }</span></div></div>
+<div class="list"><div class="it"><span class="em">1️⃣</span><span>Parmak Ucu önizlemesinde bir karta sağ tıkla → <b>İncele</b> (F12)</span></div><div class="it"><span class="em">2️⃣</span><span>Elements\'te <code>col-…</code> sınıflı div\'i seç</span></div><div class="it"><span class="em">3️⃣</span><span><b>Styles</b>\'ta <b>@media</b> kurallarını bul: <s>üstü çizili</s> olan ezilmiştir</span></div><div class="it"><span class="em">4️⃣</span><span>Pencereyi daralt: hangi kural çizilir, hangisi açılır?</span></div></div></div>`});
+add({t:'cards',mod:MR,h:'🏢 Sektörde nasıl yapılıyor?',n:3,items:[
+ ['⚡','Hızlı ilk sürüm','Yönetim paneli, kurum içi uygulama ve ilk denemeler çoğu zaman Bootstrap ile birkaç günde kurulur.'],
+ ['🎨','Kendi teması','Ekip Bootstrap\'in renklerini ve yazı tiplerini kendi markasına göre değiştirir; sınıf adları aynı kalır.'],
+ ['🧭','Başka yollar','Bazı ekipler farklı frameworkler ya da şirketin kendi tasarım sistemini kullanır; grid fikri hepsinde ortaktır.']]});
+
+/* ===== G. PEKİŞTİRME ===== */
+add({t:'list',mod:MP,cls:'bad',h:'⚠️ Sık hatalar (1): bağlantı ve yazım',items:[
+ ['❌','İnternetsiz denemek: CDN\'e ulaşılamaz, sayfa düz HTML görünür. Hata mesajı da çıkmaz.'],
+ ['❌','Kendi stil.css\'ini Bootstrap\'ten önce bağlamak: aynı seçicide Bootstrap kazanır.'],
+ ['❌','Sınıf adında yazım hatası: <code>col-md4</code>, <code>colmd-4</code>, <code>container-fuild</code>. Hiçbir şey olmaz, uyarı da gelmez.'],
+ ['❌','<code>bg-warning</code> üstüne <code>text-white</code>: sarı üstünde beyaz okunmaz (S5 kontrast).']]});
+add({t:'list',mod:MP,cls:'bad',h:'⚠️ Sık hatalar (2): grid',items:[
+ ['❌','<code>col</code>\'ları <code>row</code> olmadan doğrudan container\'a koymak: sütunlar yan yana durmaz.'],
+ ['❌','İstemeden 12\'yi aşmak: üç tane <code>col-md-5</code> → üçüncü kutu alt satıra düşer.'],
+ ['❌','<code>col-md-6</code>\'yı "yalnız tablette" sanmak: geniş ve en geniş ekranda da çalışır.'],
+ ['❌','Telefon için <code>col-6</code> yazmak: en küçük ekranda bile iki sütun, içerik sıkışır.']]});
+add({t:'ex',mod:MP,h:'✍️ Alıştırma (1): kitabın Sıra Sizde\'si',items:[
+ {g:'1. Dört şekil',t:'Dört resmin her biri <code>col-12 col-sm-6 col-md-4 col-lg-4 col-xl-3</code> sınıflı div\'de. Beş boyutta resimler nasıl görünür?',h:'Her boyutta sayıyı bul, 12\'ye böl: bir satıra kaç kutu sığar?',c:'En küçük: 12 → alt alta 4 resim\nKüçük: 6 → 2 + 2\nOrta ve geniş: 4 → 3 yan yana + 1 alt satırda\nEn geniş: 3 → 4 resim yan yana'},
+ {g:'2. Kart düzeni yaz',t:'Dört kart: telefonda alt alta, orta boyda (768 px) iki, geniş ekranda (992 px) dört yan yana. Bir kartın div\'ine hangi sınıflar yazılır?',h:'En küçük için tam genişlik, md için yarım, lg için çeyrek.',c:'<div class="col-12 col-md-6 col-lg-3">'}]});
+add({t:'ex',mod:MP,h:'✍️ Alıştırma (2): tablo ve hata ayıklama',items:[
+ {g:'3. Tablo sınıfları',t:'Satırları bir arayla renkli, her hücresi kenarlıklı, satırları sıkışık bir tablo; başlık satırı koyu. Hangi sınıflar nereye yazılır?',h:'Üç sınıf table etiketine, biri thead\'e.',c:'<table class="table table-striped\n       table-bordered table-sm">\n  <thead class="thead-dark"> …'},
+ {g:'4. İki hata',t:'<code>&lt;div class="container"&gt;&lt;div class="col-md6"&gt;A&lt;/div&gt;&lt;div class="col-md-6"&gt;B&lt;/div&gt;&lt;/div&gt;</code> geniş ekranda A ile B\'yi yan yana göstermiyor. Neden?',h:'Sınıf adını harf harf oku; sütunları ne sarmalı?',c:'1) col-md6 → col-md-6 (tire eksik)\n2) Sütunlar row içinde olmalı:\n<div class="container">\n  <div class="row"> … </div>\n</div>'}]});
+add({t:'quiz',mod:MP,h:'📝 Kendini test et (1/3)',qs:[
+ {q:'Kitaba göre Bootstrap\'in CSS ve JS bağlantıları nereye yazılır?',o:['CSS head içine, JS </body>\'den hemen önce','İkisi de head içine','CSS body sonuna, JS head içine','İkisi de ayrı bir .css dosyasına'],c:0,a:'link head içinde; script kodları body\'nin kapatma etiketinden hemen önce.'},
+ {q:'Ekranın her genişlikte tamamını kaplayan konteyner sınıfı hangisidir?',o:['container-fluid','container','row','col-12'],c:0,a:'container kenarlarda boşluk bırakır; container-fluid her zaman tam genişliktir.'}]});
+add({t:'quiz',mod:MP,h:'📝 Kendini test et (2/3)',qs:[
+ {q:'<code>col-12 col-md-6 col-xl-3</code> sınıflı dört kutu, pencere <b>1000 px</b>. Bir satırda kaç kutu?',o:['2','4','1','3'],c:0,a:'1000 px "geniş" (≥992); col-lg yok, md\'den miras: 6 → yan yana 2.'},
+ {q:'Bir satırda <code>col-7</code> ve <code>col-6</code> var. Ne olur?',o:['İkinci kutu alt satıra iner','İki kutu sıkışıp yan yana durur','İkinci kutu görünmez','Bootstrap hata mesajı verir'],c:0,a:'7 + 6 = 13 > 12: sonraki sütun bir alt satıra yerleşir.'}]});
+add({t:'quiz',mod:MP,h:'📝 Kendini test et (3/3)',qs:[
+ {q:'Tablo satırlarının arka planını <b>bir satır arayla</b> farklı tonda gösteren sınıf hangisidir?',o:['table-striped','table-hover','table-bordered','table-sm'],c:0,a:'striped: çizgili. hover fareyle gelinen satırı, bordered kenarlığı, sm satır yüksekliğini ayarlar.'}]});
+
+/* ===== KAPANIŞ ===== */
+add({t:'html',mod:MK,h:'🧭 Özet şeması',html:`<div class="ozet">
+<div class="oz o1"><h4>🔗 Bağlan</h4><span>CSS: <code>&lt;link&gt;</code> head içinde</span><span>JS: <code>&lt;script&gt;</code> &lt;/body&gt; öncesi</span><span>Kendi stil.css\'in Bootstrap\'ten sonra</span><span>Renk: <code>text-*</code> · <code>bg-*</code></span></div>
+<div class="oz o2"><h4>🧱 Yerleştir</h4><span><code>container</code> · <code>container-fluid</code></span><span><code>row</code> içinde <code>col</code>, toplam 12</span><span><code>col-sm/md/lg/xl-N</code>: o boyut ve üstü</span><span>12\'yi aşan sütun alt satıra</span></div>
+<div class="oz o3"><h4>🎨 Biçimlendir</h4><span><code>small</code> · <code>blockquote</code> · <code>dl</code> · <code>kbd</code> · <code>pre</code></span><span><code>table</code> + striped · hover · bordered · sm</span><span><code>thead-dark</code> · <code>table-success</code>…</span><span><code>rounded</code> · <code>rounded-circle</code> · <code>img-thumbnail</code></span></div>
+</div>`});
+add({t:'html',mod:MK,h:'📖 Sözlük',html:`<div class="sozluk">
+<div><b>framework</b>hazır sınıf ve yapı seti</div>
+<div><b>CDN</b>içerik dağıtım ağı</div>
+<div><b>container</b>kapsayıcı (konteyner)</div>
+<div><b>fluid</b>akışkan, tam genişlik</div>
+<div><b>grid</b>ızgara: 12 sütunlu düzen</div>
+<div><b>row</b>satır: sütunların kabı</div>
+<div><b>col</b>column: sütun</div>
+<div><b>sm · md · lg · xl</b>küçük · orta · geniş · en geniş</div>
+<div><b>striped</b>bir satır arayla renkli</div>
+<div><b>hover</b>fareyle üstüne gelme</div>
+<div><b>bordered</b>kenarlıklı</div>
+<div><b>thumbnail</b>çerçeveli küçük resim</div></div>`});
+add({t:'html',mod:MK,h:'📚 Kaynaklar ve gelecek sunum',html:`<div class="kapanis"><div class="kc"><h4>Kaynaklar</h4><span>Ders kitabı: Web Tabanlı Uygulama Geliştirme 11, s. 146–154</span><span>Bootstrap 4.6 belgeleri: Introduction, Layout (Grid), Content (Typography, Tables), Utilities (Colors, Borders)</span><span>MDN Web Docs: CDN</span></div>
+<div class="kc nx"><h4>Gelecek sunum: Bootstrap bileşenleri</h4><span>Parmak Ucu\'nun iskeleti hazır. Sırada hazır <b>bileşenler</b> var: uyarı kutuları, düğmeler, kartlar, açılır menüler ve duyarlı menü çubuğu, formlar, resim galerisi ve pencere (modal).</span></div></div>`});
+
+/* ---------- etkileşimli bileşenler ---------- */
+function adimci(b,n,cb,ilk){
+  let i=ilk||0;
+  const c=ctl('<button class="btn" data-a="b">⟲ Baştan</button><button class="btn" data-a="p">&larr; Geri</button><button class="btn pri" data-a="n">İleri &rarr;</button><span class="adno"></span>');b.appendChild(c);
+  const draw=()=>{$('.adno',c).textContent='Adım '+(i+1)+' / '+n;cb(i)};
+  c.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const a=t.dataset.a;i=a==='b'?0:Math.max(0,Math.min(n-1,i+(a==='n'?1:-1)));draw()});
+  return {draw:draw,go:k=>{i=k;draw()}};
+}
+function segc(vals,on,cls){return '<div class="seg '+(cls||'')+'">'+vals.map((v,i)=>'<button data-i="'+i+'"'+(i===on?' class="on"':'')+'>'+v+'</button>').join('')+'</div>'}
+function segBind(c,sel,f){$$(sel+' button',c).forEach(x=>x.onclick=()=>{$$(sel+' button',c).forEach(y=>y.classList.toggle('on',y===x));f(+x.dataset.i)})}
+function codeBox(name){const d=document.createElement('div');d.className='pane code';d.innerHTML='<div class="pane-h"><span>'+name+'</span></div><pre></pre>';return {el:d,set:t=>{$('pre',d).innerHTML=hlCSS(t)}}}
+function kolon(g,lbl,cls){const c=document.createElement('div');c.className='col';c.innerHTML='<span class="lbl '+(cls||'neu')+'">'+lbl+'</span>';g.appendChild(c);return c}
+
+/* ---------- U4 S7 yardımcı bileşenler ---------- */
+function bpSerit(host){const el=document.createElement('div');el.className='bps';
+ el.innerHTML=BOY.map((b,i)=>'<div><b>'+b[0]+'</b><span>'+b[1]+' · '+(i?b[2]+'N':'col-N')+'</span></div>').join('');host.appendChild(el);
+ return {el:el,set(W){const k=boyutAd(W);$$('div',el).forEach((d,i)=>d.classList.toggle('on',i===k))}}}
+function kodVurgu(kod,W){const ets=new Set();(kod.match(/class="[^"]*"/g)||[]).forEach(m=>{const e=etkin(m.slice(7,-1),W);if(e)ets.add(e)});
+ return hl2(kod).split(/(<[^>]+>)/).map((p,i)=>i%2?p:p.replace(/\bcol(?:-(?:sm|md|lg|xl))?(?:-\d+)?\b/g,m=>'<span class="'+(ets.has(m)?'cact':'cpas')+'">'+m+'</span>')).join('')}
+function kodKutu(name){const d=document.createElement('div');d.className='pane code';d.innerHTML='<div class="pane-h"><span>'+name+'</span></div><pre></pre>';return {el:d,pre:$('pre',d)}}
+function genKontrol(b,W,pre,min,max){const ct=ctl('<label>Pencere: <input type="range" min="'+(min||320)+'" max="'+(max||1300)+'" step="10" value="'+W+'" class="rw"> <b class="vw"></b></label>'+segc(pre.map(p=>p[0]),-1));b.appendChild(ct);return ct}
+
+/* izgara (grid) deneyi yapılandırmaları */
+const IZ={
+ fin:{w0:400,url:'parmakucu.org',html:'<div class="container">\n  <div class="row">\n'+PU_KART()+'\n  </div>\n</div>',
+  kod:`<div class="container">
+  <div class="row">
+    <div class="col-12 col-sm-6 col-lg-4">
+      <div class="kart">
+        <b>Duru Aksoy</b>Bafra Anadolu L.
+      </div>
+    </div>
+    <!-- 5 kart daha, aynı sınıflarla -->
+  </div>
+</div>`,
+  ipucu:W=>{const k=boyutAd(W),e=etkin('col-12 col-sm-6 col-lg-4',W),n=+e.split('-').pop();return '<b>'+BOY[k][0]+'</b> ('+BOY[k][1]+'): çalışan sınıf <code>'+e+'</code> → '+n+'/12 → satırda <b>'+(12/n)+' kart</b>.'+(k===2?' Orta boy için sınıf yok: <b>sm\'den miras</b>.':k===4?' En geniş için sınıf yok: <b>lg\'den miras</b>.':'')}},
+ alti:{w0:400,url:'uygulama26.html',fs:34,css:'.row>div{text-align:center;color:#fff;font-weight:700;padding:14px 4px}',
+  html:'<div class="container">\n  <div class="row">\n'+[['primary',8],['success',4],['info',8],['warning',4],['dark',8],['secondary',4]].map((k,i)=>'<div class="col-12 col-sm-'+k[1]+' col-md-6 col-lg-4 col-xl-2 bg-'+k[0]+'">Kutu'+(i+1)+'</div>').join('\n')+'\n  </div>\n</div>',
+  kod:`<div class="row">
+  <div class="col-12 col-sm-8 col-md-6
+              col-lg-4 col-xl-2 bg-primary">
+    Kutu1</div>
+  <div class="col-12 col-sm-4 col-md-6
+              col-lg-4 col-xl-2 bg-success">
+    Kutu2</div>
+  <!-- Kutu3–6 aynı: sm-8 / sm-4 sırayla -->
+</div>`,
+  ipucu:W=>['<b>En küçük:</b> col-12 → her kutu tam genişlik, <b>6 satır</b>.','<b>Küçük:</b> col-sm-8 + col-sm-4 = 12 → ikişer kutu, <b>3 satır</b> (geniş-dar).','<b>Orta:</b> col-md-6 + col-md-6 → ikişer eşit kutu, <b>3 satır</b>.','<b>Geniş:</b> col-lg-4 × 3 = 12 → üçer kutu, <b>2 satır</b>.','<b>En geniş:</b> col-xl-2 × 6 = 12 → altısı yan yana, <b>1 satır</b>.'][boyutAd(W)]},
+ tam:{w0:400,url:'parmakucu.org',html:PU_TAM,ad:'İskelet (kısaltılmış)',
+  kod:`<div class="container-fluid bg-dark …">
+<div class="container">
+  <div class="row"> 3 × col </div>
+  <div class="row">
+    6 × col-12 col-sm-6 col-lg-4
+  </div>
+  <table class="table table-striped …">
+  <blockquote class="blockquote">…
+</div>`,
+  ipucu:W=>{const k=boyutAd(W);return '<b>'+BOY[k][0]+'</b>: bilgi kutuları her boyutta 3 eşit sütun (col); finalistler '+(k>=3?'üçer':k>=1?'ikişer':'alt alta')+'. Container genişliği: '+(k?[0,540,720,960,1140][k]+' px':'pencere kadar')+'.'}},
+ site:{w0:1260,url:'dersatlasi.com',html:GS_HTML,css:GS_CSS,ad:'Sitenin iskeleti',
+  kod:`<div class="container-fluid bg-dark">…</div>
+<div class="container">
+  <div class="row">
+    <div class="col-12 col-md-8">vitrin</div>
+    <div class="col-12 col-md-4">canlı ders</div>
+  </div>
+  <div class="row">
+    4 × <div class="col-12 col-sm-6 col-lg-3">
+          kurs kartı</div>
+  </div>
+</div>`,
+  ipucu:W=>{const k=boyutAd(W);return ['📱 <b>Telefon:</b> vitrin, canlı ders ve kurslar alt alta; parmakla kaydırılır.','📱 <b>Küçük:</b> kurslar ikişer; vitrin hâlâ tam genişlik.','📟 <b>Tablet:</b> vitrin 8, canlı ders 4 birim yan yana; kurslar ikişer.','💻 <b>Dizüstü:</b> kurslar dörder (col-lg-3).','🖥️ <b>Geniş ekran:</b> düzen geniş boyuttaki gibi; container 1140 px.'][k]}}
+};
+
+const DEMOS={
+ acilis(b){
+  const g=document.createElement('div');g.className='tri';b.appendChild(g);
+  const c1=kolon(g,'✍️ Elle: kendi CSS\'in (S6)','neu'),c2=kolon(g,'🧩 Bootstrap ile','good'),c3=document.createElement('div');c3.className='col';g.appendChild(c3);
+  c1.appendChild(mkPane(`.sayfa { max-width: 1140px;
+         margin: 0 auto; }
+.satir { display: flow-root; }
+.kutu { float: left;
+        width: 100%;
+        padding: 0 15px; }
+@media (min-width: 576px) {
+  .kutu { width: 50%; }
+}
+@media (min-width: 992px) {
+  .kutu { width: 33.33%; }
+}`,{lang:'css',name:'stil.css'}).el);
+  c2.appendChild(mkPane(`<link rel="stylesheet"
+  href="…bootstrap.min.css">
+
+<div class="container">
+  <div class="row">
+    <div class="col-sm-6
+                col-lg-4">
+      Duru Aksoy …
+    </div>
+    … 2 kart daha
+  </div>
+</div>`,{name:'index.html'}).el);
+  const P=[['📱 Telefon',400],['📟 Tablet',700],['💻 Bilgisayar',1100]];
+  const ct=ctl(segc(P.map(p=>p[0]),0));c3.appendChild(ct);
+  const html='<div class="container"><div class="row">'+FIN.slice(0,3).map(f=>'<div class="col-sm-6 col-lg-4"><div class="kart"><b>'+f[0]+'</b>'+f[1]+'</div></div>').join('')+'</div></div>';
+  const e=ekran(c3,{W:400,maxW:1100,url:'parmakucu.org',doc:bsDoc(html,{fs:48,css:'.row>div{border:0}'})});
+  segBind(ct,'.seg',i=>e.setW(P[i][1]));
+  c3.insertAdjacentHTML('beforeend','<div class="hintbox">Solda 11 satır kural ve 2 medya sorgusu. Ortada <b>CSS yok</b>: yalnız iki sınıf adı.</div>');
+ },
+ arka(b){
+  const R={'bg-success':'.bg-success {\n  background-color: #28a745;\n}','text-white':'.text-white {\n  color: #fff;\n}','text-danger':'.text-danger {\n  color: #dc3545;\n}'};
+  const A={'bg-success':'<b>bg</b> = background (arka plan), <b>success</b> = başarı: yeşil zemin.','text-white':'<b>text</b> = yazı rengi: beyaz.','text-danger':'<b>danger</b> = tehlike: kırmızı yazı.'};
+  const html='<div class="bg-success text-white">\n  Kayıtlar açık\n</div>\n<p class="text-danger">Son gün 20 Mart</p>';
+  const g=document.createElement('div');g.className='duo';b.appendChild(g);
+  const L=document.createElement('div');L.className='col';g.appendChild(L);const Rt=document.createElement('div');Rt.className='col';g.appendChild(Rt);
+  const k1=kodKutu('index.html: sınıfa tıkla');L.appendChild(k1.el);
+  k1.pre.innerHTML=hl2(html).replace(/(bg-success|text-white|text-danger)/g,'<span class="cls" data-c="$1">$1</span>');
+  ekran(L,{W:520,url:'parmakucu.org',doc:bsDoc(html,{fs:28,pu:false,css:'body{padding:10px}div.bg-success{padding:10px}'})});
+  const k2=kodKutu('bootstrap.min.css içinden (kısaltılmış)');Rt.appendChild(k2.el);
+  const hb=document.createElement('div');hb.className='hintbox';Rt.appendChild(hb);
+  Rt.insertAdjacentHTML('beforeend','<div class="hintbox nb">📄 Bootstrap 4.6\'nın CSS dosyası yaklaşık <b>10 bin satır</b>. Biz o kuralları yazmıyoruz; yalnız <b>sınıf adını</b> yazıyoruz.</div>');
+  const sec=c=>{$$('.cls',k1.pre).forEach(x=>x.classList.toggle('on',x.dataset.c===c));k2.pre.innerHTML=hlCSS(R[c]);hb.innerHTML=A[c]};
+  $$('.cls',k1.pre).forEach(x=>x.onclick=()=>sec(x.dataset.c));sec('bg-success');
+ },
+ baglanti(b,s){
+  const kod=s.adim?`<head> … </head>
+<body>
+  <!-- sayfa içeriği -->
+  <script src="`+CDN_JQ+`"><\/script>
+  <script
+  src="https:/`+`/cdn.jsdelivr.net/npm/bootstrap@`+BS_V+`/…/bootstrap.bundle.min.js">
+  <\/script>
+</body>`:`<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parmak Ucu 2027</title>
+  <link rel="stylesheet"
+href="`+CDN_CSS+`">
+</head>
+<body> … </body>`;
+  const band=s.adim?{s:'jquery',e:'^  <\/script>'}:{s:'<link',e:'bootstrap\\.min\\.css'};
+  const cr=document.createElement('div');cr.className='cr one';b.appendChild(cr);
+  cr.appendChild(mkPane(kod,{name:'index.html · Uygulama 25 şablonu',band:band}).el);
+  const T=s.adim?[['📚 jQuery','Bootstrap 4\'ün JS parçalarının kullandığı yardımcı kütüphane. Önce o yüklenir.'],['📦 bundle','Bootstrap\'in kendi JS dosyası (açılır menü, slider…). "…" kısmını siteden kopyala.'],['⏬ Neden sonda?','Önce sayfa içeriği yüklenip görünür, JS en son gelir.']]
+   :[['📄 rel="stylesheet"','"Bu bir stil dosyası": S1\'deki link etiketinin aynısı.'],['🌐 href','Dosyanın CDN adresi. Kitap: siteden Download → v4.6 → CSS bağlantısını kopyala.'],['🧠 Neden head?','Stil, sayfa çizilmeden önce hazır olur; sayfa bir an düz görünmez.']];
+  b.insertAdjacentHTML('beforeend','<div class="ucl">'+T.map(t=>'<div><b>'+t[0]+'</b><span>'+t[1]+'</span></div>').join('')+'</div>');
+ },
+ ezme(b){
+  const st='body { font-family: Georgia, serif; }\nh1 { font-weight: 800; }';
+  const ct=ctl(segc(['✓ stil.css SONRA','✗ stil.css ÖNCE'],0));b.appendChild(ct);
+  const g=document.createElement('div');g.className='duo';b.appendChild(g);
+  const L=document.createElement('div');L.className='col';g.appendChild(L);const R=document.createElement('div');R.className='col';g.appendChild(R);
+  const p1=mkPane('',{name:'index.html · head'});L.appendChild(p1.el);
+  L.appendChild(mkPane(st,{lang:'css',name:'stil.css'}).el);
+  const hb=document.createElement('div');hb.className='hintbox';L.appendChild(hb);
+  const html=PU_BANT+'\n<div class="container"><p>On parmak klavye kullanmak, klavyeye bakmadan her parmağın kendi tuşlarına basmasıdır.</p></div>';
+  const e=ekran(R,{W:640,url:'parmakucu.org',doc:''});
+  const L1='<link rel="stylesheet" href="…bootstrap.min.css">',L2='<link rel="stylesheet" href="stil.css">';
+  const set=i=>{p1.set(i?L2+'\n'+L1:L1+'\n'+L2);e.setDoc(bsDoc(html,i?{once:st.replace(/\n/g,''),fs:22}:{sonra:st.replace(/\n/g,''),fs:22}));
+   hb.innerHTML=i?'✗ Bootstrap sonra geliyor: <code>body</code> ve <code>h1</code> kurallarında <b>Bootstrap kazanır</b>, yazı tipi değişmez.':'✓ stil.css sonra geliyor: aynı seçicide <b>senin kuralın kazanır</b>, yazı tipi Georgia.'};
+  segBind(ct,'.seg',set);set(0);
+ },
+ boyutlar(b){
+  let W=860;const MX=1400;
+  const ct=ctl('<label>Pencere: <input type="range" min="300" max="1400" step="10" value="'+W+'" class="rw"> <b class="vw"></b></label>');b.appendChild(ct);
+  const nl=document.createElement('div');nl.className='nl';const S2=[0,576,768,992,1200,MX];
+  nl.innerHTML='<div class="nl-in">'+BOY.map((x,i)=>'<div class="nl-s bz'+i+'" style="left:'+(S2[i]/MX*100)+'%;width:'+((S2[i+1]-S2[i])/MX*100)+'%"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('')+'<div class="nl-m"></div></div><div class="nl-ax">'+[0,576,768,992,1200].map(t=>'<span style="left:'+(t/MX*100)+'%">'+t+'</span>').join('')+'</div>';
+  b.appendChild(nl);
+  const k=document.createElement('div');k.className='boyk';b.appendChild(k);
+  b.insertAdjacentHTML('beforeend','<div class="defnote">🕰️ Eskiden (Bootstrap 4) beş boyut vardı. Bugün Bootstrap 5\'te altıncısı da var: ≥1400 px (xxl).</div>');
+  const draw=()=>{const i=boyutAd(W);$('.vw',ct).textContent=W+' px';$('.nl-m',nl).style.left=(W/MX*100)+'%';$$('.nl-s',nl).forEach((x,j)=>x.classList.toggle('on',j===i));
+   k.innerHTML='<div class="bk-a bz'+i+'">'+BOY[i][3].split(' ')[0]+'</div><div><b>'+BOY[i][0]+'</b> · '+BOY[i][1]+'<br>Tipik cihaz: '+BOY[i][3].split(' ').slice(1).join(' ')+'<br>Grid sınıf öneki: <code>'+BOY[i][2]+'</code>'+(i?'':' (boyut kısaltması yok)')+'</div>'};
+  $('.rw',ct).addEventListener('input',e=>{W=+e.target.value;draw()});draw();
+ },
+ kont(b){
+  let W=900;const P=[['📱 400',400],['640',640],['📟 860',860],['💻 1080',1080],['🖥️ 1300',1300]];
+  const ct=genKontrol(b,W,P,320,1400);
+  const g=document.createElement('div');g.className='duo';g.style.gridTemplateColumns='1.1fr 1fr';b.appendChild(g);
+  const L=document.createElement('div');L.className='col';g.appendChild(L);const R=document.createElement('div');R.className='col';g.appendChild(R);
+  const fx=w=>70+(w-320)/1080*900,fy=v=>470-v/1400*440,cw=w=>w<576?w:w<768?540:w<992?720:w<1200?960:1140;
+  let pts=[];[[320,576],[576,768],[768,992],[992,1200],[1200,1401]].forEach(r=>{pts.push([r[0],cw(r[0])],[r[1]-1,cw(r[1]-1)])});
+  const svg='<svg viewBox="0 0 1000 540" class="kg"><line x1="70" y1="470" x2="980" y2="470" class="ax"/><line x1="70" y1="470" x2="70" y2="20" class="ax"/>'+
+   '<line x1="'+fx(320)+'" y1="'+fy(320)+'" x2="'+fx(1400)+'" y2="'+fy(1400)+'" class="fl"/>'+
+   '<polyline points="'+pts.map(p=>fx(p[0])+','+fy(p[1])).join(' ')+'" class="st"/>'+
+   [540,720,960,1140].map((v,i)=>'<text x="'+(fx([576,768,992,1200][i])+8)+'" y="'+(fy(v)-10)+'" class="lb">'+v+'</text>').join('')+
+   [576,768,992,1200].map(t=>'<text x="'+fx(t)+'" y="505" class="tk" text-anchor="middle">'+t+'</text>').join('')+
+   '<text x="975" y="535" class="tk" text-anchor="end">pencere (px) →</text><text x="80" y="40" class="tk">container genişliği</text><text x="'+(fx(1150))+'" y="'+(fy(1300))+'" class="lbf" text-anchor="end">container-fluid</text>'+
+   '<line class="mv" x1="0" y1="20" x2="0" y2="470"/><circle class="mk" r="13"/></svg>';
+  L.insertAdjacentHTML('beforeend','<div class="kgw">'+svg+'</div>');
+  const e=ekran(R,{W:W,maxW:1400,url:'parmakucu.org',doc:bsDoc('<div class="container"><div class="bg-primary text-white" style="padding:14px">container</div></div>',{fs:52,pu:false,css:'body{background:#ced4da;padding-top:12px}.container{background:#fff;padding-top:12px;padding-bottom:12px}'})});
+  const hb=document.createElement('div');hb.className='hintbox';R.appendChild(hb);
+  const draw=()=>{const c=cw(W);$('.vw',ct).textContent=W+' px';$('.rw',ct).value=W;e.setW(W);
+   const mk=$('.mk',L),mv=$('.mv',L);mk.setAttribute('cx',fx(W));mk.setAttribute('cy',fy(c));mv.setAttribute('x1',fx(W));mv.setAttribute('x2',fx(W));mv.setAttribute('y1',fy(c));
+   hb.innerHTML='Pencere <b>'+W+' px</b> → container <b>'+c+' px</b>'+(c<W?' · her yanda <b>'+Math.round((W-c)/2)+' px</b> boşluk':' · boşluk yok (en küçük boyut)')};
+  $('.rw',ct).addEventListener('input',x=>{W=+x.target.value;$$('.seg button',ct).forEach(y=>y.classList.remove('on'));draw()});
+  segBind(ct,'.seg',i=>{W=P[i][1];draw()});draw();
+ },
+ fluid(b){
+  let W=1000;const P=[['📱 400',400],['📟 800',800],['💻 1100',1100],['🖥️ 1400',1400]];
+  const ct=genKontrol(b,W,P,320,1400);
+  const css='body{background:#ced4da}';
+  const A=[['container','Ekranın tüm genişliği kaplanmadı.','h3'],['container-fluid','Ekranın tüm genişliği kaplandı.','h1']];
+  const E=A.map(a=>{const w=document.createElement('div');w.className='col fl1';b.appendChild(w);
+   w.insertAdjacentHTML('beforeend','<code class="i">&lt;div class="'+a[0]+' bg-dark text-white"&gt;</code>');
+   return ekran(w,{W:W,maxW:1400,H:150,url:'parmakucu.org',doc:bsDoc('<div class="'+a[0]+' bg-dark text-white"><'+a[2]+'>Konteyner çeşitleri</'+a[2]+'><p>'+a[1]+'</p></div>',{fs:24,pu:false,css:css})})});
+  const hb=document.createElement('div');hb.className='hintbox';b.appendChild(hb);
+  const draw=()=>{$('.vw',ct).textContent=W+' px';$('.rw',ct).value=W;E.forEach(e=>e.setW(W));
+   hb.innerHTML=W<576?'En küçük boyutta ikisi de tam genişlik: fark yok.':'Pencere <b>'+W+' px</b>: container kenarlarda boşluk bırakıyor, container-fluid boydan boya. Bant, menü ve tam genişlik fotoğraflar için fluid; okunacak içerik için container.'};
+  $('.rw',ct).addEventListener('input',x=>{W=+x.target.value;$$('.seg button',ct).forEach(y=>y.classList.remove('on'));draw()});
+  segBind(ct,'.seg',i=>{W=P[i][1];draw()});draw();
+ },
+ renk(b){
+  const TR={primary:['birincil, ana','Sayfanın ana rengi: başlık bandı, ana düğme'],secondary:['ikincil','Daha az önemli öğeler'],success:['başarı','"Kayıtlar açık", tamamlandı, doğru cevap'],info:['bilgi','Bilgi kutuları: tarih, yer'],warning:['uyarı','Dikkat: "son 3 gün"'],danger:['tehlike','Hata, iptal, elenme'],light:['açık','Açık gri zemin'],dark:['koyu','Koyu bant, alt bilgi']};
+  const g=document.createElement('div');g.className='pal';b.appendChild(g);
+  g.innerHTML=BS_RENK.map(r=>{const koyu=r[0]==='warning'||r[0]==='light';return '<button data-r="'+r[0]+'"><span class="pz" style="background:'+r[1]+';color:'+(koyu?'#212529':'#fff')+'">bg-'+r[0]+'</span><span class="py'+(koyu?' dk':'')+'" style="color:'+r[1]+'">text-'+r[0]+'</span></button>'}).join('');
+  const hb=document.createElement('div');hb.className='hintbox';b.appendChild(hb);
+  const sec=n=>{$$('button',g).forEach(x=>x.classList.toggle('on',x.dataset.r===n));hb.innerHTML='<code>bg-'+n+'</code> · <code>text-'+n+'</code>: <b>'+n+'</b> = '+TR[n][0]+'. Kullanım: '+TR[n][1]+'.'+((n==='warning'||n==='light')?' Açık renk yazı yalnız koyu zeminde okunur.':'')};
+  $$('button',g).forEach(x=>x.onclick=()=>sec(x.dataset.r));sec('success');
+  b.insertAdjacentHTML('beforeend','<div class="defnote">Ayrıca: <code>text-white</code> · <code>bg-white</code> (beyaz), <code>text-muted</code> (soluk gri yazı). Renkleri ezberleme; anlamına göre seç.</div>');
+ },
+ bscr(b,s){
+  let code=s.code,bag=true;
+  const o={fs:s.fs||22,pu:s.pu,css:s.css};
+  if(s.bag){const c=ctl(segc(['✓ Bootstrap bağlı','✗ Bağlantı yok'],0));b.appendChild(c);segBind(c,'.seg',i=>{bag=!i;upd()})}
+  const cr=document.createElement('div');cr.className='cr';b.appendChild(cr);
+  const L=document.createElement('div');L.className='col';cr.appendChild(L);
+  const p=mkPane(code,{name:'HTML',edit:s.edit});L.appendChild(p.el);
+  if(s.note){const n=document.createElement('div');n.className='balloon';n.innerHTML=s.note;L.appendChild(n)}
+  const R=document.createElement('div');R.className='col';cr.appendChild(R);
+  const e=ekran(R,{W:s.W||640,url:s.url||'parmakucu.org',doc:''});
+  const upd=()=>e.setDoc(bsDoc(code,Object.assign({},o,bag?{}:{bs:false})));
+  p.onChange(v=>{code=v;upd()});upd();
+  if(s.try)b.insertAdjacentHTML('beforeend','<div class="try">🧪 <b>Dene:</b> '+s.try+'</div>');
+ },
+ oniki(b){
+  const P=[[12],[6,6],[4,4,4],[3,3,3,3],[8,4],[2,8,2],[5,7]];
+  const ct=ctl(segc(P.map(p=>p.join(' + ')),2));b.appendChild(ct);
+  const r=document.createElement('div');r.className='r12';b.appendChild(r);
+  const g=document.createElement('div');g.className='duo';g.style.gridTemplateColumns='1fr 1fr';b.appendChild(g);
+  const c1=document.createElement('div');c1.className='col';g.appendChild(c1);const c2=document.createElement('div');c2.className='col';c2.style.justifyContent='center';g.appendChild(c2);
+  const p=mkPane('',{name:'HTML'});c1.appendChild(p.el);
+  c2.insertAdjacentHTML('beforeend','<div class="hintbox nb"><b>Neden 12?</b> 12; 2, 3, 4 ve 6\'ya tam bölünür. Satırı ikiye, üçe, dörde ya da altıya bölmek kolaydır.</div><div class="hintbox nb">Sütunlar bir <code>row</code> (satır) kutusunun içinde durur; satır 12 birimlik bir raftır.</div>');
+  const R=['#007bff','#28a745','#17a2b8','#fd7e14','#6f42c1','#dc3545'];
+  const set=i=>{const ns=P[i];let h='<div class="r12-n">'+Array.from({length:12},(x,k)=>'<span>'+(k+1)+'</span>').join('')+'</div><div class="r12-b">'+ns.map((n,k)=>'<span style="grid-column:span '+n+';background:'+R[k%6]+'">col-'+n+'</span>').join('')+'</div>';
+   r.innerHTML=h;p.set('<div class="row">\n'+ns.map(n=>'  <div class="col-'+n+'">…</div>').join('\n')+'\n</div>')};
+  segBind(ct,'.seg',set);set(2);
+ },
+ tasma12(b){
+  const IT=[['A',4,'#007bff'],['B',4,'#28a745'],['C',4,'#17a2b8'],['D',6,'#fd7e14'],['E',6,'#6f42c1']];
+  const g=document.createElement('div');g.className='duo';g.style.gridTemplateColumns='1.5fr 1fr';
+  const L=document.createElement('div');L.className='col';L.style.justifyContent='center';g.appendChild(L);
+  const R=document.createElement('div');R.className='col';R.style.justifyContent='center';g.appendChild(R);
+  L.innerHTML='<div class="raf"><div class="raf-r" data-r="0"><i>Satır 1</i></div><div class="raf-r" data-r="1"><i>Satır 2</i></div></div>';
+  const kod='<div class="row">\n'+IT.map(x=>'  <div class="col-'+x[1]+'">'+x[0]+'</div>').join('\n')+'\n</div>';
+  const pk=kodKutu('HTML');R.appendChild(pk.el);const hb=document.createElement('div');hb.className='hintbox';R.appendChild(hb);
+  const H=['Boş bir <code>row</code>: 12 birimlik raf.','A (col-4) yerleşti: <b>4 / 12</b>.','B (col-4) yanına: <b>8 / 12</b>.','C (col-4): <b>12 / 12</b>, satır tam doldu.','D (col-6): 12 + 6 = 18 > 12 → <b>sığmadı, alt satıra indi</b>.','E (col-6) D\'nin yanına: Satır 2 de <b>12 / 12</b>.'];
+  const ad=adimci(b,6,i=>{const r0=$('[data-r="0"]',L),r1=$('[data-r="1"]',L);$$('span,em',L).forEach(x=>x.remove());
+   IT.slice(0,i).forEach((x,k)=>{const row=k<3?r0:r1;row.insertAdjacentHTML('beforeend','<span style="grid-column:span '+x[1]+';background:'+x[2]+'">'+x[0]+' · col-'+x[1]+'</span>')});
+   if(i===4)r0.insertAdjacentHTML('beforeend','<em class="hayal">D sığmaz ↓</em>');
+   pk.pre.innerHTML=kod.split('\n').map((l,k)=>'<span class="sl'+(k===i?' on':'')+'">'+(hl2(l)||' ')+'</span>').join('');hb.innerHTML=H[i]});
+  b.appendChild(g);ad.draw();
+ },
+ cozucu(b){
+  const E=['col','col-6','col-sm-12','col-md-4','col-xl-2'];
+  const ct=ctl(segc(E,3));b.appendChild(ct);
+  const w=document.createElement('div');w.className='coz';b.appendChild(w);
+  const bp=document.createElement('div');bp.className='bps cz5';b.appendChild(bp);
+  const set=i=>{const c=E[i],m=c.match(/^col(?:-(sm|md|lg|xl))?(?:-(\d+))?$/),bi=BP.findIndex(x=>x[0]===(m[1]||'')),n=m[2];
+   w.innerHTML='<div class="ct t1"><b>col</b><span>column: sütun</span></div><div class="ct t2'+(m[1]?'':' bos')+'"><b>'+(m[1]?'-'+m[1]:'(boyut yok)')+'</b><span>'+(m[1]?BOY[bi][0]+' ekran: '+BOY[bi][1]+' <u>ve üstü</u>':'en küçükten itibaren bütün ekranlar')+'</span></div><div class="ct t3'+(n?'':' bos')+'"><b>'+(n?'-'+n:'(sayı yok)')+'</b><span>'+(n?'12 birimin '+n+'\'i → %'+(Math.round(n/12*1000)/10).toString().replace('.',',')+' · satırda '+Math.floor(12/n)+' kutu':'satırdaki diğer col\'larla eşit paylaşır')+'</span></div>';
+   bp.innerHTML=BOY.map((x,k)=>'<div class="'+(k>=bi?'on':'')+'"><b>'+x[0]+'</b><span>'+(k>=bi?(n?n+'/12':'eşit pay'):'tam genişlik')+'</span></div>').join('')};
+  segBind(ct,'.seg',set);set(3);
+  b.insertAdjacentHTML('beforeend','<div class="defnote">Kitap: aynı div için bir veya daha fazla col sınıfı yazılabilir: <code>class="col-12 col-md-4"</code></div>');
+ },
+ izgara(b,s){
+  const c=IZ[s.cfg];let W=c.w0;
+  const ct=genKontrol(b,W,BOY_PRE,320,1300);
+  const sr=bpSerit(b);
+  const g=document.createElement('div');g.className='cr gen';b.appendChild(g);
+  const L=document.createElement('div');L.className='col';g.appendChild(L);const R=document.createElement('div');R.className='col';R.style.justifyContent='center';g.appendChild(R);
+  const e=ekran(L,{W:W,maxW:1300,url:c.url,doc:bsDoc(c.html,{fs:c.fs||30,css:c.css})});
+  const k=kodKutu(c.ad||'HTML');R.appendChild(k.el);const hb=document.createElement('div');hb.className='hintbox';R.appendChild(hb);
+  const draw=()=>{$('.vw',ct).textContent=W+' px';$('.rw',ct).value=W;e.setW(W);sr.set(W);k.pre.innerHTML=kodVurgu(c.kod,W);hb.innerHTML=c.ipucu(W)};
+  $('.rw',ct).addEventListener('input',x=>{W=+x.target.value;$$('.seg button',ct).forEach(y=>y.classList.remove('on'));draw()});
+  segBind(ct,'.seg',i=>{W=BOY_PRE[i][1];draw()});draw();
+ },
+ miras(b){
+  const T=[['—','yok → tam genişlik',12,'Bu boyut için sınıf yok ve altında da yok: kutu <b>tam genişlik</b>, kutular alt alta. (Yalnız <code>col</code> yazılsaydı her boyutta yan yana olurdu: kitabın ilk Notu.)'],
+   ['col-sm-6','col-sm-6',6,'<code>col-sm-6</code> burada başlar: 6/12, kutular <b>ikişer</b>.'],
+   ['col-md-3','col-md-3',3,'Orta boyda yeni sınıf var: <code>col-md-3</code> sm\'yi ezer. 3/12: iki kutu satırın yarısını kaplar.'],
+   ['—','col-md-3 (miras)',3,'Geniş boy için sınıf yok: bir alttaki <b>md\'den miras</b> alır (kitabın ikinci Notu).'],
+   ['—','col-md-3 (miras)',3,'En geniş için de sınıf yok: yine <b>md\'den miras</b>. Miras hep <b>küçükten büyüğe</b> akar.']];
+  const g=document.createElement('div');g.className='duo';g.style.gridTemplateColumns='1.35fr 1fr';b.appendChild(g);
+  const L=document.createElement('div');L.className='col';L.style.justifyContent='center';g.appendChild(L);const R=document.createElement('div');R.className='col';R.style.justifyContent='center';g.appendChild(R);
+  L.innerHTML='<table class="mtb"><tr><th>Ekran</th><th>Yazılan sınıf</th><th>Çalışan</th><th>Genişlik</th></tr>'+BOY.map((x,i)=>'<tr data-i="'+i+'"><td>'+x[0]+'<small>'+x[1]+'</small></td><td><code>'+T[i][0]+'</code></td><td>'+T[i][1]+'</td><td>'+T[i][2]+'/12</td></tr>').join('')+'</table>';
+  R.innerHTML='<code class="i big">class="col-sm-6 col-md-3"</code><div class="r12 mini"></div><div class="hintbox"></div>';
+  const ad=adimci(b,5,i=>{$$('.mtb tr[data-i]',L).forEach(r=>{const k=+r.dataset.i;r.classList.toggle('gz',k<=i);r.classList.toggle('on',k===i)});
+   $('.r12',R).innerHTML='<div class="r12-b">'+[1,2].map(k=>'<span style="grid-column:span '+T[i][2]+';background:'+(k===1?'#007bff':'#dc3545')+'">Kutu '+k+'</span>').join('')+'</div>';
+   $('.hintbox',R).innerHTML='<b>'+BOY[i][0]+'</b>: '+T[i][3]});
+  ad.draw();
+ },
+ tipvars(b){
+  const html=`<h1>Parmak Ucu 2027</h1>
+<p>On parmak klavye kullanmak, klavyeye
+bakmadan her parmağın kendi tuşlarına
+basmasıdır.</p>
+<ul>
+  <li>Final: 12 Nisan</li>
+  <li>Yer: Samsun AKM</li>
+</ul>`;
+  const ct=ctl(segc(['✗ Bootstrap yok','✓ Bootstrap var'],1));b.appendChild(ct);
+  const g=document.createElement('div');g.className='cr';b.appendChild(g);
+  const L=document.createElement('div');L.className='col';g.appendChild(L);const R=document.createElement('div');R.className='col';g.appendChild(R);
+  L.appendChild(mkPane(html,{name:'HTML (aynı)'}).el);const hb=document.createElement('div');hb.className='hintbox';L.appendChild(hb);
+  const e=ekran(R,{W:620,url:'parmakucu.org',doc:''});
+  const set=i=>{e.setDoc(bsDoc(html,i?{fs:22,pu:false,css:'body{padding:8px 15px}'}:{bs:false,fs:22}));
+   hb.innerHTML=i?'Yazı tipi: sistemin düz yazı tipi (kitap: Helvetica veya Arial) · boyut 1rem (16 px) · satır yüksekliği 1.5 · başlıklar daha ince, kenar boşlukları düzenli. <small>Önizleme tahtada okunsun diye büyütüldü.</small>':'Tarayıcının kendi varsayılanları: tırnaklı (Times) yazı tipi, sıkışık satırlar, kalın başlık.'};
+  segBind(ct,'.seg',set);set(1);
+ },
+ kenar(b){
+  const C=['(sınıf yok)','rounded','rounded-circle','img-thumbnail'];
+  const D={'(sınıf yok)':'Fotoğraf köşeli, çerçevesiz.','rounded':'<code>rounded</code>: eklendiği elemanın köşelerini yuvarlar.','rounded-circle':'<code>rounded-circle</code>: en-boy oranına göre tam daire ya da elips. Daire için genişlik = yükseklik.','img-thumbnail':'<code>img-thumbnail</code>: hem çerçeveli hem köşeleri yuvarlanmış görünüm.'};
+  let ci=2,sh=0;
+  const ct=ctl('<b>Sınıf:</b>'+segc(C,2,'s1')+'<b>Fotoğraf:</b>'+segc(['kare 200 × 200','dikdörtgen 300 × 200'],0,'s2'));b.appendChild(ct);
+  const g=document.createElement('div');g.className='cr';b.appendChild(g);
+  const L=document.createElement('div');L.className='col';L.style.justifyContent='center';g.appendChild(L);const R=document.createElement('div');R.className='col';g.appendChild(R);
+  const p=mkPane('',{name:'HTML'});L.appendChild(p.el);const hb=document.createElement('div');hb.className='hintbox';L.appendChild(hb);
+  const e=ekran(R,{W:460,url:'parmakucu.org',doc:''});
+  const set=()=>{const cls=ci?' class="'+C[ci]+'"':'',src=sh?'duru-genis.jpg':'duru.jpg',wh=sh?'width="300" height="200"':'width="200" height="200"';
+   const code='<img src="'+src+'"'+(ci?'\n     class="'+C[ci]+'"':'')+'\n     '+wh+'\n     alt="Duru Aksoy">';
+   p.set(code);e.setDoc(bsDoc('<img src="'+src+'"'+cls+' '+wh+' alt="Duru Aksoy">',{fs:22,pu:false,css:'body{background:#f1f3f5;padding:24px}'}));
+   hb.innerHTML=D[C[ci]]+(sh&&ci===2?' <b>Burada elips çıktı.</b>':'')};
+  segBind(ct,'.s1',i=>{ci=i;set()});segBind(ct,'.s2',i=>{sh=i;set()});set();
+  b.insertAdjacentHTML('beforeend','<div class="defnote">Kitap Tablo 4.20\'de <code>img-rounded</code> yazar: o Bootstrap 3\'ün adıdır; Bootstrap 4\'te <code>rounded</code> kullanılır.</div>');
+ },
+ tablo(b){
+  const SN=['table','table-sm','table-bordered','table-borderless','table-striped','table-hover','thead-dark'];
+  const D={'table':'Bootstrap tablo görünümünü açar: tam genişlik, iç boşluk, yatay çizgiler.','table-sm':'Satır yüksekliği azaltılmış (sıkışık) tablo.','table-bordered':'Tablonun tüm hücrelerine kenarlık ekler.','table-borderless':'Tablodaki tüm kenarlıkları kaldırır.','table-striped':'Satırların arka planı bir satır arayla farklı tonda.','table-hover':'Fareyle üstüne gelinen satıra arka plan rengi verir. Dene!','thead-dark':'Başlık bölümünün (thead) arka planını koyu yapar.'};
+  const on={};
+  const ct=ctl(SN.map(n=>'<label><input type="checkbox" data-n="'+n+'"> '+n+'</label>').join(''));b.appendChild(ct);
+  const g=document.createElement('div');g.className='cr gen';b.appendChild(g);
+  const L=document.createElement('div');L.className='col';g.appendChild(L);const R=document.createElement('div');R.className='col';R.style.justifyContent='center';g.appendChild(R);
+  const e=ekran(L,{W:760,url:'parmakucu.org/siralama',doc:''});
+  const p=mkPane('',{name:'HTML (kısaltılmış)'});R.appendChild(p.el);const hb=document.createElement('div');hb.className='hintbox';R.appendChild(hb);
+  const rows=FIN.map((f,i)=>'<tr><td>'+(i+1)+'</td><td>'+f[0]+'</td><td>'+f[2]+'</td><td>%'+f[3]+'</td></tr>').join('');
+  const draw=last=>{const tc=SN.filter(n=>n!=='thead-dark'&&on[n]).join(' '),th=on['thead-dark']?' class="thead-dark"':'';
+   const ta=tc?' class="'+tc+'"':'';
+   e.setDoc(bsDoc('<table'+ta+'><thead'+th+'><tr><th>#</th><th>Ad Soyad</th><th>Hız</th><th>Doğruluk</th></tr></thead><tbody>'+rows+'</tbody></table>',{fs:24,pu:false,css:'body{padding:12px}'}));
+   const tl=tc.length>26?'<table class="'+tc.replace(/(.{1,26})\s/,'$1\n       ')+'">':'<table'+ta+'>';
+   p.set(tl+'\n  <thead'+th+'>\n    <tr><th>#</th><th>Ad Soyad</th>\n        <th>Hız</th><th>Doğruluk</th></tr>\n  </thead>\n  <tbody>\n    <tr><td>1</td><td>Duru Aksoy</td>\n        <td>92</td><td>%98</td></tr>\n    <!-- 5 satır daha -->\n  </tbody>\n</table>');
+   hb.innerHTML=last?'<code>'+last+'</code>: '+D[last]:'Şu an hiç sınıf yok: U3\'teki düz tablo. Önce <code>table</code> kutusunu işaretle.'};
+  $$('input',ct).forEach(x=>x.onchange=()=>{on[x.dataset.n]=x.checked;draw(x.checked?x.dataset.n:null)});draw(null);
+ },
+ duyarli(b){
+  let r=0;
+  const ct=ctl(segc(['✗ table-responsive yok','✓ table-responsive var'],0));b.appendChild(ct);
+  const g=document.createElement('div');g.className='duo';g.style.gridTemplateColumns='1fr 1.15fr';b.appendChild(g);
+  const L=document.createElement('div');L.className='col';g.appendChild(L);const R=document.createElement('div');R.className='col';R.style.justifyContent='center';g.appendChild(R);
+  const e=ekran(L,{W:375,url:'parmakucu.org',doc:'',maxSc:1.6});
+  const p=mkPane('',{name:'HTML'});R.appendChild(p.el);const hb=document.createElement('div');hb.className='hintbox';R.appendChild(hb);
+  const tb='<table class="table table-sm"><thead class="thead-dark"><tr><th>#</th><th>Ad Soyad</th><th>Okul</th><th>İlçe</th><th>Hız</th><th>Doğruluk</th></tr></thead><tbody>'+FIN.slice(0,4).map((f,i)=>'<tr><td>'+(i+1)+'</td><td>'+f[0]+'</td><td>'+f[1]+'</td><td>'+['Bafra','Atakum','Çarşamba','Havza'][i]+'</td><td>'+f[2]+'</td><td>%'+f[3]+'</td></tr>').join('')+'</tbody></table>';
+  const set=i=>{r=i;e.setDoc(bsDoc('<div class="container"><h4>Sıralama</h4>'+(i?'<div class="table-responsive">'+tb+'</div>':tb)+'<p>Final: 12 Nisan · Samsun AKM</p></div>',{fs:18,pu:false}));
+   p.set(i?'<div class="table-responsive">\n  <table class="table table-sm">\n    …\n  </table>\n</div>':'<table class="table table-sm">\n  …\n</table>');
+   hb.innerHTML=i?'✓ Yalnız tablo kendi kutusunda yana kayar; başlık ve paragraf ekrana sığar. Sınıf tabloyu <b>saran div\'e</b> yazılır.':'✗ Tablo 375 px\'e sığmıyor: <b>bütün sayfa</b> yana kayıyor, başlık ve paragraf da kayıyor.'};
+  segBind(ct,'.seg',set);set(0);
+ }
+};
+
+
+
+
+/* ---------- slaytları oluştur ---------- */
+const stage=$('#stage');
+S.forEach((s,idx)=>{
+  const el=document.createElement('section');el.className='slide '+(s.t==='hero'?'hero':s.t==='sec'?'sec':s.t==='app'?'app':'')+(s.t==='csite'||s.t==='app'?' sitesl':'')+' t-'+s.t;
+  el.dataset.title=(s.h||'').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');el.dataset.mod=s.mod;
+  let h='<span class="mod">'+esc(s.mod)+'</span>';
+  if(s.t==='sec')h+='<div class="big">'+s.em+'</div>';
+  h+='<h2 class="h">'+s.h+'</h2>';
+  if(s.say)h+='<p class="say">'+s.say+'</p>';
+  if(s.bn)h+='<p class="bn">'+s.bn+'</p>';
+  el.innerHTML=h;
+  const body=document.createElement('div');body.className='body';
+  el.appendChild(body);if(s.t==='hero'||s.t==='sec')body.style.display='none';
+  s.el=el;s.body=body;s.built=false;
+  stage.appendChild(el);
+});
+const EKFILE='ek-uygulamalar.html';
+function buildSlide(s){
+  if(s.built)return;s.built=true;const b=s.body;
+  if(s.t==='cards'){b.innerHTML='<div class="cards" style="--n:'+Math.min(s.n,3)+'">'+s.items.map(i=>'<div class="card"><div class="em">'+i[0]+'</div><b>'+i[1]+'</b><span>'+i[2]+'</span></div>').join('')+'</div>'}
+  else if(s.t==='list'){b.innerHTML='<div class="list '+(s.cls||'')+'">'+s.items.map(i=>'<div class="it"><span class="em">'+i[0]+'</span><span>'+i[1]+'</span></div>').join('')+'</div>'}
+  else if(s.t==='html'){b.innerHTML=s.html}
+  else if(s.t==='cr'){
+    codeRes(b,s.code,{hl:s.hl,note:s.note,css:s.css||'raw',run:s.run,fs:s.fs||3,band:s.band,edit:s.edit,off:s.off});
+    if(s.try)b.insertAdjacentHTML('beforeend','<div class="try">🧪 <b>Dene:</b> '+s.try+'</div>');
+  }
+  else if(s.t==='quiz'){
+    b.innerHTML='<div class="qz n'+s.qs.length+'">'+s.qs.map((q,k)=>'<div class="qc" data-q="'+k+'"><div class="qq">'+q.q+'</div><div class="qo">'+q.o.map((o,j)=>'<button class="qb" data-j="'+j+'"><b>'+'ABCD'[j]+'</b> '+(/<code>/.test(o)?o:esc(o))+'</button>').join('')+'</div><div class="qa"></div></div>').join('')+'</div>';
+    b.addEventListener('click',e=>{const t=e.target.closest('.qb');if(!t)return;const c=t.closest('.qc'),q=s.qs[+c.dataset.q];
+      $$('.qb',c).forEach(x=>{x.classList.remove('okb','nob');if(+x.dataset.j===q.c)x.classList.add('okb')});
+      const ok=+t.dataset.j===q.c;if(!ok)t.classList.add('nob');
+      $('.qa',c).innerHTML=(ok?'✅ Doğru. ':'❌ Doğru cevap '+'ABCD'[q.c]+'. ')+q.a});
+  }
+  else if(s.t==='app'){
+    const a=APPS[s.app];
+    b.innerHTML='<div class="appbox"><div class="c1"><div class="c"><h3>🎯 Senaryo</h3><p>'+s.goal+'</p></div><div class="c"><h3>✅ Bitti sayılması için</h3><ul>'+a.olcut.slice(0,4).map(x=>'<li>'+x+'</li>').join('')+'<li>… tamamı ('+a.olcut.length+' madde) ek dosyada</li>'+'</ul></div></div><div class="c2"><div class="c knw"><h3>🧰 Kullanacakların · ⏱️ '+s.time+'</h3><div class="kn">'+s.know.map(k=>'<span><code>'+esc(k[0])+'</code> '+k[1]+'</span>').join('')+'</div></div><div class="appprev"></div></div></div><a class="appbtn" target="_blank" rel="noopener" href="'+EKFILE+'#uygulama-'+s.n+'">Ek uygulamalar dosyasında aç &rarr; '+s.n+'. sekme</a>';
+    const mk=mkFrame(ckDoc(a.css+(a.onizCss||''),a.govde),1000,'Hedef sayfa (küçük önizleme)');
+    mk.ready=()=>{};
+    $('.appprev',b).appendChild(mk.el);mk.fit();
+  }
+  else if(s.t==='ex'){
+    b.innerHTML='<div class="exl">'+s.items.map(x=>'<div class="exr"><span class="exg">'+x.g+'</span><div class="ext">'+x.t+'</div><details><summary>💡 İpucu</summary><div class="exh">'+x.h+'</div></details><details><summary>✅ Çözümü göster</summary><pre class="exs">'+esc(x.c)+'</pre></details></div>').join('')+'</div>';
+  }
+  else if(s.t==='cmp'){
+    const g=document.createElement('div');g.className='cr';b.appendChild(g);
+    [s.a,s.b].forEach(x=>{
+      const col=document.createElement('div');col.className='col';
+      col.innerHTML='<span class="lbl '+x.cls+'">'+(x.cls==='bad'?'✗ ':x.cls==='good'?'✓ ':'')+x.lbl+'</span>';
+      col.appendChild(mkPane(x.code,{name:x.name||'Kod',lang:x.lang}).el);
+      if(s.run!==false){const r=mkRes(x.code,{css:x.css||s.css||'raw',fs:4});col.appendChild(r.el)}
+      g.appendChild(col);
+    });
+  }
+  else if(s.t==='csite')buildCSite(b,s);
+  else if(s.t==='demo'){DEMOS[s.build](b,s)}
+}
+
+/* ---------- gezinme ---------- */
+
+/* ---------- gezinme ---------- */
+let cur=0;
+const KEY='web-u4s7-son-slayt-v1';
+function buildMenu(){
+  const m=$('#menu');m.innerHTML='';let last='';
+  S.forEach((s,i)=>{if(s.mod!==last){last=s.mod;m.insertAdjacentHTML('beforeend','<div class="mh">'+esc(last)+'</div>')}
+    const b=document.createElement('button');b.className='mi'+(i===cur?' cur':'');b.innerHTML='<span class="n">'+(i+1)+'</span><span>'+esc(S[i].el.dataset.title)+'</span>';
+    b.onclick=()=>{go(i);m.classList.remove('open')};m.appendChild(b)});
+}
+function go(i){
+  i=Math.max(0,Math.min(S.length-1,i));
+  clearTimers();
+  S.forEach((s,k)=>{s.el.classList.toggle('active',k===i);s.el.classList.toggle('past',k<i)});
+  cur=i;buildSlide(S[i]);if(S[i+1])setTimeout(()=>buildSlide(S[i+1]),400);
+  $('#counter').textContent=(i+1)+' / '+S.length;
+  $('#prog').style.width=((i+1)/S.length*100)+'%';
+  $('#prev').disabled=i===0;$('#next').disabled=i===S.length-1;
+  document.title='U4 S7 · '+S[i].el.dataset.title;
+  try{localStorage.setItem(KEY,String(i))}catch(e){}
+  $$('.mi').forEach((x,k)=>x.classList.toggle('cur',k===i));
+}
+$('#next').onclick=()=>go(cur+1);$('#prev').onclick=()=>go(cur-1);
+$('#bMenu').onclick=()=>$('#menu').classList.toggle('open');
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea,select'))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ')go(cur+1);
+  else if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(S.length-1);
+  else if(e.key==='m'||e.key==='M')$('#bMenu').click();
+  else if(e.key==='t'||e.key==='T')$('#bTheme').click();
+  else if(e.key==='Escape')$('#menu').classList.remove('open');
+});
+let tx=null;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;
+  if(e.target.closest('textarea,input,iframe,pre,.mediabox,.tree,.drawer,.mockwrap'))return;if(Math.abs(dx)>70)go(cur+(dx<0?1:-1))},{passive:true});
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('web-tema',t)}catch(e){}}
+let th=null;try{th=localStorage.getItem('web-tema')}catch(e){}
+if(!th)th=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+setTheme(th);
+$('#bTheme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+buildMenu();
+let start=0;try{start=parseInt(localStorage.getItem(KEY)||'0',10)||0}catch(e){}
+go(start);
+window.__S=S;
+
+</script>
+</body>

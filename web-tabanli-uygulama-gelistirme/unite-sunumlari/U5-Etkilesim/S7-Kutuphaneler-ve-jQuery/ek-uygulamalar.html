@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U5 S7 · Ek Uygulamalar (Kütüphaneler ve jQuery)</title>
+<style>
+:root{--bg:#f4f5fb;--panel:#fff;--text:#14183a;--muted:#5d6385;--line:#dfe3f3;--accent:#6d4aff;--ok:#10955a;--code:#12122b;--codet:#e9ebff}
+:root[data-theme=dark]{--bg:#12132a;--panel:#1c1e3b;--text:#eef0ff;--muted:#a3a8d0;--line:#34376a;--accent:#9b82ff;--ok:#3ddc97}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,"Segoe UI",Arial,sans-serif}
+header.top{background:linear-gradient(135deg,#6d4aff,#a14bff);color:#fff;padding:18px 16px}
+header.top h1{margin:0;font-size:1.4rem}header.top p{margin:4px 0 0;opacity:.9}
+.wrap{max-width:1500px;margin:0 auto;padding:16px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tabs button,.btn{border:2px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.card h2{margin:0 0 6px;font-size:1.15rem}
+.weeks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.weeks span{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent);border-radius:99px;padding:2px 10px;font-size:.82rem;font-weight:700}
+ol.steps{margin:6px 0 0;padding-left:22px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:14px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.pane.prev{order:-1}.codepane{position:static!important}}
+.codepane{position:sticky;top:8px}
+.pv{overflow:hidden;background:#fff;width:100%}
+.pv iframe{transform-origin:0 0;display:block;max-width:none}
+.hh{margin:6px 0 8px;font-size:1.1rem}
+.pane{border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel);display:flex;flex-direction:column}
+.pane-h{display:flex;justify-content:space-between;align-items:center;gap:8px;background:color-mix(in srgb,var(--accent) 8%,var(--panel));padding:6px 12px;font-weight:800;font-size:.85rem;border-bottom:2px solid var(--line)}
+.pane-h .btn{padding:2px 10px;font-size:.8rem}
+.cw{position:relative;height:460px;overflow:hidden;background:var(--code)}
+.cw textarea{position:absolute;inset:0;width:100%;height:100%;border:0;outline:0;resize:none;background:transparent;color:var(--codet);font:14px/21px ui-monospace,Consolas,monospace;padding:10px;tab-size:2;white-space:pre;overflow:auto}
+.ov{position:absolute;left:0;right:0;top:0;pointer-events:none}
+.ov div{position:absolute;left:0;right:0}
+.ov .gr{background:rgba(16,185,129,.13);border-left:4px solid #10b981}
+.ov .fl{background:rgba(16,185,129,.35);border-left:4px solid #10b981;animation:flf 3s ease-out forwards}
+@keyframes flf{0%,40%{opacity:1}100%{opacity:0}}
+.ov .bd{background:rgba(245,158,11,.28);border-left:4px solid #f59e0b}
+.info{padding:6px 12px;font-size:.85rem;background:color-mix(in srgb,#f59e0b 12%,var(--panel));border-bottom:2px solid var(--line);min-height:2.4em}
+.info code{background:#f59e0b;color:#1a1200;border-radius:6px;padding:0 6px;font-weight:800}
+.grid.hc{grid-template-columns:1fr}.grid.hc .codepane{display:none}
+iframe{border:0;background:#fff}
+.leg i{display:inline-block;width:1.6em;height:.9em;vertical-align:middle;border-radius:3px;margin:0 .3em}
+ul.chk{list-style:none;margin:0;padding:8px 12px}
+ul.chk li{padding:3px 0;font-size:.92rem}
+ul.chk li::before{content:"\25CB  ";color:var(--muted)}
+ul.chk li.ok::before{content:"\2714  ";color:var(--ok);font-weight:800}
+ul.chk li.ok{color:var(--ok)}
+ul.chk small{color:var(--muted)}
+.note{color:var(--muted);font-size:.9rem}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.card.hata{border-color:#f59e0b}.card.ek{border-color:#10b981}
+ul.chk label{cursor:pointer;display:flex;gap:8px;align-items:flex-start}
+ul.chk input{margin-top:.3em}
+ul.chk li::before{content:""}
+ul.chk li.ok{color:var(--ok)}
+.card ul{margin:6px 0 0;padding-left:20px}
+.card ul.chk{padding-left:0}
+.ov .rb{background:rgba(37,99,235,.2);border-left:4px solid #2563eb}
+.gw{display:inline-flex;gap:4px;margin-left:8px;flex-wrap:wrap}.gw .btn{padding:1px 8px;font-size:.78rem}.gw .btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap" style="padding:0 16px">
+    <h1>U5 S7 · Ek Uygulamalar (Kütüphaneler ve jQuery)</h1>
+    <p>Bitmiş sayfayı incele, sonra aynısını kendi editöründe (VS Code) baştan yaz. jQuery bağlantısı head içinde, jQuery kodu sayfanın en altındaki script bloğundadır.</p>
+  </div>
+</header>
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+    <div class="tabs" id="tabs"></div>
+    <button class="btn" id="th" style="height:max-content">Tema</button>
+  </div>
+  <div id="app"></div>
+  <p class="note">Not: Önizlemede bağlantılar bir yere gitmez, form da gönderilmez (sunucu yok). Önizlemede jQuery internetten değil, bu dosyaya gömülü küçük bir taklitten çalışır; kendi bilgisayarında gerçek bağlantı satırını kullan. İstersen kodu ayrı bir .js dosyasına taşıyıp jQuery satırından SONRA bağlayabilirsin.</p>
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const APPS=[
+{
+ ad:`1. Karagöl Ziyaretçi Rehberi`,
+ baslik:`Borçka Karagöl Tabiat Parkı · Ziyaretçi Rehberi`,
+ ozet:`Senaryo: Artvin'deki Borçka Karagöl Tabiat Parkı'nın yönetimi, telefondan bakan ziyaretçiler için tek sayfalık bir rehber istiyor. Sayfa açılınca uzun cevaplar ve harita kalabalık yapmamalı: ziyaretçi neyi merak ediyorsa onu açabilmeli. Yangın uyarısı okunduktan sonra kapatılabilmeli. Göl çevresindeki yürüyüş rotası, küçük bir yürüyüşçü simgesinin rota üzerinde ilerlemesiyle gösterilmeli. Yönetim "sayfaya onclick yazmayın, bütün davranış tek bir JavaScript bloğunda dursun" diyor.`,
+ haftalar:[`U5 S7: jQuery bağlantısı ve ready`,`U5 S7: $() seçicileri`,`U5 S7: click`,`U5 S7: fadeOut, slideDown/slideUp, slideToggle, hide/show`,`U5 S7: animate`,`U4 S4: position: relative / absolute`,`U4 S3: kutu modeli`],
+ adimlar:[`Sayfanın iskeletini kur: üst bant, kapatılabilir yangın uyarısı, giriş ücretleri tablosu, "Sık sorulan sorular" bölümü, harita bölümü ve yürüyüş rotası bölümü.`,`jQuery kütüphanesini head içinde bağla. Kendi kodunu sayfanın sonundaki script bloğuna, sayfa hazır olunca çalışacak biçimde yaz.`,`Uyarıdaki "Kapat" düğmesine basılınca uyarı yavaşça solarak kaybolsun.`,`Sık sorulan soruların cevapları başta görünmesin. Bir soruya basılınca cevabı aşağı doğru açılsın; ikinci basışta kapansın. Dört soru için de aynı davranış olsun.`,`Harita bölümünde "Haritayı göster" ve "Haritayı gizle" düğmeleri olsun; harita kayarak açılıp kapansın.`,`"Rotayı başlat" düğmesi yürüyüşçü simgesini rota çizgisinin başından sonuna 3 saniyede götürsün; "Başa dön" düğmesi simgeyi geri getirsin. Simgenin hareket edebilmesi için CSS'te gereken konum ayarını unutma.`,`"Kış kuralları" düğmesi gizli bir bilgi kutusunu 1 saniyede göstersin, kutudaki "Tamam" düğmesi 1 saniyede gizlesin.`],
+ olcut:[`jQuery bağlantısı head içinde, kendi kodundan önce`,`Bütün kod tek bir $(document).ready(function(){ … }) bloğunun içinde`,`HTML'de hiç onclick özniteliği yok; olaylar .click(function(){ }) ile yazılmış`,`Uyarı "Kapat" ile fadeOut efektiyle kayboluyor`,`Dört SSS cevabı başta gizli; soruya basınca açılıyor, tekrar basınca kapanıyor`,`Harita iki düğmeyle slideDown / slideUp efektiyle açılıp kapanıyor`,`Yürüyüşçü animate ile rotada ilerliyor ve başa dönüyor`,`Kış kuralları kutusu show(1000) / hide(1000) ile açılıp kapanıyor`],
+ hatalar:[`Yürüyüşçüye <code>position</code> vermemek: <code>animate({left: …})</code> hiçbir şey yapmaz. Rota kutusu <code>relative</code>, simge <code>absolute</code> olmalı.`,`Seçicide <code>#</code> ya da <code>.</code> unutmak: <code>$("uyari")</code> &lt;uyari&gt; etiketini arar, hiçbir şey seçmez ve hata da vermez.`,`Cevapları CSS'te <code>display: none</code> yapmayı unutmak: sayfa açılınca hepsi açık görünür, ilk tıklama onları kapatır.`],
+ ekstra:{metin:`"Bütün cevapları aç" ve "Hepsini kapat" düğmeleri ekle. Dört soruyu tek tek yazma: cevapların ortak sınıfı varsa tek satır yeter. İpucu: S7'deki "bir satır, bütün kartlar" fikrini hatırla.`,link:`https://api.jquery.com/slideDown/`,ad:`jQuery API: slideDown`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"><\/script>
+  <style>
+    body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #eef6ef; color: #1d3326; }
+    header { background: #1f5130; color: #fff; padding: 14px 24px; }
+    header h1 { margin: 0; font-size: 28px; }
+    header p { margin: 4px 0 0; color: #cde8d3; }
+    main { max-width: 900px; margin: 0 auto; padding: 12px 16px 24px; }
+    #uyari { background: #fde2d8; color: #8a2b0b; border-left: 6px solid #e2551b; padding: 10px 14px;
+      border-radius: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    section { background: #fff; border-radius: 14px; padding: 12px 20px; margin-top: 14px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, .07); }
+    h2 { margin: 0 0 8px; color: #1f5130; font-size: 22px; }
+    table { border-collapse: collapse; }
+    td { border-bottom: 1px solid #d6e6d9; padding: 4px 18px 4px 0; }
+    button { font-size: 16px; font-weight: bold; padding: 6px 14px; border: 0; border-radius: 8px;
+      background: #2e7d4f; color: #fff; cursor: pointer; }
+    button.acik { background: #e6efe8; color: #1f5130; }
+    .soru { display: block; width: 100%; text-align: left; margin-top: 6px; background: #e6efe8; color: #1f5130; }
+    .cevap { display: none; padding: 6px 12px; margin: 0; border-left: 4px solid #2e7d4f; }
+    #harita { display: none; margin-top: 10px; height: 170px; border-radius: 12px; position: relative;
+      background: #b9dcb5; overflow: hidden; }
+    #gol { position: absolute; left: 30%; top: 30px; width: 40%; height: 110px; border-radius: 50%;
+      background: #2b6f8f; color: #fff; display: grid; place-items: center; font-weight: bold; }
+    .etiket { position: absolute; background: #fff; border-radius: 6px; padding: 2px 8px; font-size: 14px; }
+    #rota { position: relative; height: 54px; margin: 10px 0; border-bottom: 6px dashed #8a6d3b; }
+    #yuruyen { position: absolute; left: 0; bottom: 0; font-size: 36px; }
+    #kis { display: none; background: #e3f0fb; border-radius: 10px; padding: 8px 14px; margin-top: 10px; }
+    footer { text-align: center; color: #5b7563; padding: 10px 16px 20px; }
+  </style>`,
+ govde:`<header>
+  <h1>🌲 Borçka Karagöl Tabiat Parkı</h1>
+  <p>Ziyaretçi rehberi · Artvin · Göl rakımı 1.450 m</p>
+</header>
+<main>
+  <div id="uyari">
+    <span>🔥 Orman yangını riski yüksek: parkın her yerinde mangal ve ateş yakmak yasaktır.</span>
+    <button id="uyariKapat">Kapat</button>
+  </div>
+
+  <section>
+    <h2>🎟️ Giriş ücretleri</h2>
+    <table>
+      <tr><td>Yetişkin</td><td>60 ₺</td></tr>
+      <tr><td>Öğrenci (kartla)</td><td>30 ₺</td></tr>
+      <tr><td>6 yaş altı</td><td>Ücretsiz</td></tr>
+      <tr><td>Otomobil otopark</td><td>100 ₺</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>❓ Sık sorulan sorular</h2>
+    <button class="soru" id="s1">Göl çevresi yürüyüşü ne kadar sürer?</button>
+    <p class="cevap" id="c1">Göl çevresindeki patika 2,3 km'dir; yavaş yürüyüşle yaklaşık 1 saat sürer.</p>
+    <button class="soru" id="s2">Kamp yapılabilir mi?</button>
+    <p class="cevap" id="c2">Yalnız işaretli kamp alanında ve ön kayıtla. Çadır alanı 40 kişiliktir.</p>
+    <button class="soru" id="s3">Park kışın açık mı?</button>
+    <p class="cevap" id="c3">Kar yağışında yol Aralık–Mart arasında kapanabilir. Gelmeden önce park girişini arayın.</p>
+    <button class="soru" id="s4">Evcil hayvanımla girebilir miyim?</button>
+    <p class="cevap" id="c4">Evet, tasmalı olarak. Göle sokmamanızı rica ederiz.</p>
+  </section>
+
+  <section>
+    <h2>🗺️ Park haritası</h2>
+    <button id="haritaAc">Haritayı göster</button>
+    <button class="acik" id="haritaKapat">Haritayı gizle</button>
+    <div id="harita">
+      <div id="gol">Karagöl</div>
+      <span class="etiket" style="left: 4%; top: 12px;">🅿️ Otopark</span>
+      <span class="etiket" style="right: 4%; top: 20px;">⛺ Kamp alanı</span>
+      <span class="etiket" style="left: 8%; bottom: 14px;">🚻 WC · Çeşme</span>
+      <span class="etiket" style="right: 6%; bottom: 16px;">🍽️ Kır lokantası</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>🥾 Göl çevresi rotası</h2>
+    <button id="baslat">Rotayı başlat</button>
+    <button class="acik" id="geri">Başa dön</button>
+    <button class="acik" id="kisAc">Kış kuralları</button>
+    <div id="rota"><span id="yuruyen">🚶</span></div>
+    <p>Başlangıç: Otopark → Sonuç: Seyir terası (2,3 km)</p>
+    <div id="kis">
+      <b>❄️ Kış kuralları:</b> Patikada zincirsiz araçla ilerlemeyin, buz tutan iskeleye çıkmayın.
+      <button id="kisKapat">Tamam</button>
+    </div>
+  </section>
+</main>
+<footer>Borçka Karagöl Tabiat Parkı · Ziyaret saatleri 08.00–19.00</footer>
+
+<script>
+$(document).ready(function () {
+  // Uyarı bandı
+  $("#uyariKapat").click(function () {
+    $("#uyari").fadeOut(800);
+  });
+
+  // Sık sorulan sorular: her soru kendi cevabını açıp kapatır
+  $("#s1").click(function () { $("#c1").slideToggle(400); });
+  $("#s2").click(function () { $("#c2").slideToggle(400); });
+  $("#s3").click(function () { $("#c3").slideToggle(400); });
+  $("#s4").click(function () { $("#c4").slideToggle(400); });
+
+  // Harita
+  $("#haritaAc").click(function () {
+    $("#harita").slideDown(700);
+  });
+  $("#haritaKapat").click(function () {
+    $("#harita").slideUp(700);
+  });
+
+  // Yürüyüş rotası
+  $("#baslat").click(function () {
+    $("#yuruyen").animate({ left: "92%" }, 3000);
+  });
+  $("#geri").click(function () {
+    $("#yuruyen").animate({ left: "0%" }, 800);
+  });
+
+  // Kış kuralları
+  $("#kisAc").click(function () {
+    $("#kis").show(1000);
+  });
+  $("#kisKapat").click(function () {
+    $("#kis").hide(1000);
+  });
+});
+<\/script>`
+},
+{
+ ad:`2. Kayıp Eşya Panosu`,
+ baslik:`Bulunca Haber Ver · Liman Mahallesi kayıp eşya panosu`,
+ ozet:`Senaryo: Liman Mahallesi muhtarlığı, mahallede bulunan eşyaların duyurulduğu bir pano sayfası istiyor. Eşyayı bulan kişi formu doldurur; asmadan önce ilanın nasıl görüneceğini ön izler, sonra panoya asar. En yeni ilan her zaman en üstte görünmeli; panoda kaç ilan olduğu yazmalı. Eşya adı boş bırakılırsa ilan asılmamalı ve kişi uyarılmalı. Muhtar, dönem sonunda panoyu tek düğmeyle temizlemek ve bayram duyurusunu süresi bitince sayfadan kaldırmak istiyor.`,
+ haftalar:[`U5 S7: val(), text(), html()`,`U5 S7: prepend(), empty(), remove(), after()`,`U5 S7: css()`,`U5 S7: click, ready`,`U5 S4: if-else`,`U5 S2: değişken, sayaç (++), metin birleştirme`],
+ adimlar:[`Sayfayı kur: üst bant, kaldırılabilir bayram duyurusu, solda ilan formu (eşya adı, bulunduğu yer açılır listesi, bulan kişinin adı, "Acil" onay kutusu, üç düğme), sağda ilan sayısı ve ilan listesi. Panoda başta üç örnek ilan olsun.`,`"Ön izle" düğmesi formdaki bilgileri okuyup ilanın panodaki görünüşünü (eşya adı kalın) bir ön izleme kutusuna yazsın.`,`"Panoya as" düğmesi yeni ilanı listenin EN ÜSTÜNE eklesin. Eşya adı boşsa ilan eklenmesin; uyarı yazısı kırmızı renkte çıksın. Başarılı ekleme sonrası uyarı yeşil olsun.`,`Her eklemede ilan sayısı bir artsın ve yazıyla gösterilsin. Ekleme sonrasında eşya ve kişi kutuları boşalsın.`,`"Acil" kutusu işaretliyse ilanın başında 🔴 işareti olsun.`,`"Panoyu temizle" düğmesi bütün ilanları silsin ama listenin kendisi sayfada kalsın; sayaç sıfırlansın.`,`Bayram duyurusundaki "Kaldır" düğmesi duyuruyu sayfadan tamamen kaldırsın; ardından listenin altına "Duyuru süresi doldu" notu eklensin.`],
+ olcut:[`Ön izleme kutusu html() ile yazılıyor, eşya adı kalın görünüyor`,`Formdaki değerler val() ile okunuyor; ekleme sonrası val("") ile boşaltılıyor`,`Yeni ilan prepend() ile listenin en üstüne ekleniyor`,`Eşya adı boşken ilan eklenmiyor ve uyarı css() ile kırmızı yapılıyor`,`İlan sayısı her eklemede 1 artıyor, text() ile yazılıyor`,`"Panoyu temizle" empty() kullanıyor; liste kutusu sayfada kalıyor, sayaç 0 oluyor`,`Duyuru remove() ile kaldırılıyor, ardından after() ile not ekleniyor`,`HTML'de onclick yok; bütün olaylar ready bloğunda`],
+ hatalar:[`Metin kutusunu <code>text()</code> ile okumak: input'un içinde metin düğümü olmadığı için boş gelir. Form elemanları <code>val()</code> ile okunur.`,`Temizlemek için <code>remove()</code> kullanmak: liste kutusu (<code>ul</code>) da silinir, sonraki "Panoya as" ekleyecek yer bulamaz. İçi boşaltmak için <code>empty()</code>.`,`İlanı <code>text()</code> ile yazıp kalın görünmesini beklemek: <code>&lt;b&gt;</code> etiketi ekranda harf harf yazılır. Etiket çalışsın istiyorsan <code>html()</code>.`],
+ ekstra:{metin:`Her ilanın yanında "Sahibine ulaştı" düğmesi olsun; basılınca yalnız o ilan silinsin. İpucu: tıklanan düğmenin kendisine olay içinde <code>this</code> ile ulaşılır; jQuery'de <code>$(this)</code> yazılır, kapsayan elemana <code>.parent()</code> ile çıkılır.`,link:`https://api.jquery.com/parent/`,ad:`jQuery API: parent`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"><\/script>
+  <style>
+    body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #f3efe6; color: #2b2620; }
+    header { background: #23395b; color: #fff; padding: 14px 24px; }
+    header h1 { margin: 0; font-size: 28px; }
+    header p { margin: 4px 0 0; color: #c9d6ea; }
+    #duyuru { max-width: 960px; margin: 12px auto 0; background: #fff4cc; border-radius: 10px; padding: 8px 14px;
+      display: flex; justify-content: space-between; align-items: center; }
+    main { max-width: 960px; margin: 0 auto; padding: 12px 16px; display: flex; gap: 18px; flex-wrap: wrap; }
+    section { flex: 1 1 360px; background: #fff; border-radius: 14px; padding: 12px 20px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, .08); }
+    h2 { margin: 0 0 8px; color: #23395b; font-size: 22px; }
+    label { display: block; font-weight: bold; margin-top: 8px; }
+    input[type=text], select { width: 100%; box-sizing: border-box; font-size: 17px; padding: 6px 8px;
+      border: 2px solid #c8bfae; border-radius: 8px; }
+    button { font-size: 16px; font-weight: bold; padding: 7px 14px; border: 0; border-radius: 8px;
+      background: #23395b; color: #fff; cursor: pointer; margin-top: 10px; }
+    button.ikincil { background: #e8e2d6; color: #23395b; }
+    #onizle { margin-top: 10px; min-height: 26px; padding: 8px 10px; border: 2px dashed #c8bfae; border-radius: 8px; }
+    #mesaj { font-weight: bold; min-height: 22px; }
+    #sayac { font-size: 20px; font-weight: bold; color: #b5452a; }
+    #pano { list-style: none; padding: 0; margin: 8px 0; }
+    #pano li { background: #fffaf0; border: 2px solid #eadfca; border-left: 6px solid #e0a83a;
+      border-radius: 8px; padding: 6px 10px; margin-bottom: 6px; }
+    .not { color: #7a6f60; font-style: italic; }
+    footer { text-align: center; color: #7a6f60; padding: 10px 16px 20px; }
+  </style>`,
+ govde:`<header>
+  <h1>🔎 Bulunca Haber Ver</h1>
+  <p>Liman Mahallesi kayıp eşya panosu · Muhtarlık: Liman Cad. No: 12</p>
+</header>
+<div id="duyuru">
+  <span>🎉 Bayram boyunca muhtarlık 10.00–14.00 arası açıktır.</span>
+  <button class="ikincil" id="duyuruKaldir">Kaldır</button>
+</div>
+<main>
+  <section>
+    <h2>📝 Bulduğun eşyayı bildir</h2>
+    <label for="esya">Eşya</label>
+    <input type="text" id="esya" placeholder="ör. Siyah şemsiye">
+    <label for="yer">Bulunduğu yer</label>
+    <select id="yer">
+      <option>Liman Parkı</option>
+      <option>Sahil yolu</option>
+      <option>Cuma pazarı</option>
+      <option>Otobüs durağı</option>
+    </select>
+    <label for="kisi">Bulan kişi</label>
+    <input type="text" id="kisi" placeholder="Adın">
+    <label><input type="checkbox" id="acil"> Acil (ilaç, kimlik, anahtar…)</label>
+    <button id="onizleBtn" class="ikincil">Ön izle</button>
+    <button id="asBtn">Panoya as</button>
+    <div id="onizle">Ön izleme burada görünecek.</div>
+    <p id="mesaj"></p>
+  </section>
+  <section>
+    <h2>📌 Pano</h2>
+    <p>Panoda <span id="sayac">3 ilan</span> var.</p>
+    <ul id="pano">
+      <li><b>Mavi sırt çantası</b> · Liman Parkı · bulan: Ayten Hanım</li>
+      <li><b>Anahtarlık (3 anahtar)</b> · Cuma pazarı · bulan: Rıfat Bey</li>
+      <li><b>Öğrenci kartı (Defne Y.)</b> · Sahil yolu · bulan: Kaan</li>
+    </ul>
+    <button class="ikincil" id="temizle">Panoyu temizle</button>
+  </section>
+</main>
+<footer>Eşyanız panodaysa kimliğinizle muhtarlığa uğrayın.</footer>
+
+<script>
+$(document).ready(function () {
+  var adet = 3;
+
+  $("#onizleBtn").click(function () {
+    var esya = $("#esya").val();
+    var yer = $("#yer").val();
+    $("#onizle").html("<b>" + esya + "</b> · " + yer);
+  });
+
+  $("#asBtn").click(function () {
+    var esya = $("#esya").val();
+    var yer = $("#yer").val();
+    var kisi = $("#kisi").val();
+    if (esya == "") {
+      $("#mesaj").text("Eşya adını yazmadan ilan asılamaz.");
+      $("#mesaj").css({ "color": "crimson" });
+    } else {
+      var isaret = "";
+      // saf JS ile jQuery aynı kodda kullanılabilir (S4: checked)
+      if (document.getElementById("acil").checked) { isaret = "🔴 "; }
+      $("#pano").prepend("<li>" + isaret + "<b>" + esya + "</b> · " + yer + " · bulan: " + kisi + "</li>");
+      adet++;
+      $("#sayac").text(adet + " ilan");
+      $("#mesaj").text("İlan panoya asıldı.");
+      $("#mesaj").css({ "color": "seagreen" });
+      $("#esya").val("");
+      $("#kisi").val("");
+    }
+  });
+
+  $("#temizle").click(function () {
+    $("#pano").empty();
+    adet = 0;
+    $("#sayac").text(adet + " ilan");
+  });
+
+  $("#duyuruKaldir").click(function () {
+    $("#duyuru").remove();
+    $("#pano").after("<p class='not'>Bayram duyurusunun süresi doldu.</p>");
+  });
+});
+<\/script>`
+},
+{
+ ad:`3. Kelime Kartları`,
+ baslik:`Word Cards · 11. sınıf İngilizce kelime kartları`,
+ ozet:`Senaryo: Okulun İngilizce zümresi, "Doğal afetler" ünitesindeki kelimeleri çalışmak için bir kart oyunu istiyor. Kartta İngilizce bir kelime çıkar; öğrenci Türkçesini yazar. Doğruysa kart yeşile döner, puan çubuğu biraz dolar ve kelime "Öğrendiklerim" listesine eklenir; yanlışsa doğru cevap kırmızıyla gösterilir. "Yeni kart" rastgele bir kelimeyi kart solarak açılacak biçimde getirir. Zümre başkanı "kelimeleri iki dizide tutun, yarın listeyi uzatacağız" diyor.`,
+ haftalar:[`U5 S7: val(), text(), css()`,`U5 S7: fadeIn, hide, animate`,`U5 S7: append(), empty()`,`U5 S5: paralel diziler, length`,`U5 S6: Math.random + Math.floor`,`U5 S4: if-else, &&`,`U5 S2: sayaç`],
+ adimlar:[`Sayfayı kur: üst bant; ortada kelime kartı, cevap kutusu, "Kontrol et" ve "Yeni kart" düğmeleri, sonuç yazısı; altında puan yazısı ve dolan bir puan çubuğu; yanda "Öğrendiklerim" listesi ve "Sıfırla" düğmesi.`,`İngilizce kelimeleri ve Türkçe karşılıklarını aynı sırada iki diziye yaz (en az 8 kelime).`,`"Yeni kart" düğmesi dizilerden rastgele bir sıra numarası seçsin; kartı önce gizleyip kelimeyi yazsın, sonra kartı solarak göstersin. Cevap kutusu ve sonuç yazısı temizlensin.`,`"Kontrol et" düğmesi cevabı okuyup doğru karşılıkla karşılaştırsın. Doğruysa kartın kenarlığı yeşil olsun, puan 1 artsın, kelime "Öğrendiklerim" listesine eklensin.`,`Yanlışsa kartın kenarlığı kırmızı olsun ve sonuç yazısında doğru karşılık görünsün.`,`Puan çubuğu her doğru cevapta %10 dolsun; dolma geçişli (animasyonlu) olsun, %100'ü geçmesin.`,`"Sıfırla" listeyi boşaltsın, puanı sıfırlasın, çubuğu geri çeksin.`],
+ olcut:[`Kelimeler ve anlamlar aynı sıra numarasıyla eşleşen iki dizide`,`Rastgele sıra numarası Math.floor(Math.random() * dizi.length) ile seçiliyor`,`Kart hide() + text() + fadeIn() ile yenileniyor`,`Cevap val() ile okunuyor; doğru/yanlış if-else ile ayrılıyor`,`Kenarlık rengi css() ile yeşil/kırmızı yapılıyor`,`Doğru kelime append() ile "Öğrendiklerim" listesine ekleniyor`,`Puan çubuğu animate ile genişliyor ve %100'de duruyor`,`"Sıfırla" empty() kullanıyor; puan ve çubuk sıfırlanıyor`],
+ hatalar:[`Cevabı büyük-küçük harf ya da boşlukla yazınca "yanlış" çıkması. Karşılaştırmadan önce <code>.trim().toLowerCase()</code> ile temizlemek gerekir (ipucu: Türkçe İ/ı harfleri için <code>toLocaleLowerCase("tr")</code>).`,`Rastgele sayıyı <code>Math.random() * 8</code> diye sabit yazmak: listeye kelime eklenince yeni kelimeler hiç çıkmaz. <code>kelimeler.length</code> kullan.`,`Aynı kelimeyi iki kez doğru bilince listeye iki kez eklenmesi: bir kart için yalnız bir kez puan ver (bir değişkenle "bu kart cevaplandı" bilgisini tut).`],
+ ekstra:{metin:`Kartın arkasında örnek bir cümle olsun: "İpucu" düğmesi kelimenin geçtiği İngilizce cümleyi kartın altında kayarak açsın ve ipucu alınan kartta puan yarım (0,5) artsın. İpucu: üçüncü bir paralel dizi ve slideDown.`,link:`https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/toLocaleLowerCase`,ad:`MDN: toLocaleLowerCase`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"><\/script>
+  <style>
+    body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #eef1fb; color: #1c2140; }
+    header { background: #3b3f9e; color: #fff; padding: 14px 24px; }
+    header h1 { margin: 0; font-size: 28px; }
+    header p { margin: 4px 0 0; color: #d6d8ff; }
+    main { max-width: 960px; margin: 0 auto; padding: 16px; display: flex; gap: 18px; flex-wrap: wrap; }
+    section { background: #fff; border-radius: 14px; padding: 14px 20px; box-shadow: 0 3px 10px rgba(0, 0, 0, .08); }
+    .oyun { flex: 2 1 420px; text-align: center; }
+    .liste { flex: 1 1 240px; }
+    h2 { margin: 0 0 8px; color: #3b3f9e; font-size: 22px; }
+    #kart { margin: 6px auto 12px; width: 300px; padding: 30px 10px; border: 5px solid #c7cbef; border-radius: 18px;
+      background: #f7f8ff; font-size: 40px; font-weight: bold; }
+    input { font-size: 20px; padding: 6px 10px; border: 2px solid #c7cbef; border-radius: 8px; width: 220px; }
+    button { font-size: 17px; font-weight: bold; padding: 8px 16px; border: 0; border-radius: 8px;
+      background: #3b3f9e; color: #fff; cursor: pointer; margin: 6px 2px; }
+    button.ikincil { background: #e3e5fa; color: #3b3f9e; }
+    #sonuc { font-size: 20px; font-weight: bold; min-height: 28px; }
+    .cubukDis { height: 22px; background: #e3e5fa; border-radius: 11px; overflow: hidden; margin: 8px 0; }
+    #cubuk { width: 0%; height: 100%; background: #22b573; }
+    #ogrenilen { padding-left: 20px; font-size: 18px; line-height: 1.6; }
+    footer { text-align: center; color: #646a95; padding: 10px 16px 20px; }
+  </style>`,
+ govde:`<header>
+  <h1>🃏 Word Cards</h1>
+  <p>11. sınıf İngilizce · Ünite: Natural Disasters (Doğal afetler)</p>
+</header>
+<main>
+  <section class="oyun">
+    <h2>Bu kelimenin Türkçesi ne?</h2>
+    <div id="kart">earthquake</div>
+    <input type="text" id="cevap" placeholder="Türkçesini yaz">
+    <br>
+    <button id="kontrol">Kontrol et</button>
+    <button class="ikincil" id="yeni">Yeni kart</button>
+    <p id="sonuc"></p>
+    <p>Puan: <b id="puan">0</b></p>
+    <div class="cubukDis"><div id="cubuk"></div></div>
+  </section>
+  <section class="liste">
+    <h2>✅ Öğrendiklerim</h2>
+    <ol id="ogrenilen"></ol>
+    <button class="ikincil" id="sifirla">Sıfırla</button>
+  </section>
+</main>
+<footer>İngilizce Zümresi · Kelimeler ders kitabındaki ünite sözlüğünden alınmıştır.</footer>
+
+<script>
+var kelimeler = ["earthquake", "flood", "shelter", "rescue", "injured", "survive", "warn", "damage"];
+var anlamlar = ["deprem", "sel", "barınak", "kurtarmak", "yaralı", "hayatta kalmak", "uyarmak", "hasar"];
+var sira = 0;
+var puan = 0;
+var cevaplandi = false;
+
+$(document).ready(function () {
+  $("#yeni").click(function () {
+    sira = Math.floor(Math.random() * kelimeler.length);
+    cevaplandi = false;
+    $("#kart").hide();
+    $("#kart").text(kelimeler[sira]);
+    $("#kart").css({ "border-color": "#c7cbef" });
+    $("#kart").fadeIn(600);
+    $("#cevap").val("");
+    $("#sonuc").text("");
+  });
+
+  $("#kontrol").click(function () {
+    var c = $("#cevap").val().trim().toLocaleLowerCase("tr");
+    if (c == anlamlar[sira] && cevaplandi == false) {
+      cevaplandi = true;
+      puan++;
+      $("#puan").text(puan);
+      $("#kart").css({ "border-color": "#22b573" });
+      $("#sonuc").text("✔ Doğru!");
+      $("#sonuc").css({ "color": "#1a8f5a" });
+      $("#ogrenilen").append("<li>" + kelimeler[sira] + " = " + anlamlar[sira] + "</li>");
+      var genislik = puan * 10;
+      if (genislik > 100) { genislik = 100; }
+      $("#cubuk").animate({ width: genislik + "%" }, 500);
+    } else if (c != anlamlar[sira]) {
+      $("#kart").css({ "border-color": "#e0465b" });
+      $("#sonuc").text("✘ Doğrusu: " + anlamlar[sira]);
+      $("#sonuc").css({ "color": "#c0293e" });
+    }
+  });
+
+  $("#sifirla").click(function () {
+    $("#ogrenilen").empty();
+    puan = 0;
+    $("#puan").text(puan);
+    $("#cubuk").animate({ width: "0%" }, 500);
+  });
+});
+<\/script>`
+},
+{
+ ad:`4. Mini proje: Radyo Kıyı 94.7`,
+ baslik:`Radyo Kıyı 94.7 · Sinop'un sesi`,
+ ozet:`Mini proje: Sinop'un yerel radyosu Radyo Kıyı 94.7 için tanıtım ve istek sayfası. Sunum boyunca parça parça kurduğumuz her şey bu sayfada birleşir: kapatılabilen duyuru bandı, açılıp kapanan yayın akışı, gizlenip gösterilen sunucu kartları, istek hattı formu ve istek listesi, frekans ibresi ve gece modu. Bütün davranış tek bir ready bloğunda, jQuery ile yazılır; HTML'de onclick yoktur.`,
+ haftalar:[`U5 S7: bağlantı, ready, $()`,`U5 S7: slideUp, slideToggle, fadeToggle, animate`,`U5 S7: click`,`U5 S7: val(), text(), html()`,`U5 S7: prepend(), empty(), css()`,`U5 S4: if`,`U5 S5: dizi`,`U5 S2: sayaç`],
+ adimlar:[`Sayfayı kur: üst bant (logo + "Şu an yayında" yazısı), duyuru bandı, solda yayın akışı ve sunucu kartları, sağda istek hattı formu, istek listesi ve frekans göstergesi.`,`jQuery'yi bağla; bütün kodu bir ready bloğuna yaz.`,`Duyuru bandındaki ✕ düğmesi bandı yukarı kaydırarak kapatsın.`,`"Yayın akışı" düğmesi listeyi bir basışta açıp ikinci basışta kapatsın (kayarak). "Sunucular" düğmesi sunucu kartlarını solarak gizleyip göstersin.`,`İstek hattı: dinleyici adı ve şarkı adı okunsun. Şarkı adı boşsa uyarı çıksın. Değilse istek, en yeni en üstte olacak biçimde listeye eklensin (şarkı adı kalın), istek sayısı artsın ve kutular boşalsın.`,`"Listeyi temizle" bütün istekleri silsin, sayaç sıfırlansın.`,`Frekans düğmeleri (88.0 · 94.7 · 107.9) ibreyi ölçek üzerinde ilgili yere kaydırsın ve istasyon adını yazsın. İstasyon adları bir dizide dursun.`,`"Gece modu" düğmesi sayfanın arka planını koyu, yazıyı açık renk yapsın.`],
+ olcut:[`jQuery bağlantısı head içinde; kod tek ready bloğunda; HTML'de onclick yok`,`Duyuru bandı slideUp ile kapanıyor`,`Yayın akışı slideToggle, sunucu kartları fadeToggle ile çalışıyor`,`İstek val() ile okunuyor, boş şarkı adında uyarı çıkıyor (if)`,`Yeni istek prepend() ile en üstte; şarkı adı kalın (html etiketiyle)`,`İstek sayısı text() ile güncelleniyor; "Listeyi temizle" empty() ve sayaç sıfırlama`,`İbre animate ile hareket ediyor; istasyon adları diziden okunuyor`,`Gece modu css() ile birden çok özelliği tek seferde değiştiriyor`],
+ hatalar:[`İbreye <code>position: absolute</code>, ölçeğe <code>position: relative</code> vermemek: <code>left</code> animasyonu çalışmaz.`,`Kendi script dosyasını jQuery'den ÖNCE bağlamak: Console'da <code>$ is not defined</code> görünür.`,`Kodu ready dışına, head içine yazmak: o anda body henüz okunmadığı için seçiciler hiçbir şey bulamaz, düğmeler çalışmaz (hata da çıkmaz).`],
+ ekstra:{metin:`"Şu an yayında" yazısı saate göre kendiliğinden değişsin: yayın akışındaki saatleri ve program adlarını iki diziye koy, <code>new Date().getHours()</code> ile o anki saate uyan programı bul ve sayfa açılınca yaz. Her dakika kontrol etmek için setInterval kullanabilirsin.`,link:`https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getHours`,ad:`MDN: Date.getHours`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"><\/script>
+  <style>
+    body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #f2f6fa; color: #14213d; }
+    header { background: linear-gradient(90deg, #0b3954, #087e8b); color: #fff; padding: 12px 24px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    header h1 { margin: 0; font-size: 28px; }
+    header h1 span { color: #ffd166; }
+    #yayinda { background: #d62828; color: #fff; font-weight: bold; padding: 4px 12px; border-radius: 99px; }
+    #duyuru { background: #ffd166; color: #5c3c00; padding: 8px 24px; display: flex;
+      justify-content: space-between; align-items: center; font-weight: bold; }
+    #duyuru button { background: none; color: #5c3c00; font-size: 20px; margin: 0; }
+    main { max-width: 980px; margin: 0 auto; padding: 14px 16px; display: flex; gap: 18px; flex-wrap: wrap; }
+    section { flex: 1 1 380px; background: #fff; border-radius: 14px; padding: 12px 20px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, .08); }
+    h2 { margin: 6px 0; color: #0b3954; font-size: 21px; }
+    button { font-size: 16px; font-weight: bold; padding: 7px 14px; border: 0; border-radius: 8px;
+      background: #ff6b35; color: #fff; cursor: pointer; margin: 4px 2px; }
+    button.ik { background: #e2e8f0; color: #14213d; }
+    #akis { display: none; list-style: none; padding: 8px 12px; background: #e0f2fe; border-radius: 10px; margin: 6px 0; }
+    #akis li { padding: 3px 0; border-bottom: 1px dashed #9cc9e6; }
+    .dj { display: flex; gap: 10px; align-items: center; border: 2px solid #cbd5e1; border-radius: 10px;
+      padding: 6px 10px; margin: 6px 0; }
+    .dj i { font-style: normal; font-size: 30px; }
+    label { display: block; font-weight: bold; margin-top: 6px; }
+    input { width: 100%; box-sizing: border-box; font-size: 17px; padding: 6px 8px; border: 2px solid #94a3b8; border-radius: 8px; }
+    #uyari { font-weight: bold; color: #d62828; min-height: 22px; margin: 4px 0; }
+    #istekler { padding-left: 22px; line-height: 1.6; }
+    .olcek { position: relative; height: 36px; background: repeating-linear-gradient(90deg, #cbd5e1 0 2px, #f1f5f9 2px 24px);
+      border-radius: 8px; margin: 8px 0; }
+    #ibre { position: absolute; left: 41%; top: -4px; width: 6px; height: 44px; background: #d62828; border-radius: 3px; }
+    footer { text-align: center; color: #5b6b82; padding: 10px 16px 20px; }
+  </style>`,
+ govde:`<header>
+  <h1>📻 Radyo Kıyı <span>94.7</span></h1>
+  <span id="yayinda">🔴 Şu an: Sabah Kahvesi · Elif Karadeniz</span>
+</header>
+<div id="duyuru">
+  <span>🎤 Cumartesi 14.00'te İskele Meydanı'nda canlı yayındayız!</span>
+  <button id="duyuruKapat">✕</button>
+</div>
+<main>
+  <section>
+    <h2>🗓️ Yayın akışı</h2>
+    <button id="akisBtn">Yayın akışı</button>
+    <ul id="akis">
+      <li>06.00 · Sabah Kahvesi · Elif Karadeniz</li>
+      <li>10.00 · Haberler</li>
+      <li>10.15 · Karadeniz Türküleri · Hasan Usta</li>
+      <li>14.00 · Liman Sohbetleri · Deniz Aksu</li>
+      <li>18.00 · Akşam Trafiği</li>
+      <li>22.00 · Gece Caz · Deniz Aksu</li>
+    </ul>
+    <h2>🎙️ Sunucular <button class="ik" id="djBtn">Gizle / göster</button></h2>
+    <div id="djler">
+      <div class="dj"><i>☕</i><div><b>Elif Karadeniz</b><br>Sabah Kahvesi</div></div>
+      <div class="dj"><i>🪕</i><div><b>Hasan Usta</b><br>Karadeniz Türküleri</div></div>
+      <div class="dj"><i>🎷</i><div><b>Deniz Aksu</b><br>Liman Sohbetleri · Gece Caz</div></div>
+    </div>
+  </section>
+  <section>
+    <h2>📝 İstek hattı</h2>
+    <label for="dinleyici">Adın</label>
+    <input type="text" id="dinleyici" placeholder="ör. Selin, Gerze">
+    <label for="sarki">İstediğin şarkı</label>
+    <input type="text" id="sarki" placeholder="Şarkı ve sanatçı">
+    <button id="gonder">İsteği gönder</button>
+    <button class="ik" id="temizle">Listeyi temizle</button>
+    <p id="uyari"></p>
+    <p>Bugünkü istekler: <b id="sayi">0</b></p>
+    <ol id="istekler"></ol>
+    <h2>📡 Frekans</h2>
+    <button class="ik" id="f1">88.0</button>
+    <button class="ik" id="f2">94.7</button>
+    <button class="ik" id="f3">107.9</button>
+    <div class="olcek"><span id="ibre"></span></div>
+    <p id="istasyon">94.7 · Radyo Kıyı</p>
+    <button class="ik" id="gece">🌙 Gece modu</button>
+  </section>
+</main>
+<footer>Radyo Kıyı 94.7 · Sinop · İstek hattı: 0368 555 94 70</footer>
+
+<script>
+var istasyonlar = ["88.0 · Karadeniz FM", "94.7 · Radyo Kıyı", "107.9 · Liman Haber"];
+var istekSayisi = 0;
+
+$(document).ready(function () {
+  $("#duyuruKapat").click(function () {
+    $("#duyuru").slideUp(500);
+  });
+
+  $("#akisBtn").click(function () {
+    $("#akis").slideToggle(600);
+  });
+  $("#djBtn").click(function () {
+    $("#djler").fadeToggle(600);
+  });
+
+  $("#gonder").click(function () {
+    var ad = $("#dinleyici").val();
+    var sarki = $("#sarki").val();
+    if (sarki == "") {
+      $("#uyari").text("Şarkı adını yazmayı unuttun.");
+    } else {
+      $("#istekler").prepend("<li><b>" + sarki + "</b> · " + ad + "</li>");
+      istekSayisi++;
+      $("#sayi").text(istekSayisi);
+      $("#uyari").text("");
+      $("#sarki").val("");
+      $("#dinleyici").val("");
+    }
+  });
+
+  $("#temizle").click(function () {
+    $("#istekler").empty();
+    istekSayisi = 0;
+    $("#sayi").text(istekSayisi);
+  });
+
+  $("#f1").click(function () {
+    $("#ibre").animate({ left: "3%" }, 800);
+    $("#istasyon").text(istasyonlar[0]);
+  });
+  $("#f2").click(function () {
+    $("#ibre").animate({ left: "41%" }, 800);
+    $("#istasyon").text(istasyonlar[1]);
+  });
+  $("#f3").click(function () {
+    $("#ibre").animate({ left: "95%" }, 800);
+    $("#istasyon").text(istasyonlar[2]);
+  });
+
+  $("#gece").click(function () {
+    $("body").css({ "background-color": "#0f172a", "color": "#e2e8f0" });
+    $("section").css({ "background-color": "#1e293b" });
+    $("h2").css({ "color": "#7dd3fc" });
+  });
+});
+<\/script>`
+}
+];
+
+/* ---------- gömülü küçük jQuery taklidi (internetsiz çalışma için; kitaptaki fonksiyonlar) ---------- */
+function MINIJQ(W,D){
+ var bekle=[],hazir=D.readyState!=='loading';
+ if(!hazir)D.addEventListener('DOMContentLoaded',function(){hazir=true;var r=bekle;bekle=[];for(var i=0;i<r.length;i++)r[i].call(D,$)});
+ function onReady(f){if(hazir)f.call(D,$);else bekle.push(f)}
+ function J(a){this.length=a.length;for(var i=0;i<a.length;i++)this[i]=a[i]}
+ function frag(h){var d=D.createElement('div');d.innerHTML=h;return [].slice.call(d.childNodes)}
+ function $(s){
+  if(typeof s==='function'){onReady(s);return new J([D])}
+  if(s instanceof J)return s;
+  if(s==null)return new J([]);
+  if(Array.isArray(s))return new J(s);
+  if(s===D||s===W||s.nodeType)return new J([s]);
+  if(typeof s==='string'){var t=s.trim();
+   if(t.charAt(0)==='<')return new J(frag(t).filter(function(n){return n.nodeType===1}));
+   var r;try{r=D.querySelectorAll(t)}catch(e){throw new Error('Seçici yazımı hatalı: $("'+s+'")')}
+   return new J([].slice.call(r))}
+  return new J([]);
+ }
+ var P=J.prototype;$.fn=P;P.jquery='3.7.1 (sunum içi taklit)';
+ P.each=function(f){for(var i=0;i<this.length;i++)f.call(this[i],i,this[i]);return this};
+ P.ready=function(f){onReady(f);return this};
+ 'click dblclick mouseover mouseout mouseenter mouseleave mousedown mouseup focus blur keydown keyup input change'.split(' ').forEach(function(ev){
+  P[ev]=function(f){
+   if(typeof f!=='function')return this.each(function(){if(typeof this[ev]==='function')this[ev]();else this.dispatchEvent(new Event(ev,{bubbles:true}))});
+   return this.each(function(){var el=this;el.addEventListener(ev,function(e){if(f.call(el,e)===false)e.preventDefault()})})}});
+ P.on=function(evs,f){var self=this;evs.split(' ').forEach(function(ev){self.each(function(){var el=this;el.addEventListener(ev,function(e){f.call(el,e)})})});return this};
+ /* değer okuma ve yazma */
+ P.html=function(v){if(v===undefined)return this[0]?this[0].innerHTML:undefined;return this.each(function(){this.innerHTML=v})};
+ P.text=function(v){if(v===undefined){var s='';this.each(function(){s+=this.textContent});return s}return this.each(function(){this.textContent=v})};
+ P.val=function(v){if(v===undefined)return this[0]?this[0].value:undefined;return this.each(function(){this.value=v})};
+ /* stil */
+ function cam(k){return k.replace(/-([a-z])/g,function(m,c){return c.toUpperCase()})}
+ var NOPX={opacity:1,zIndex:1,fontWeight:1,lineHeight:1};
+ P.css=function(a,b){
+  if(typeof a==='string'&&b===undefined)return this[0]?getComputedStyle(this[0])[cam(a)]:undefined;
+  var o={};if(typeof a==='string')o[a]=b;else o=a||{};
+  return this.each(function(){for(var k in o){var c=cam(k),v=o[k];if(typeof v==='number'&&!NOPX[c])v=v+'px';this.style[c]=v}})};
+ /* içerik ekleme ve çıkarma */
+ function nodes(c){if(c instanceof J){var a=[];for(var i=0;i<c.length;i++)a.push(c[i]);return a}if(c&&c.nodeType)return [c];return frag(String(c))}
+ function ins(pos){return function(c){var ilk=true;return this.each(function(){var el=this;
+  if(typeof c==='string'||typeof c==='number'){if((pos==='beforebegin'||pos==='afterend')&&!el.parentNode)return;el.insertAdjacentHTML(pos,String(c))}
+  else{var n=nodes(c);if(!ilk)n=n.map(function(x){return x.cloneNode(true)});
+   var L=(pos==='afterbegin'||pos==='afterend')?n.slice().reverse():n;
+   L.forEach(function(x){if(pos==='beforebegin')el.parentNode.insertBefore(x,el);else if(pos==='afterbegin')el.insertBefore(x,el.firstChild);else if(pos==='beforeend')el.appendChild(x);else el.parentNode.insertBefore(x,el.nextSibling)})}
+  ilk=false})}}
+ P.append=ins('beforeend');P.prepend=ins('afterbegin');P.before=ins('beforebegin');P.after=ins('afterend');
+ P.remove=function(){return this.each(function(){if(this.parentNode)this.parentNode.removeChild(this)})};
+ P.empty=function(){return this.each(function(){while(this.firstChild)this.removeChild(this.firstChild)})};
+ /* efektler: aynı elemana verilen efektler sıraya (kuyruğa) girer */
+ function sure(d){if(d==='slow')return 600;if(d==='fast')return 200;if(typeof d==='number')return d;return 400}
+ function kuyruk(el,f){(el.__q=el.__q||[]).push(f);if(!el.__r)sonraki(el)}
+ function sonraki(el){var f=el.__q.shift();if(!f){el.__r=false;return}el.__r=true;f(function(){sonraki(el)})}
+ function gorunur(el){return getComputedStyle(el).display!=='none'}
+ function varsayilan(el){if(el.__d&&el.__d!=='none')return el.__d;el.style.display='';var d=getComputedStyle(el).display;
+  if(d==='none'){var t=D.createElement(el.tagName);D.body.appendChild(t);d=getComputedStyle(t).display;D.body.removeChild(t);if(d==='none')d='block';el.style.display='none'}return d}
+ function gecis(el,pr,ms,bitti){var t0=null;function adim(ts){if(t0===null)t0=ts;var p=ms>0?Math.min(1,(ts-t0)/ms):1,e=.5-Math.cos(p*Math.PI)/2;
+  for(var k in pr){var a=pr[k];el.style[k]=(a[0]+(a[1]-a[0])*e)+a[2]}if(p<1)requestAnimationFrame(adim);else bitti()}requestAnimationFrame(adim)}
+ var KUTU=['height','width','paddingTop','paddingBottom','paddingLeft','paddingRight','marginTop','marginBottom','marginLeft','marginRight','opacity'];
+ var DIKEY=['height','paddingTop','paddingBottom','marginTop','marginBottom'];
+ function efekt(tur){return function(a,b){var ms=a,cb=b;if(typeof a==='function'){cb=a;ms=undefined}
+  var aninda=(tur==='hide'||tur==='show'||tur==='toggle')&&ms===undefined;
+  return this.each(function(){var el=this;
+   var calis=function(bitti){var k=tur;
+    if(k==='toggle')k=gorunur(el)?'hide':'show';if(k==='slideToggle')k=gorunur(el)?'slideUp':'slideDown';if(k==='fadeToggle')k=gorunur(el)?'fadeOut':'fadeIn';
+    var son=function(){if(cb)cb.call(el);bitti()},m=aninda?0:sure(ms);
+    if(k==='hide'||k==='fadeOut'||k==='slideUp'){
+     if(!gorunur(el)){son();return}
+     var cs=getComputedStyle(el);el.__d=cs.display;
+     if(m===0){el.style.display='none';son();return}
+     var ad=k==='fadeOut'?['opacity']:k==='slideUp'?DIKEY:KUTU,sak={},pr={};
+     ad.forEach(function(n){sak[n]=el.style[n];pr[n]=[parseFloat(cs[n])||0,0,n==='opacity'?'':'px']});
+     var ov=el.style.overflow;if(k!=='fadeOut')el.style.overflow='hidden';
+     gecis(el,pr,m,function(){el.style.display='none';ad.forEach(function(n){el.style[n]=sak[n]});el.style.overflow=ov;son()});
+    }else{
+     if(gorunur(el)){son();return}
+     el.style.display=varsayilan(el);
+     if(m===0){son();return}
+     var cs2=getComputedStyle(el),ad2=k==='fadeIn'?['opacity']:k==='slideDown'?DIKEY:KUTU,sak2={},pr2={};
+     ad2.forEach(function(n){sak2[n]=el.style[n];var v=parseFloat(cs2[n]);if(isNaN(v))v=n==='opacity'?1:0;pr2[n]=[0,v,n==='opacity'?'':'px']});
+     ad2.forEach(function(n){el.style[n]=n==='opacity'?'0':'0px'});
+     var ov2=el.style.overflow;if(k!=='fadeIn')el.style.overflow='hidden';
+     gecis(el,pr2,m,function(){ad2.forEach(function(n){el.style[n]=sak2[n]});el.style.overflow=ov2;son()});
+    }};
+   if(aninda)calis(function(){});else kuyruk(el,calis)})}}
+ ['hide','show','toggle','fadeIn','fadeOut','fadeToggle','slideDown','slideUp','slideToggle'].forEach(function(n){P[n]=efekt(n)});
+ P.animate=function(props,ms,cb){if(typeof ms==='function'){cb=ms;ms=undefined}var m=sure(ms);
+  return this.each(function(){var el=this;kuyruk(el,function(bitti){var cs=getComputedStyle(el),pr={};
+   for(var k in props){var c=cam(k),tv=String(props[k]).trim(),mm=/^([+-]=)?(-?[\d.]+)(px|%|em)?$/.exec(tv);if(!mm)continue;
+    var u=mm[3]||(c==='opacity'?'':'px'),to=parseFloat(mm[2]),from=parseFloat(cs[c]);if(isNaN(from))from=0;
+    if(u==='%'){var par=el.offsetParent||el.parentNode,base=/top|height|bottom/i.test(c)?par.clientHeight:par.clientWidth;from=base?from/base*100:0}
+    if(u==='em')from=from/parseFloat(cs.fontSize);
+    if(mm[1])to=from+(mm[1]==='+='?to:-to);
+    pr[c]=[from,to,u]}
+   gecis(el,pr,m,function(){if(cb)cb.call(el);bitti()})})})};
+ W.$=W.jQuery=$;
+}
+
+const JQS='<scr'+'ipt>('+MINIJQ.toString()+')(window,document);<\/scr'+'ipt>';
+
+APPS.forEach(a=>{if(a.sayfalar&&!a.govde)a.govde=a.sayfalar[0].govde});
+
+
+
+/* bitmiş sayfa = iskelet + hazır CSS + gövde */
+function iskelet(a,pg){
+  const g=pg!=null&&a.sayfalar?a.sayfalar[pg].govde:a.govde;
+  const lk=a.dis?a.dis.map(f=>'  <link rel="stylesheet" href="'+f+'">').join('\n')+'\n  <!-- Önizleme için '+a.dis.join(' ve ')+' içeriği aşağıda style içinde gösteriliyor; sen bunu ayrı dosyaya yaz -->\n':'';
+  return '<!DOCTYPE html>\n<html lang="tr">\n<head>\n  <meta charset="UTF-8">\n  <title>'+a.baslik+'</title>\n'+lk+a.css+'\n</head>\n'+(/^\s*<body/i.test(g)?g:'<body>\n'+g+'\n</body>')+'\n</html>';
+}
+/* internetsiz örnek görseller */
+function svg(label){
+  const s='<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d4aff"/><stop offset="1" stop-color="#1b1b3a"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><circle cx="380" cy="70" r="32" fill="#ffd166"/><path d="M0 270 L140 160 L240 220 L340 140 L480 270Z" fill="rgba(255,255,255,.2)"/><text x="50%" y="250" text-anchor="middle" font-family="Arial" font-size="22" fill="#fff">'+label+'</text></svg>';
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+}
+function prep(code){
+  code=code.replace(/<script[^>]*src="https:\/\/code\.jquery\.com[^"]*"[^>]*><\/script>/g,()=>JQS);
+  code=code.replace(/url\((['"]?)[^)'"]+\.(jpg|jpeg|png|gif)\1\)/g,'url("'+svg('resim')+'")');
+  code=code.replace(/<source[^>]*\.(mp4|mp3)"[^>]*>/g,'');
+  return code.replace(/(src|poster)="([^"]+\.(jpg|jpeg|png))"/g,(m,a,n)=>a+'="'+svg(n.split('/').pop())+'"');
+}
+function doc(code){
+  const full=/<html[\s>]/i.test(code);
+  const base='<style>body{font-family:system-ui,Arial,sans-serif}img,video{max-width:100%}</style>';
+  if(full)return prep(code);
+  return '<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">'+base+'</head><body style="margin:8px">'+prep(code)+'</body></html>';
+}
+/* etiket sözlüğü */
+const TAGS={link:'dış CSS dosyasını sayfaya bağlar; rel="stylesheet" ve href kullanılır',html:'sayfanın kök etiketi; lang burada yazılır',head:'ekranda görünmeyen bilgiler (başlık, karakter kodu, stil)',body:'ekranda görünen her şeyin içinde durduğu kap',style:'CSS kurallarının yazıldığı yer',title:'tarayıcı sekmesinde görünen sayfa başlığı',meta:'sayfa hakkında ekranda görünmeyen bilgi',
+header:'sayfanın veya bölümün üst kısmı (başlık, logo)',nav:'ana gezinme bağlantıları (menü)',main:'sayfanın asıl içeriği; sayfada bir tane olur',section:'konusu olan bir bölüm; genelde başlığı vardır',article:'tek başına anlamlı içerik (haber, duyuru, yazı)',aside:'ana içeriğe yan bilgi (ipucu, reklam, not)',footer:'sayfanın veya bölümün alt kısmı (telif, iletişim)',figure:'resim/şema gibi başlığıyla birlikte duran içerik',figcaption:'figure içeriğinin alt yazısı',div:'anlamsız kutu; içindekileri gruplamak için',span:'satır içinde bir parçayı işaretleyen anlamsız etiket',h1:'sayfanın ana başlığı (sayfada bir tane)',h2:'bölüm başlığı',h3:'alt bölüm başlığı',p:'paragraf',ul:'madde işaretli (sırasız) liste',ol:'numaralı (sıralı) liste',li:'listenin bir maddesi',a:'bağlantı; href ile gidilecek yer yazılır',img:'resim; src, alt, width, height ister',table:'tablo',caption:'tablonun başlığı',tr:'tablonun bir satırı',th:'tablonun başlık hücresi',td:'tablonun veri hücresi',video:'video oynatıcı; controls, poster kullanılır',audio:'ses oynatıcı; controls ile düğmeler gelir',source:'video/ses için dosya kaynağı',details:'açılır-kapanır kutu',summary:'details kutusunun her zaman görünen başlığı',iframe:'sayfanın içine başka bir sayfa/video gömer',strong:'önemli (kalın) metin',em:'vurgulu (italik) metin',form:'bilgi toplayıp action adresine gönderen kutu',label:'form alanının adı; for ile kutuya bağlanır',input:'bilgi kutusu; type türü, name sunucuya giden adı belirler',select:'açılır liste; içinde option seçenekleri olur',option:'select listesinin bir seçeneği; value sunucuya giden değerdir',textarea:'çok satırlı yazı kutusu',button:'düğme; type="submit" formu gönderir',fieldset:'ilgili form alanlarını çerçeveye alan grup',small:'başlık içinde daha küçük ikincil metin',blockquote:'alıntı; Bootstrap biçimi için class="blockquote"',dl:'başlık-açıklama listesi',dt:'dl listesinde başlık',dd:'dl listesinde açıklama',kbd:'klavye tuşu gibi vurgulanan metin',pre:'yazıldığı düzeni (boşluk, satır) koruyan metin',thead:'tablonun başlık bölümü',tbody:'tablonun gövde (veri) bölümü',b:'kalın metin',br:'satır sonu',script:'JavaScript dosyası bağlar',legend:'fieldset grubunun başlığı',ul:'madde işaretli (sırasız) liste'};
+Object.assign(TAGS,{i:'ikon: Font Awesome sınıfı (fa fa-…) ile görünür',nav:'menü çubuğu; Bootstrap\'te navbar sınıfı alır',button:'düğme; Bootstrap\'te btn sınıfı, data-toggle/data-dismiss talimatı alabilir'});
+const GIZLI=new Set(['html','head','style','title','meta','link','script','source']);
+const VOID=new Set('area base br col embed hr img input link meta source track wbr'.split(' '));
+function parse(code){
+  const els=[],st=[],low=code.replace(/İ/g,'I').toLowerCase();
+  const re=/<\!--[\s\S]*?--\>|<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/g;let m;
+  while((m=re.exec(code))){
+    if(m[0].slice(0,4)==='<'+'!--')continue;
+    const nm=m[2].toLowerCase();
+    if(!m[1]){
+      const e={i:els.length,n:nm,s:m.index,oe:m.index+m[0].length,e:m.index+m[0].length,ins:m.index+1+m[2].length};
+      els.push(e);
+      if(VOID.has(nm)||/\/\s*$/.test(m[3]))continue;
+      st.push(e);
+      if(nm==='style'||nm==='script'){const c=low.indexOf('</'+nm,re.lastIndex);if(c>=0)re.lastIndex=c}
+    }else{
+      for(let j=st.length-1;j>=0;j--)if(st[j].n===nm){
+        for(let k=j+1;k<st.length;k++)if(st[k].e===st[k].oe)st[k].e=m.index;
+        st[j].e=m.index+m[0].length;st.length=j;break}
+    }
+  }
+  return els;
+}
+function enIc(els,a,b){let best=null;for(const e of els)if(e.s<=a&&b<=e.e&&(!best||e.e-e.s<=best.e-best.s))best=e;return best}
+function isaretle(code){
+  const els=parse(code);let out=code;
+  for(let k=els.length-1;k>=0;k--)out=out.slice(0,els[k].ins)+' data-i="'+k+'"'+out.slice(els[k].ins);
+  return out;
+}
+const FR_JS='<style>[data-hl]{outline:.2em dashed #f59e0b!important;outline-offset:-.1em;box-shadow:0 0 0 .3em rgba(245,158,11,.4)!important}</style><scr'+'ipt>(function(){var cur=null;'+
+ 'addEventListener("message",function(e){var d=e.data;if(!d||d.t!=="hl")return;if(cur)cur.removeAttribute("data-hl");cur=null;if(d.i>=0){var el=document.querySelector("[data-i=\\""+d.i+"\\"]");if(el){el.setAttribute("data-hl","");cur=el;var r=el.getBoundingClientRect();parent.postMessage({t:"pos",y:r.top+scrollY,h:r.height},"*")}}});'+
+ 'document.addEventListener("click",function(e){var t=e.target.closest?e.target:e.target.parentElement;var a=t.closest("a");if(a)e.preventDefault();var h=t.closest("[data-i]");parent.postMessage({t:"pick",i:h?+h.getAttribute("data-i"):-1},"*")},true);'+
+ 'document.addEventListener("submit",function(e){e.preventDefault()},true);'+
+ 'function hh(){parent.postMessage({t:"h",h:Math.ceil(document.documentElement.getBoundingClientRect().height)},"*")}if(window.ResizeObserver)new ResizeObserver(hh).observe(document.documentElement);addEventListener("load",hh);hh();parent.postMessage({t:"ready"},"*")})()<\/script>';
+const FR_JS2='<scr'+'ipt>(function(){var strip=function(s){return s.split(",").map(function(x){return x.replace(/::?[a-zA-Z-]+(\\([^)]*\\))?/g,"").trim()||"*"})};addEventListener("message",function(e){var d=e.data;if(!d||d.t!=="hs")return;document.querySelectorAll("[data-hl]").forEach(function(x){x.removeAttribute("data-hl")});var n=0,f=null;if(d.q){try{document.querySelectorAll(strip(d.q).join(",")).forEach(function(x){x.setAttribute("data-hl","");n++;if(!f)f=x})}catch(z){}}if(f){var r=f.getBoundingClientRect();parent.postMessage({t:"pos",y:r.top+scrollY,h:r.height},"*")}parent.postMessage({t:"hsn",n:n},"*")});'+
+ 'document.addEventListener("click",function(e){var t=e.target.closest?e.target:e.target.parentElement;var el=t.closest("[data-i]");var out=[];if(el){for(var i=0;i<document.styleSheets.length;i++){var rs;try{rs=document.styleSheets[i].cssRules}catch(z){continue}rs=[].concat.apply([],[].map.call(rs,function(x){return x.cssRules&&!x.selectorText?(x.media&&!matchMedia(x.media.mediaText).matches?[]:[].slice.call(x.cssRules)):[x]}));for(var j=0;j<rs.length;j++){var r=rs[j];if(!r.selectorText)continue;var q=strip(r.selectorText),ok=false;for(var k=0;k<q.length;k++){try{if(el.matches(q[k]))ok=true}catch(z){}}if(ok)out.push(r.selectorText)}}}parent.postMessage({t:"rules",r:out},"*")},true)})()<\/scr'+'ipt>';
+function onizleme(code){
+  const h=doc(isaretle(code));const x=h.replace(/İ/g,'I').toLowerCase().lastIndexOf('</body>');
+  return x<0?h+FR_JS+FR_JS2:h.slice(0,x)+FR_JS+FR_JS2+h.slice(x);
+}
+const LH=21,PAD=10;
+
+const EDS=[];
+window.addEventListener('message',e=>{for(const d of EDS)if(e.source===d.fr.contentWindow){d.msg(e.data);return}});
+
+/* Salt okunur kod + canlı önizleme bloğu */
+function mkEd(root,o){
+  root.innerHTML=
+   '<div class="grid"><div class="pane codepane"><div class="pane-h"><span>Kod (salt okunur)</span><span><button class="btn cs">CSS\'i katla</button> <button class="btn cc">Yalnız CSS\'i kopyala</button> <button class="btn cp">Kopyala</button></span></div>'+
+   '<div class="info">İmleci koda koy ya da sonuçta bir yere tıkla; ilgili etiket işaretlenir.</div>'+
+   '<div class="cw"><div class="ov"></div><textarea spellcheck="false" wrap="off" readonly></textarea></div></div>'+
+   '<div class="pane prev"><div class="pane-h"><span>Sonuç <span class="gw"><button class="btn" data-w="375">📱 375</button><button class="btn" data-w="768">📟 768</button><button class="btn on" data-w="0">💻 otomatik</button><button class="btn" data-w="1280">🖥️ 1280</button></span></span><button class="btn kg">👁 Kodu gizle</button></div><div class="pv"><iframe sandbox="allow-scripts" title="Sonuç" scrolling="no"></iframe></div></div></div>';
+  const q=s=>root.querySelector(s);
+  const ta=q('textarea'),fr=q('iframe'),ov=q('.ov'),info=q('.info'),gr=q('.grid'),pv=q('.pv');
+  ta.value=o.kod;
+  const F={on:false,hidden:'',ph:''};
+  const full=()=>F.on?ta.value.replace(F.ph,()=>F.hidden):ta.value;
+  const pi=()=>F.on?ta.value.indexOf(F.ph):-1;
+  const toView=x=>{const p=pi();if(p<0)return x;const L=F.hidden.length;return x<=p?x:x<p+L?p:x-L+F.ph.length};
+  const lineOf=x=>{const v=ta.value;let n=0;for(let i=v.indexOf('\n');i>=0&&i<x;i=v.indexOf('\n',i+1))n++;return n};
+  let curI=-1,band=null,sc=1,ch=600,VW=0;
+  /* önizleme ölçeği: mantıksal genişlik 1000px (dar ekranda 600px), kutuya sığdırılır */
+  const fit=()=>{
+    const cw=pv.clientWidth||600,W=VW||(cw>=700?1000:600);
+    sc=Math.min(1,cw/W);fr.style.marginLeft=Math.max(0,Math.floor((cw-W*sc)/2))+'px';
+    fr.style.width=W+'px';fr.style.height=ch+'px';
+    fr.style.transform='scale('+sc+')';pv.style.height=Math.ceil(ch*sc)+'px';
+  };
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(pv);
+  addEventListener('resize',fit);
+  const draw=b=>{ov.innerHTML=b?'<div class="bd" style="top:'+(PAD+b[0]*LH)+'px;height:'+((b[1]-b[0]+1)*LH)+'px"></div>':'';ov.style.transform='translateY('+(-ta.scrollTop)+'px)'};
+  const send=()=>{const e=parse(full())[curI];try{fr.contentWindow.postMessage({t:'hl',i:e&&!GIZLI.has(e.n)?curI:-1},'*')}catch(x){}};
+  const vurgu=(i,kaydir)=>{
+    curI=i;const e=parse(full())[i];
+    if(!e){band=null;draw(null);info.textContent='İmleci koda koy ya da sonuçta bir yere tıkla; ilgili etiket işaretlenir.';send();return}
+    const l1=lineOf(toView(e.s)),l2=lineOf(toView(Math.max(e.s,e.e-1)));
+    band=[l1,l2];draw(band);
+    if(kaydir)ta.scrollTop=Math.max(0,PAD+l1*LH-ta.clientHeight/3);
+    info.innerHTML='İmleç: <code>&lt;'+e.n+'&gt;</code> — '+(TAGS[e.n]||'bu etiket için kısa açıklama yok')+(GIZLI.has(e.n)?' (ekranda görünmez)':'')+' <small>· satır '+(l1+1)+(l2>l1?'–'+(l2+1):'')+'</small>';
+    send();
+  };
+  const ruleAt=pos=>{
+    const t=full(),m=/<style[^>]*>([\s\S]*?)<\/style>/i.exec(t);if(!m)return null;
+    const a=m.index+m[0].indexOf('>')+1,b=a+m[1].length;if(pos<a||pos>b)return null;
+    const css=t.slice(a,b),p=pos-a;
+    const ob=css.lastIndexOf('{',Math.max(0,p-1)),cb=css.lastIndexOf('}',Math.max(0,p-1));
+    let o2,end;
+    if(ob>cb){o2=ob;end=css.indexOf('}',ob)}else{o2=css.indexOf('{',p);if(o2<0)return null;end=css.indexOf('}',o2)}
+    if(end<0)return null;
+    const st=Math.max(css.lastIndexOf('}',o2),css.lastIndexOf('{',o2-1))+1;
+    const raw=css.slice(st,o2),sel=raw.replace(/\/\*[\s\S]*?\*\//g,'').trim();
+    if(!sel||sel[0]==='@')return null;
+    const lead=raw.length-raw.trimStart().length;
+    return {sel:sel,s:a+st+lead,e:a+end+1};
+  };
+  const imlec=()=>{
+    const rr=ruleAt(ta.selectionStart);
+    if(rr){
+      const l1=lineOf(toView(rr.s)),l2=lineOf(toView(rr.e-1));
+      curI=-1;band=null;ov.innerHTML='<div class="rb" style="top:'+(PAD+l1*LH)+'px;height:'+((l2-l1+1)*LH)+'px"></div>';
+      info.innerHTML='CSS kuralı: <code>'+rr.sel.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</code> <small>· satır '+(l1+1)+(l2>l1?'–'+(l2+1):'')+'</small> <span class="rn"></span>';
+      try{fr.contentWindow.postMessage({t:'hs',q:rr.sel},'*')}catch(x){}
+      return;
+    }
+    try{fr.contentWindow.postMessage({t:'hs',q:''},'*')}catch(x){}
+    const els=parse(full());const p=pi();
+    const fo=x=>{if(p<0)return x;const L=F.hidden.length,pl=F.ph.length;return x<=p?x:x<p+pl?p:x-pl+L};
+    const e=enIc(els,fo(ta.selectionStart),fo(ta.selectionEnd));
+    vurgu(e?e.i:-1,false);
+  };
+  /* vurgulanan eleman sayfada görünür değilse sayfayı kaydır */
+  const goster=(y,h)=>{
+    const top=fr.getBoundingClientRect().top+y*sc,bot=top+h*sc;
+    if(top<60||bot>innerHeight-20)window.scrollTo({top:Math.max(0,scrollY+top-innerHeight/2+Math.min(h*sc,innerHeight/3)/2),behavior:'smooth'});
+  };
+  EDS.push({fr:fr,msg:d=>{
+    if(!d)return;
+    if(d.t==='ready')send();
+    else if(d.t==='pick'&&d.i>=0)vurgu(d.i,true);
+    else if(d.t==='h'){ch=Math.max(300,d.h);fit()}
+    else if(d.t==='hsn'){const r=q('.rn');if(r)r.textContent='→ sayfada '+d.n+' eleman bu kurala uyuyor (turuncu çerçeve)'}
+    else if(d.t==='rules'){if(d.r&&d.r.length&&curI>=0)info.insertAdjacentHTML('beforeend','<br><small>Bu elemana uyan CSS kuralları: '+d.r.map(x=>'<code>'+x.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</code>').join(' ')+'</small>')}
+    else if(d.t==='pos'&&document.activeElement===ta)goster(d.y,d.h);
+  }});
+  ['keyup','mouseup','focus'].forEach(ev=>ta.addEventListener(ev,imlec));
+  ta.addEventListener('scroll',()=>{ov.style.transform='translateY('+(-ta.scrollTop)+'px)'});
+  let katla=on=>{
+    if(on){const m=/<style[\s\S]*?<\/style>/i.exec(ta.value);if(!m)return;
+      F.hidden=m[0];F.ph='<style>/* '+m[0].split('\n').length+' satır CSS gizli. "CSS\'i göster" ile aç */</style>';
+      ta.value=ta.value.replace(m[0],()=>F.ph);F.on=true;q('.cs').textContent='CSS\'i göster'}
+    else if(F.on){ta.value=full();F.on=false;q('.cs').textContent='CSS\'i katla'}
+    vurgu(curI,false);
+  };
+  const katla0=katla;
+  katla=on=>{
+    if(!F.rdy){F.rdy=true;katla0(on);return}
+    const st=ta.scrollTop,sl=ta.scrollLeft,v0=ta.value;
+    katla0(on);
+    if(ta.value===v0)return;
+    const A=v0.split('\n'),B=ta.value.split('\n');let s=0;while(s<A.length&&s<B.length&&A[s]===B[s])s++;let e=0;while(e<A.length-s&&e<B.length-s&&A[A.length-1-e]===B[B.length-1-e])e++;
+    const add=B.length-s-e,rem=A.length-s-e;
+    /* değişiklik görünür alanın üstündeyse, bakılan satırlar aynı yerde kalsın */
+    let top=st;if(PAD+s*LH<st)top=st+(add-rem)*LH;
+    if(add>rem&&F.sv!=null){top=F.sv;F.sv=null}else if(add<=rem)F.sv=st;
+    ta.scrollTop=Math.max(0,top);ta.scrollLeft=sl;ov.style.transform='translateY('+(-ta.scrollTop)+'px)';
+    if(add>0)ov.insertAdjacentHTML('beforeend','<div class="fl" style="top:'+(PAD+s*LH)+'px;height:'+(add*LH)+'px"></div>');
+    info.textContent=add>rem?'CSS açıldı: '+add+' satır eklendi (satır '+(s+1)+'-'+(s+add)+', yeşil bantla gösterildi)':'CSS katlandı: '+rem+' satır, tek satıra indi (satır '+(s+1)+')';
+  };
+  q('.cs').onclick=()=>katla(!F.on);
+  const kopya=(b,txt,ad)=>{const d=()=>{b.textContent='Kopyalandı';setTimeout(()=>b.textContent=ad,1200)};const fb=()=>{const x=document.createElement('textarea');x.value=txt;document.body.appendChild(x);x.select();try{document.execCommand('copy')}catch(z){}x.remove();d()};if(navigator.clipboard)navigator.clipboard.writeText(txt).then(d,fb);else fb()};
+  q('.cp').onclick=e=>kopya(e.target,full(),'Kopyala');
+  q('.cc').onclick=e=>{const m=/<style[\s\S]*?<\/style>/i.exec(full());kopya(e.target,m?m[0]:'','Yalnız CSS\'i kopyala')};
+  const gizle=g=>{if(g)ta._st=ta.scrollTop;gr.classList.toggle('hc',g);q('.kg').textContent=g?'👁 Kodu göster':'👁 Kodu gizle';try{localStorage.setItem('web-u5s7ek-gizle-v2',g?'1':'0')}catch(e){}setTimeout(fit,0);if(!g)ta.scrollTop=ta._st||0};
+  root.querySelectorAll('.gw .btn').forEach(b=>b.onclick=()=>{VW=+b.dataset.w;root.querySelectorAll('.gw .btn').forEach(x=>x.classList.toggle('on',x===b));info.textContent='Önizleme genişliği: '+(VW?VW+' px (medya sorguları bu genişliğe göre çalışır)':'otomatik');fit()});
+  q('.kg').onclick=()=>gizle(!gr.classList.contains('hc'));
+  let g=false;try{g=localStorage.getItem('web-u5s7ek-gizle-v2')==='1'}catch(e){}
+  gizle(g);
+  katla(false);
+  fr.srcdoc=onizleme(full());
+  fit();
+}
+
+function show(k){
+  const a=APPS[k];EDS.length=0;
+  $('#tabs').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===k));
+  $('#app').innerHTML=
+   '<div class="card"><h2>Nasıl çalışacağız?</h2><ol class="steps"><li>Aşağıdaki <b>bitmiş sayfayı</b> incele: koda imleç koy ya da sonuçta bir yere tıkla; turuncu işaret kod ile sayfayı eşleştirir.</li><li>Bilgisayarında bir klasör aç; VS Code ile içine <code>index.html</code> dosyasını (ve gerekiyorsa <code>.js</code> dosyasını) oluştur.</li><li>Önce HTML ve CSS ile sayfanın görünüşünü kur. JavaScript&#39;in değiştireceği her elemana anlamlı bir <code>id</code> ver.</li><li>head içine jQuery bağlantısını yaz: <code>&lt;script src="https://code.jquery.com/jquery-3.7.1.min.js"&gt;</code>. İnternetsiz çalışacaksan dosyayı indirip klasöre koy ve <code>src</code>&#39;yi ona göre yaz.</li><li>Sayfanın sonundaki script bloğunda bütün kodu <code>$(document).ready(function () { … });</code> içine yaz; olayları HTML&#39;ye değil, <code>$("#id").click(function () { … });</code> biçiminde bu bloğa ekle.</li><li>Düğmeye basınca bir şey olmuyorsa <b>F12 → Console</b> sekmesine bak: <code>$ is not defined</code> jQuery bağlantısının eksik ya da kodundan sonra olduğunu, <code>is not a function</code> bir fonksiyon adının yanlış yazıldığını gösterir. Seçicide <code>#</code> ya da <code>.</code> unutulursa hata çıkmaz ama hiçbir şey seçilmez.</li><li>Aşağıdaki <b>Yapılacaklar</b> listesini sırayla uygula. Kod verilmez; ne yapılacağı yazar.</li><li>Her adımdan sonra dosyayı kaydet, tarayıcıda yenile ve hedefle karşılaştır. <b>Bitti sayılması için</b> kutucuklarını işaretle.</li></ol></div>'+
+   '<div class="card"><h2>'+a.ad+'</h2><p>'+a.ozet+'</p>'+
+   '<div class="weeks">'+a.haftalar.map(h=>'<span>'+h+'</span>').join('')+'</div>'+
+   '<b>Yapılacaklar</b><ol class="steps">'+a.adimlar.map(x=>'<li>'+x+'</li>').join('')+'</ol></div>'+
+   '<div class="cols"><div class="card"><h2>✅ Bitti sayılması için</h2><ul class="chk" id="olc"></ul></div><div class="card hata"><h2>⚠️ Sık yapılan hatalar</h2><ul>'+a.hatalar.map(x=>'<li>'+x+'</li>').join('')+'</ul></div></div>'+
+   (a.ekstra?'<div class="card ek"><h2>⭐ Ekstra görev</h2><p>'+a.ekstra.metin+'</p><p>📘 <a href="'+a.ekstra.link+'" target="_blank" rel="noopener">'+a.ekstra.ad+'</a></p></div>':'')+
+   '<h3 class="hh">🎯 Hedef: bitmiş site</h3>'+(a.sayfalar?'<div class="tabs" id="pgs">'+a.sayfalar.map((p,i)=>'<button data-p="'+i+'"'+(i?'':' class="on"')+'>📄 '+p.ad+'</button>').join('')+'</div>':'')+'<div id="eh"></div>';
+  (function(){const ul=$('#olc'),KEY='web-u5s7ek-olc-v2-'+k;let sv={};try{sv=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+    a.olcut.forEach((x,i)=>{const li=document.createElement('li');li.innerHTML='<label><input type="checkbox"><span>'+x+'</span></label>';const cb=li.querySelector('input');cb.checked=!!sv[i];li.classList.toggle('ok',cb.checked);
+      cb.onchange=()=>{li.classList.toggle('ok',cb.checked);sv[i]=cb.checked;try{localStorage.setItem(KEY,JSON.stringify(sv))}catch(e){}};ul.appendChild(li)})})();
+  mkEd($('#eh'),{kod:iskelet(a,a.sayfalar?0:null)});
+  if(a.sayfalar)$('#pgs').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#pgs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));EDS.length=0;mkEd($('#eh'),{kod:iskelet(a,+b.dataset.p)})});
+  try{localStorage.setItem('web-u5s7ek-son-v2',k)}catch(e){}
+}
+APPS.forEach((a,i)=>{const b=document.createElement('button');b.textContent=a.ad;b.onclick=()=>show(i);$('#tabs').appendChild(b)});
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('web-tema',t)}catch(e){}}
+let th=null;try{th=localStorage.getItem('web-tema')}catch(e){}
+setTheme(th||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+$('#th').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+let st=0;try{st=+localStorage.getItem('web-u5s7ek-son-v2')||0}catch(e){}
+const hm=location.hash.match(/uygulama-(\d)/);if(hm&&APPS[hm[1]-1])st=hm[1]-1;
+show(st);
+</script>
+</body>
+</html>

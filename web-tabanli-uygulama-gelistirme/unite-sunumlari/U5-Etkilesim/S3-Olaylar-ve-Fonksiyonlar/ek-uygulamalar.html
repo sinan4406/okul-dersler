@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U5 S3 · Ek Uygulamalar (Olaylar ve Fonksiyonlar)</title>
+<style>
+:root{--bg:#f4f5fb;--panel:#fff;--text:#14183a;--muted:#5d6385;--line:#dfe3f3;--accent:#6d4aff;--ok:#10955a;--code:#12122b;--codet:#e9ebff}
+:root[data-theme=dark]{--bg:#12132a;--panel:#1c1e3b;--text:#eef0ff;--muted:#a3a8d0;--line:#34376a;--accent:#9b82ff;--ok:#3ddc97}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,"Segoe UI",Arial,sans-serif}
+header.top{background:linear-gradient(135deg,#6d4aff,#a14bff);color:#fff;padding:18px 16px}
+header.top h1{margin:0;font-size:1.4rem}header.top p{margin:4px 0 0;opacity:.9}
+.wrap{max-width:1500px;margin:0 auto;padding:16px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tabs button,.btn{border:2px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.card h2{margin:0 0 6px;font-size:1.15rem}
+.weeks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.weeks span{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent);border-radius:99px;padding:2px 10px;font-size:.82rem;font-weight:700}
+ol.steps{margin:6px 0 0;padding-left:22px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:14px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.pane.prev{order:-1}.codepane{position:static!important}}
+.codepane{position:sticky;top:8px}
+.pv{overflow:hidden;background:#fff;width:100%}
+.pv iframe{transform-origin:0 0;display:block;max-width:none}
+.hh{margin:6px 0 8px;font-size:1.1rem}
+.pane{border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel);display:flex;flex-direction:column}
+.pane-h{display:flex;justify-content:space-between;align-items:center;gap:8px;background:color-mix(in srgb,var(--accent) 8%,var(--panel));padding:6px 12px;font-weight:800;font-size:.85rem;border-bottom:2px solid var(--line)}
+.pane-h .btn{padding:2px 10px;font-size:.8rem}
+.cw{position:relative;height:460px;overflow:hidden;background:var(--code)}
+.cw textarea{position:absolute;inset:0;width:100%;height:100%;border:0;outline:0;resize:none;background:transparent;color:var(--codet);font:14px/21px ui-monospace,Consolas,monospace;padding:10px;tab-size:2;white-space:pre;overflow:auto}
+.ov{position:absolute;left:0;right:0;top:0;pointer-events:none}
+.ov div{position:absolute;left:0;right:0}
+.ov .gr{background:rgba(16,185,129,.13);border-left:4px solid #10b981}
+.ov .fl{background:rgba(16,185,129,.35);border-left:4px solid #10b981;animation:flf 3s ease-out forwards}
+@keyframes flf{0%,40%{opacity:1}100%{opacity:0}}
+.ov .bd{background:rgba(245,158,11,.28);border-left:4px solid #f59e0b}
+.info{padding:6px 12px;font-size:.85rem;background:color-mix(in srgb,#f59e0b 12%,var(--panel));border-bottom:2px solid var(--line);min-height:2.4em}
+.info code{background:#f59e0b;color:#1a1200;border-radius:6px;padding:0 6px;font-weight:800}
+.grid.hc{grid-template-columns:1fr}.grid.hc .codepane{display:none}
+iframe{border:0;background:#fff}
+.leg i{display:inline-block;width:1.6em;height:.9em;vertical-align:middle;border-radius:3px;margin:0 .3em}
+ul.chk{list-style:none;margin:0;padding:8px 12px}
+ul.chk li{padding:3px 0;font-size:.92rem}
+ul.chk li::before{content:"\25CB  ";color:var(--muted)}
+ul.chk li.ok::before{content:"\2714  ";color:var(--ok);font-weight:800}
+ul.chk li.ok{color:var(--ok)}
+ul.chk small{color:var(--muted)}
+.note{color:var(--muted);font-size:.9rem}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.card.hata{border-color:#f59e0b}.card.ek{border-color:#10b981}
+ul.chk label{cursor:pointer;display:flex;gap:8px;align-items:flex-start}
+ul.chk input{margin-top:.3em}
+ul.chk li::before{content:""}
+ul.chk li.ok{color:var(--ok)}
+.card ul{margin:6px 0 0;padding-left:20px}
+.card ul.chk{padding-left:0}
+.ov .rb{background:rgba(37,99,235,.2);border-left:4px solid #2563eb}
+.gw{display:inline-flex;gap:4px;margin-left:8px;flex-wrap:wrap}.gw .btn{padding:1px 8px;font-size:.78rem}.gw .btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap" style="padding:0 16px">
+    <h1>U5 S3 · Ek Uygulamalar (Olaylar ve Fonksiyonlar)</h1>
+    <p>Bitmiş sayfayı incele, sonra aynısını kendi editöründe (VS Code) baştan yaz. JavaScript kodu sayfanın en altındaki script bloğundadır.</p>
+  </div>
+</header>
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+    <div class="tabs" id="tabs"></div>
+    <button class="btn" id="th" style="height:max-content">Tema</button>
+  </div>
+  <div id="app"></div>
+  <p class="note">Not: Önizlemede bağlantılar bir yere gitmez, form da gönderilmez (sunucu yok). Bu uygulamalarda JavaScript, sayfanın sonundaki script bloğundadır; istersen ayrı bir .js dosyasına taşıyıp script src ile bağlayabilirsin.</p>
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const APPS=[
+{
+ ad:`1. Ani Sanal Gezi Galerisi`,
+ baslik:`Ani Ören Yeri · Sanal Gezi`,
+ ozet:`Senaryo: Kars Müzesi, okullar için Ani Ören Yeri'nin sanal gezi sayfasını hazırlatıyor. Sayfada üst üste duran üç fotoğraf ve yanında üç düğme var: Ani Katedrali, Ebul Menuçehr Camii, Aslanlı Kapı ve surlar. Ziyaretçi bir düğmenin <b>üzerine geldiği an</b> (tıklamasına gerek kalmadan) o yapının fotoğrafı öne gelmeli ve altındaki açıklama kutusunda kısa bilgisi yazmalı. Sayfa ilk açıldığında katedral seçili görünmeli. Fotoğraflar üst üste durduğu için hangisinin önde olacağını <code>z-index</code> belirler (U4 S4).`,
+ haftalar:[`U5 S3: olay (onmouseover)`,`U5 S3: parametresiz fonksiyon tanımlama`,`U5 S3: fonksiyonu olayla ve koddan çağırma`,`U5 S1: getElementById, style, innerText`,`U4 S4: position absolute/relative, z-index`],
+ adimlar:[`Üst bant (ören yerinin adı ve kısa bir alt başlık), solda fotoğraf alanı, sağda üç düğme ve bir açıklama kutusu, en altta ziyaret bilgisi olan bir sayfa kur. Fotoğraflara ve açıklama kutusuna anlamlı <code>id</code>'ler ver.`,`Üç fotoğrafı aynı kutunun içinde üst üste bindir: kutu konumlanmış olsun, fotoğraflar kutunun sol üst köşesine yapışsın.`,`Her yapı için ayrı, parametresiz bir fonksiyon yaz. Fonksiyon kendi fotoğrafını en öne, diğer ikisini arkaya almalı ve açıklama kutusunun yazısını değiştirmeli.`,`Fonksiyonları düğmelere, fare <b>üzerine gelince</b> çalışacak biçimde bağla.`,`Sayfa açılır açılmaz katedralin seçili görünmesini sağla: bunun için yeni bir düğme gerekmez, fonksiyonu koddan çağırabilirsin.`,`Fareyi üç düğmenin üzerinde gezdirerek dene; her fotoğraf doğru açıklamayla gelmeli.`],
+ olcut:[`Üç fotoğraf aynı kutuda üst üste duruyor (kutu relative, fotoğraflar absolute)`,`Her yapı için ayrı bir fonksiyon var; fonksiyonların parantezi boş (parametresiz)`,`Fonksiyonlar function anahtar sözcüğü, ad, () ve { } ile doğru yazılmış`,`Düğmelerde onmouseover olayı kullanılmış; tıklamaya gerek kalmadan fotoğraf değişiyor`,`Öne gelen fotoğrafın z-index değeri diğer ikisinden büyük`,`Açıklama kutusundaki yazı her fonksiyonda innerText ile değişiyor`,`Sayfa açılınca katedral seçili: fonksiyon kodun sonunda adıyla çağrılmış`],
+ hatalar:[`Fonksiyonun adını onmouseover içinde parantezsiz yazmak (<code>onmouseover="katedral"</code>): fonksiyon çağrılmaz, hiçbir şey olmaz. Doğrusu <code>katedral()</code>.`,`Fotoğraflara <code>position: absolute</code> vermeyi unutmak: fotoğraflar alt alta dizilir, z-index de çalışmaz.`,`Yalnız öne gelecek fotoğrafın z-index'ini artırıp diğerlerini düşürmemek: bir kez öne gelen fotoğraf orada kalır, ikinci geçişte sıra bozulur.`],
+ ekstra:{metin:`Fotoğraflar birden değişmesin, yumuşakça belirsin. U4 S5'teki <code>transition</code> ile <code>opacity</code>'yi birlikte kullan: önde olmayan fotoğrafın saydamlığı 0, öndekinin 1 olsun.`,link:`https://developer.mozilla.org/en-US/docs/Web/CSS/transition`,ad:`MDN: transition`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { margin: 0; font-family: Georgia, serif; background: #f4ece1; color: #3b2a1a; }
+    header { background: #7a3e1d; color: #fff; padding: 14px 24px; }
+    header h1 { margin: 0; font-size: 28px; }
+    header p { margin: 4px 0 0; color: #f6d7b8; }
+    main { display: flex; gap: 24px; padding: 20px 24px; align-items: flex-start; }
+    #galeri { position: relative; width: 480px; height: 300px; flex: none;
+      border: 6px solid #fff; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+    #galeri img { position: absolute; left: 0; top: 0; width: 480px; height: 300px; }
+    .dugmeler { flex: 1; }
+    .dugmeler button { display: block; width: 100%; margin: 0 0 10px; padding: 10px 14px;
+      font: bold 18px Georgia, serif; background: #fff; color: #7a3e1d; text-align: left;
+      border: 2px solid #7a3e1d; border-radius: 8px; cursor: pointer; }
+    .dugmeler button:hover { background: #7a3e1d; color: #fff; }
+    #aciklama { background: #fff; border-left: 6px solid #c27c3e; padding: 10px 14px; margin: 6px 0 0; font-size: 18px; }
+    footer { padding: 10px 24px; font-size: 15px; color: #7b6650; }
+  </style>`,
+ govde:`<header>
+  <h1>Ani Ören Yeri · Sanal Gezi</h1>
+  <p>Kars · UNESCO Dünya Mirası (2016) · Düğmenin üzerine gel, fotoğraf değişsin</p>
+</header>
+<main>
+  <div id="galeri">
+    <img src="resimler/katedral.jpg" id="resim1" alt="Ani Katedrali">
+    <img src="resimler/cami.jpg" id="resim2" alt="Ebul Menuçehr Camii">
+    <img src="resimler/surlar.jpg" id="resim3" alt="Aslanlı Kapı ve surlar">
+  </div>
+  <div class="dugmeler">
+    <button onmouseover="katedral()">⛪ Ani Katedrali</button>
+    <button onmouseover="cami()">🕌 Ebul Menuçehr Camii</button>
+    <button onmouseover="surlar()">🏰 Aslanlı Kapı ve surlar</button>
+    <p id="aciklama">Bir düğmenin üzerine gel.</p>
+  </div>
+</main>
+<footer>Ziyaret saatleri 08.00–19.00 · Ören yeri Kars merkeze yaklaşık 45 km uzaklıktadır.</footer>
+
+<script>
+function katedral() {
+  document.getElementById("resim1").style.zIndex = 3;
+  document.getElementById("resim2").style.zIndex = 1;
+  document.getElementById("resim3").style.zIndex = 1;
+  document.getElementById("aciklama").innerText =
+    "Ani Katedrali 1001 yılında tamamlandı. Mimarı Trdat'tır.";
+}
+function cami() {
+  document.getElementById("resim1").style.zIndex = 1;
+  document.getElementById("resim2").style.zIndex = 3;
+  document.getElementById("resim3").style.zIndex = 1;
+  document.getElementById("aciklama").innerText =
+    "Ebul Menuçehr Camii, Anadolu'daki ilk Türk camilerinden biridir.";
+}
+function surlar() {
+  document.getElementById("resim1").style.zIndex = 1;
+  document.getElementById("resim2").style.zIndex = 1;
+  document.getElementById("resim3").style.zIndex = 3;
+  document.getElementById("aciklama").innerText =
+    "Aslanlı Kapı, şehri çevreleyen surların ana giriş kapısıdır.";
+}
+katedral();   // sayfa açılınca katedral seçili gelsin
+<\/script>`
+},
+{
+ ad:`2. Okul Tişörtü Tasarlayıcı`,
+ baslik:`Atölye Baskı · Mezuniyet Tişörtü`,
+ ozet:`Senaryo: Kızılcahamam Anadolu Lisesi'nin 12. sınıfları mezuniyet tişörtünü "Atölye Baskı" adlı yerel bir matbaaya yaptıracak. Matbaa, öğrencilerin kendi tişörtünü tasarlayabileceği bir sayfa istiyor: solda tişörtün canlı önizlemesi, sağda seçenekler. Dört renk (lacivert, bordo, yeşil, siyah), iki yaka tipi (bisiklet yaka yuvarlak, kare yaka köşeli), dört beden (S, M, L, XL) ve en çok 12 karakterlik bir sırt yazısı seçilebilmeli. Her seçim önizlemeye ve alttaki "Seçimin" satırına anında yansımalı. Matbaanın yazılımcısı aynı işi yapan fonksiyonları çoğaltmak istemiyor: her iş için tek fonksiyon, farklı değerler parametreyle gelecek.`,
+ haftalar:[`U5 S3: parametreli fonksiyon`,`U5 S3: birden çok parametre`,`U5 S3: this ile elemanı gönderme`,`U5 S3: onclick ve oninput olayları`,`U5 S1: getElementById, style, innerText, value`,`U3: radio, label, input`,`U4: border-radius`],
+ adimlar:[`Sayfanın iskeletini kur: üst bant (matbaa ve okul adı), solda tişört önizlemesi (gövde, yaka ve sırt yazısı ayrı elemanlar), sağda dört başlıklı seçenek alanı ve en altta bir "Seçimin" satırı.`,`Renk için dört küçük renkli düğme koy. Hepsi <b>aynı</b> fonksiyonu çağırsın; hangi rengin seçildiği ve renginin Türkçe adı fonksiyona gönderilsin.`,`Yaka tipi için iki radyo düğmesi koy. Yakanın köşe yuvarlaklığını değiştiren tek bir fonksiyon yaz; yuvarlaklık değeri ve yaka adı parametreyle gelsin.`,`Beden için dört radyo düğmesi koy. Seçilen beden "Seçimin" satırında görünsün.`,`"Seçimin" satırına yazı yazan işler birbirine benziyor: hangi elemana, hangi yazının yazılacağını parametre olarak alan küçük bir yardımcı fonksiyon yaz ve diğer fonksiyonların içinden onu çağır.`,`Sırt yazısı kutusuna her harf yazıldığında tişörtteki yazı da değişsin. Kutunun kendisini fonksiyona gönder.`],
+ olcut:[`Dört renk düğmesi aynı fonksiyonu farklı değerlerle çağırıyor`,`Renk fonksiyonu iki parametre alıyor (renk kodu ve Türkçe adı)`,`Yaka fonksiyonu borderRadius değerini parametreden alıyor; iki radyo düğmesi aynı name ile gruplanmış`,`Beden seçimi radyo düğmeleriyle yapılıyor ve "Seçimin" satırında görünüyor`,`Yazı yazan yardımcı fonksiyon (id, metin) diğer fonksiyonların içinden çağrılıyor`,`Sırt yazısı oninput olayında this ile gönderiliyor; fonksiyon .value ile okuyor`,`Kodda aynı işi yapan iki fonksiyon yok`],
+ hatalar:[`onclick içinde parametreyi çift tırnakla yazmak: <code>onclick="renk("navy")"</code> özniteliği ikinci çift tırnakta biter. İçeride tek tırnak kullan: <code>renk('navy', 'Lacivert')</code>.`,`Parametre sırasını karıştırmak: fonksiyon <code>renk(kod, ad)</code> diye tanımlıysa çağrı da önce kodu, sonra adı göndermeli.`,`Fonksiyonda <code>this.value</code> yazmak: fonksiyonun içinde elemana parametrenin adıyla ulaşılır (<code>kutu.value</code>).`],
+ ekstra:{metin:`Sırt yazısının kaç karakter olduğunu da "Seçimin" satırında göster (ör. "8/12"). Kutunun değerinin uzunluğu <code>length</code> özelliğiyle okunur.`,link:`https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/length`,ad:`MDN: String length`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background: #f5f5f4; color: #1c1917; }
+    header { background: #1c1917; color: #fff; padding: 12px 24px; }
+    header h1 { margin: 0; font-size: 26px; letter-spacing: 1px; }
+    header p { margin: 4px 0 0; color: #d6d3d1; }
+    main { display: flex; gap: 32px; padding: 20px 24px; }
+    .vitrin { width: 320px; height: 330px; flex: none; background: #fff; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; }
+    #tisort { position: relative; width: 210px; height: 250px; background: navy;
+      border-radius: 40px 40px 10px 10px; display: flex; align-items: center; justify-content: center; }
+    #yaka { position: absolute; top: -2px; left: 75px; width: 60px; height: 34px;
+      background: #fff; border-radius: 50%; }
+    #yazi { color: #fff; font-size: 26px; font-weight: bold; letter-spacing: 2px; }
+    .secenek h2 { font-size: 18px; margin: 10px 0 6px; }
+    .renk { width: 38px; height: 38px; border: 3px solid #fff; border-radius: 50%;
+      box-shadow: 0 0 0 2px #a8a29e; margin-right: 8px; cursor: pointer; }
+    label { margin-right: 14px; font-size: 17px; }
+    #metin { font-size: 17px; padding: 4px 8px; width: 180px; }
+    .ozet { margin-top: 16px; background: #fff; padding: 10px 14px; border-radius: 8px; font-size: 17px; }
+    .ozet b { color: #b45309; }
+  </style>`,
+ govde:`<header>
+  <h1>ATÖLYE BASKI</h1>
+  <p>Kızılcahamam Anadolu Lisesi · 2027 mezuniyet tişörtünü tasarla · 320 ₺</p>
+</header>
+<main>
+  <div class="vitrin">
+    <div id="tisort"><div id="yaka"></div><span id="yazi">KAL 2027</span></div>
+  </div>
+  <div class="secenek">
+    <h2>1. Renk</h2>
+    <button class="renk" style="background: navy" onclick="renk('navy', 'Lacivert')"></button>
+    <button class="renk" style="background: #9f1239" onclick="renk('#9f1239', 'Bordo')"></button>
+    <button class="renk" style="background: #166534" onclick="renk('#166534', 'Yeşil')"></button>
+    <button class="renk" style="background: #111827" onclick="renk('#111827', 'Siyah')"></button>
+    <h2>2. Yaka</h2>
+    <label><input type="radio" name="yaka" onclick="yaka('50%', 'Bisiklet yaka')"> Bisiklet</label>
+    <label><input type="radio" name="yaka" onclick="yaka('0', 'Kare yaka')"> Kare</label>
+    <h2>3. Beden</h2>
+    <label><input type="radio" name="beden" onclick="yaz('beden', 'S')"> S</label>
+    <label><input type="radio" name="beden" onclick="yaz('beden', 'M')"> M</label>
+    <label><input type="radio" name="beden" onclick="yaz('beden', 'L')"> L</label>
+    <label><input type="radio" name="beden" onclick="yaz('beden', 'XL')"> XL</label>
+    <h2>4. Sırt yazısı</h2>
+    <input id="metin" maxlength="12" value="KAL 2027" oninput="yaziDegistir(this)">
+    <p class="ozet">Seçimin: <b id="renkAdi">Lacivert</b> · <b id="yakaAdi">Bisiklet yaka</b> · Beden <b id="beden">—</b></p>
+  </div>
+</main>
+
+<script>
+function yaz(id, metin) {
+  document.getElementById(id).innerText = metin;
+}
+function renk(kod, ad) {
+  document.getElementById("tisort").style.backgroundColor = kod;
+  yaz("renkAdi", ad);
+}
+function yaka(yuvarlaklik, ad) {
+  document.getElementById("yaka").style.borderRadius = yuvarlaklik;
+  yaz("yakaAdi", ad);
+}
+function yaziDegistir(kutu) {
+  document.getElementById("yazi").innerText = kutu.value;
+}
+<\/script>`
+},
+{
+ ad:`3. Damla Damla Su Hesaplayıcı`,
+ baslik:`Damla Damla · Su Tüketimi Hesaplayıcı`,
+ ozet:`Senaryo: Okulun Çevre Kulübü, 22 Mart Dünya Su Günü için ailelerin evdeki günlük su tüketimini hesaplayacağı bir sayfa hazırlıyor. Kullanıcı dört kutuya bilgi girecek: evde günde toplam kaç dakika duş alındığı, sifonun günde kaç kez çekildiği, bulaşık makinesinin haftada kaç kez çalıştığı ve evde kaç kişi yaşadığı. "Hesapla" düğmesine basılınca duş, sifon ve makine için günlük litreler, günlük toplam, kişi başı tüketim ve bir yılda harcanan suyun kaç küvet ettiği görünmeli. Kulübün kullandığı ortalama değerler: duş dakikada 12 L, sifon her çekişte 9 L, bulaşık makinesi bir çalışmada 14 L, bir küvet 200 L. Her hesap ayrı bir fonksiyonda yapılmalı ve sonucunu geri döndürmeli.`,
+ haftalar:[`U5 S3: return ile değer döndürme`,`U5 S3: parametreli fonksiyon`,`U5 S3: fonksiyonun içinden fonksiyon çağırma`,`U5 S3: onclick olayı`,`U5 S2: Number(), aritmetik operatörler`,`U5 S1: getElementById, value, innerText`],
+ adimlar:[`Üst bant, solda dört etiketli sayı kutusu ve "Hesapla" düğmesi, sağda altı satırlık sonuç kartı, en altta ortalama değerleri anlatan bir not olan sayfayı kur.`,`Duş, sifon ve bulaşık makinesi için günlük litreyi hesaplayan üç ayrı fonksiyon yaz. Her biri bir sayı alsın ve hesapladığı litreyi <b>geri döndürsün</b>; sayfaya kendisi bir şey yazmasın. (Makine haftalık çalıştığı için günlüğe çevirmeyi unutma.)`,`Kişi başı tüketimi hesaplayan iki parametreli bir fonksiyon yaz.`,`Kutulardan değer okumak her seferinde aynı uzun satırı gerektiriyor: kutunun id'sini alıp içindeki değeri <b>sayı olarak</b> döndüren küçük bir fonksiyon yaz.`,`"Hesapla" düğmesine basılınca çalışan fonksiyonu yaz: diğer fonksiyonları çağırıp dönen değerleri değişkenlerde topla, sonra sonuçları sayfaya yazdır.`,`Bir yılda harcanan su (günlük × 365) ve kaç küvet ettiği de görünsün.`],
+ olcut:[`Duş, sifon ve makine için üç ayrı fonksiyon var; hepsi return ile litre döndürüyor`,`Bu üç fonksiyonun içinde innerText ya da getElementById yok (yalnız hesap yapıyorlar)`,`Kişi başı fonksiyonu iki parametre alıyor`,`Kutudan sayı okuyan yardımcı fonksiyon Number() ile sayı döndürüyor`,`Hesapla düğmesi onclick ile tek bir fonksiyonu çağırıyor`,`Dönen değerler değişkenlerde toplanıyor ve günlük toplam bunlardan hesaplanıyor`,`Varsayılan değerlerle (8, 6, 5, 4) günlük toplam 160 L, kişi başı 40 L çıkıyor`],
+ hatalar:[`Fonksiyonun sonunda <code>return</code> yazmayı unutmak: fonksiyon hesaplar ama sonucu geri vermez; değişkene <code>undefined</code> gelir, toplam <code>NaN</code> olur.`,`Kutunun değerini <code>Number()</code> olmadan toplamak: <code>value</code> metin verir, <code>"96" + "54"</code> → "9654" gibi birleşir (U5 S2).`,`<code>return</code>'den sonra satır yazmak: fonksiyon return'e gelince biter, sonraki satırlar hiç çalışmaz.`],
+ ekstra:{metin:`Kişi başı sonuç 53.333333 gibi uzun çıkabilir. Sonuçları en çok bir basamaklı göster ve "En çok su harcayan" kaynağın adını kalın yaz.`,link:`https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/toFixed`,ad:`MDN: Number.prototype.toFixed()`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #e0f2fe; color: #0c4a6e; }
+    header { background: linear-gradient(90deg, #0369a1, #0ea5e9); color: #fff; padding: 12px 24px; }
+    header h1 { margin: 0; font-size: 28px; }
+    header p { margin: 4px 0 0; color: #e0f2fe; }
+    main { display: flex; gap: 24px; padding: 18px 24px 6px; align-items: flex-start; }
+    .form, .sonuc { background: #fff; border-radius: 12px; padding: 14px 18px; flex: 1; }
+    .form label { display: block; margin: 0 0 10px; font-size: 17px; }
+    .form input { width: 70px; font-size: 17px; padding: 3px 6px; margin-left: 6px; }
+    button { font-size: 18px; font-weight: bold; padding: 8px 22px; border: 0; border-radius: 8px;
+      background: #0369a1; color: #fff; cursor: pointer; }
+    .sonuc p { margin: 6px 0; font-size: 18px; border-bottom: 1px dashed #bae6fd; padding-bottom: 4px; }
+    .sonuc b { color: #0369a1; font-size: 20px; }
+    .bilgi { padding: 0 24px 12px; font-size: 15px; color: #075985; }
+  </style>`,
+ govde:`<header>
+  <h1>💧 Damla Damla</h1>
+  <p>Çevre Kulübü · 22 Mart Dünya Su Günü · Evinin günlük su tüketimini hesapla</p>
+</header>
+<main>
+  <section class="form">
+    <label>Evde günde toplam kaç dakika duş alınıyor? <input id="dus" type="number" value="8"></label>
+    <label>Sifon günde kaç kez çekiliyor? <input id="sifon" type="number" value="6"></label>
+    <label>Bulaşık makinesi haftada kaç kez çalışıyor? <input id="makine" type="number" value="5"></label>
+    <label>Evde kaç kişi yaşıyor? <input id="kisi" type="number" value="4"></label>
+    <button onclick="hesapla()">Hesapla</button>
+  </section>
+  <section class="sonuc">
+    <p>🚿 Duş: <b id="rDus">—</b> L</p>
+    <p>🚽 Sifon: <b id="rSifon">—</b> L</p>
+    <p>🍽️ Bulaşık makinesi: <b id="rMakine">—</b> L</p>
+    <p>Günlük toplam: <b id="rToplam">—</b> L</p>
+    <p>Kişi başı: <b id="rKisi">—</b> L</p>
+    <p>Bir yılda: <b id="rYil">—</b> L ≈ <b id="rKuvet">—</b> küvet</p>
+  </section>
+</main>
+<p class="bilgi">Ortalama değerler: duş dakikada 12 L · sifon her çekişte 9 L · bulaşık makinesi bir çalışmada 14 L · bir küvet 200 L.</p>
+
+<script>
+function dusLitre(dakika) {
+  return dakika * 12;
+}
+function sifonLitre(kez) {
+  return kez * 9;
+}
+function makineLitre(haftalik) {
+  return haftalik * 14 / 7;
+}
+function kisiBasi(toplam, kisi) {
+  return toplam / kisi;
+}
+function sayi(id) {
+  return Number(document.getElementById(id).value);
+}
+function hesapla() {
+  var d = dusLitre(sayi("dus"));
+  var s = sifonLitre(sayi("sifon"));
+  var m = makineLitre(sayi("makine"));
+  var toplam = d + s + m;
+  var yillik = toplam * 365;
+  document.getElementById("rDus").innerText = d;
+  document.getElementById("rSifon").innerText = s;
+  document.getElementById("rMakine").innerText = m;
+  document.getElementById("rToplam").innerText = toplam;
+  document.getElementById("rKisi").innerText = kisiBasi(toplam, sayi("kisi"));
+  document.getElementById("rYil").innerText = yillik;
+  document.getElementById("rKuvet").innerText = yillik / 200;
+}
+<\/script>`
+},
+{
+ ad:`4. Mini proje · Akıllı Ev Paneli`,
+ baslik:`Çınar Evi · Akıllı Panel`,
+ ozet:`Senaryo: Sunum boyunca parça parça kurduğumuz Çınar ailesinin akıllı ev panelini bitir. Panel açılınca selam vermeli; gece/gündüz teması değişebilmeli; Salon, Mutfak, Çocuk odası ve Bahçe lambaları ayrı ayrı yakılıp söndürülebilmeli ve tek düğmeyle hepsi söndürülebilmeli; bir odanın üzerine gelince o odanın lamba sayısı ve gücü görünmeli; termostata yazılan sıcaklık anında görünmeli; kapı kamerası büyütülüp küçültülebilmeli; fırın (2000 W, 1,5 saat), klima (1200 W, 4 saat) ve çamaşır makinesinin (2200 W, 2 saat) günlük tüketimi kWh ve TL olarak hesaplanmalı (birim fiyat 2,6 ₺/kWh); yapılan her işlem saatiyle birlikte olay günlüğüne eklenmeli.`,
+ haftalar:[`U5 S3: olaylar (onload, onclick, onmouseover/out, onfocus/onblur, oninput)`,`U5 S3: parametresiz fonksiyon`,`U5 S3: parametreli fonksiyon ve this`,`U5 S3: return`,`U5 S3: innerHTML +=, new Date()`,`U5 S1–S2: seçiciler, değişkenler, operatörler`,`U4: grid, kutu modeli`],
+ adimlar:[`Paneli kur: üst bantta başlık, karşılama satırı ve tema düğmeleri; altında dört oda kartı, ipucu satırı, "Hepsini söndür" düğmesi; sonra termostat, kapı kamerası, tüketim ve olay günlüğü kartları.`,`Önce olay günlüğüne satır ekleyen fonksiyonu yaz: olayın adını parametre olarak alsın, saati başına koyup listeye <b>eklesin</b> (silmesin). Saati "14:05" biçiminde döndüren ayrı bir fonksiyon da yazabilirsin.`,`Tema ve kamera düğmeleri için parametresiz fonksiyonlar yaz; her biri iş bitince günlüğe de yazsın.`,`Lambalar için tek bir fonksiyon yaz: hangi oda ve hangi renk parametreyle gelsin. "Hepsini söndür" fonksiyonu bu fonksiyonu dört kez çağırsın.`,`Oda kartlarının üzerine gelince ipucu satırında oda bilgisi görünsün, çıkınca silinsin. Termostat kutusuna odaklanınca yardım yazısı, yazdıkça hedef sıcaklık (kutu this ile gönderilsin), kutudan çıkınca "Kaydedildi" görünsün.`,`Tüketim için watt ve saati alıp kWh döndüren fonksiyonu yaz; "Hesapla" düğmesi üç cihazın toplamını ve TL karşılığını göstersin.`,`Sayfa yüklenince karşılama yazısı görünsün ve günlüğe "Panel açıldı" eklensin.`],
+ olcut:[`body etiketinde onload ile karşılama yapılıyor`,`Lambalar tek bir lamba(oda, renk) fonksiyonuyla yakılıp söndürülüyor; hepsiniSondur() onu dört kez çağırıyor`,`Oda kartlarında onmouseover ve onmouseout ile ipucu yazıp siliniyor`,`Termostat oninput olayında this ile gönderiliyor; onfocus ve onblur da kullanılmış`,`kwh(watt, saat) fonksiyonu return ile değer döndürüyor; toplam ve TL bu değerlerden hesaplanıyor`,`Olay günlüğüne innerHTML += ile satır ekleniyor; eski satırlar silinmiyor`,`Günlük satırlarının başında new Date() ile alınan saat ve dakika var`,`Kodda aynı işi yapan iki ayrı fonksiyon yok`],
+ hatalar:[`Günlüğe <code>innerHTML =</code> ile yazmak: her yeni olay eski satırların hepsini siler. Eklemek için <code>+=</code>.`,`Fonksiyonu HTML'de çağırıp script bloğunda farklı harflerle tanımlamak (<code>hepsiniSöndür</code> / <code>hepsiniSondur</code>): F12 → Console "is not defined" der. Fonksiyon adlarında Türkçe karakter kullanma.`,`kwh fonksiyonunda sonucu hesaplayıp <code>return</code> yazmamak: toplam <code>NaN</code> çıkar.`],
+ ekstra:{metin:`Saat 9:5 gibi görünmesin, 09:05 gibi görünsün. Sayıyı metne çevirip başına "0" ekleyen <code>padStart</code> metodunu araştır.`,link:`https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/padStart`,ad:`MDN: String.prototype.padStart()`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #1c2433; }
+    header { background: linear-gradient(90deg, #14532d, #15803d); color: #fff; padding: 10px 20px;
+      display: flex; align-items: center; gap: 20px; }
+    header h1 { margin: 0; font-size: 24px; }
+    #hos { margin: 0; flex: 1; color: #bbf7d0; }
+    button { font: inherit; font-weight: bold; padding: 5px 12px; border: 0; border-radius: 6px;
+      background: #15803d; color: #fff; cursor: pointer; margin: 2px; }
+    header button { background: #fff; color: #14532d; }
+    #ev { background: #eef3f7; padding: 14px 20px; transition: background .4s; }
+    .odalar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .oda { background: #fff; border: 2px solid #cbd5e1; border-radius: 10px; padding: 8px 12px; transition: background .3s; }
+    .oda h3 { margin: 0 0 6px; font-size: 18px; }
+    #ipucu { min-height: 22px; margin: 8px 0; font-weight: bold; color: #b45309; }
+    .kartlar { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 12px; margin-top: 10px; }
+    .kart { background: #fff; border-radius: 10px; padding: 10px 14px; }
+    .kart h3 { margin: 0 0 6px; font-size: 17px; color: #14532d; }
+    .kart p { margin: 4px 0; }
+    .kart b { color: #b45309; }
+    #derece { width: 60px; font-size: 16px; }
+    #kamera { width: 140px; border-radius: 6px; display: block; transition: width .3s; }
+    #gunluk { margin: 0; padding-left: 18px; font-size: 14px; }
+  </style>`,
+ govde:`<body onload="acilis()">
+<header>
+  <h1>🏠 Çınar Evi · Akıllı Panel</h1>
+  <p id="hos">…</p>
+  <button onclick="geceModu()">🌙 Gece</button>
+  <button onclick="gunduzModu()">☀️ Gündüz</button>
+</header>
+<main id="ev">
+  <section class="odalar">
+    <div class="oda" id="salon" onmouseover="bilgi('Salon: 3 lamba · 180 W')" onmouseout="bilgi('')">
+      <h3>🛋️ Salon</h3>
+      <button onclick="lamba('salon', 'gold')">Yak</button>
+      <button onclick="lamba('salon', 'white')">Söndür</button>
+    </div>
+    <div class="oda" id="mutfak" onmouseover="bilgi('Mutfak: 2 lamba · 120 W')" onmouseout="bilgi('')">
+      <h3>🍳 Mutfak</h3>
+      <button onclick="lamba('mutfak', 'gold')">Yak</button>
+      <button onclick="lamba('mutfak', 'white')">Söndür</button>
+    </div>
+    <div class="oda" id="cocuk" onmouseover="bilgi('Çocuk odası: 1 lamba · 40 W')" onmouseout="bilgi('')">
+      <h3>🧸 Çocuk odası</h3>
+      <button onclick="lamba('cocuk', 'gold')">Yak</button>
+      <button onclick="lamba('cocuk', 'white')">Söndür</button>
+    </div>
+    <div class="oda" id="bahce" onmouseover="bilgi('Bahçe: 4 lamba · 240 W')" onmouseout="bilgi('')">
+      <h3>🌳 Bahçe</h3>
+      <button onclick="lamba('bahce', 'gold')">Yak</button>
+      <button onclick="lamba('bahce', 'white')">Söndür</button>
+    </div>
+  </section>
+  <p id="ipucu"></p>
+  <button onclick="hepsiniSondur()">🚪 Evden çıktım: hepsini söndür</button>
+  <section class="kartlar">
+    <div class="kart">
+      <h3>🌡️ Termostat</h3>
+      <input id="derece" value="22" oninput="sicaklik(this)"
+        onfocus="bilgi('18 ile 26 arasında bir değer yaz')" onblur="bilgi('Kaydedildi ✓')"> °C
+      <p>Hedef: <b id="hedef">22</b> °C</p>
+      <h3>📷 Kapı kamerası</h3>
+      <img src="resimler/kapi.jpg" id="kamera" alt="Kapı kamerası">
+      <button onclick="buyut()">Büyüt</button>
+      <button onclick="kucult()">Küçült</button>
+    </div>
+    <div class="kart">
+      <h3>⚡ Bugünkü tüketim</h3>
+      <p>Fırın: 2000 W · 1,5 saat</p>
+      <p>Klima: 1200 W · 4 saat</p>
+      <p>Çamaşır: 2200 W · 2 saat</p>
+      <button onclick="tuketim()">Hesapla</button>
+      <p>Toplam: <b id="toplam">—</b> kWh</p>
+      <p>Tutar: <b id="tutar">—</b> ₺</p>
+    </div>
+    <div class="kart">
+      <h3>📋 Olay günlüğü</h3>
+      <ul id="gunluk"></ul>
+    </div>
+  </section>
+</main>
+
+<script>
+function saatMetni() {
+  var d = new Date();
+  return d.getHours() + ":" + d.getMinutes();
+}
+function kaydet(olay) {
+  document.getElementById("gunluk").innerHTML +=
+    "<li>" + saatMetni() + " · " + olay + "</li>";
+}
+function acilis() {
+  document.getElementById("hos").innerText = "Hoş geldiniz, Çınar ailesi!";
+  kaydet("Panel açıldı");
+}
+function geceModu() {
+  document.getElementById("ev").style.background = "#1e2235";
+  kaydet("Gece teması");
+}
+function gunduzModu() {
+  document.getElementById("ev").style.background = "#eef3f7";
+  kaydet("Gündüz teması");
+}
+function lamba(oda, renk) {
+  document.getElementById(oda).style.background = renk;
+  kaydet(oda + " lambası: " + renk);
+}
+function hepsiniSondur() {
+  lamba("salon", "white");
+  lamba("mutfak", "white");
+  lamba("cocuk", "white");
+  lamba("bahce", "white");
+}
+function bilgi(metin) {
+  document.getElementById("ipucu").innerText = metin;
+}
+function sicaklik(kutu) {
+  document.getElementById("hedef").innerText = kutu.value;
+}
+function buyut() {
+  document.getElementById("kamera").style.width = "260px";
+  kaydet("Kamera büyütüldü");
+}
+function kucult() {
+  document.getElementById("kamera").style.width = "140px";
+}
+function kwh(watt, saat) {
+  return watt * saat / 1000;
+}
+function tuketim() {
+  var toplam = kwh(2000, 1.5) + kwh(1200, 4) + kwh(2200, 2);
+  document.getElementById("toplam").innerText = toplam;
+  document.getElementById("tutar").innerText = toplam * 2.6;
+  kaydet("Tüketim hesaplandı: " + toplam + " kWh");
+}
+<\/script>
+</body>`
+}
+];
+
+
+APPS.forEach(a=>{if(a.sayfalar&&!a.govde)a.govde=a.sayfalar[0].govde});
+
+
+
+/* bitmiş sayfa = iskelet + hazır CSS + gövde */
+function iskelet(a,pg){
+  const g=pg!=null&&a.sayfalar?a.sayfalar[pg].govde:a.govde;
+  const lk=a.dis?a.dis.map(f=>'  <link rel="stylesheet" href="'+f+'">').join('\n')+'\n  <!-- Önizleme için '+a.dis.join(' ve ')+' içeriği aşağıda style içinde gösteriliyor; sen bunu ayrı dosyaya yaz -->\n':'';
+  return '<!DOCTYPE html>\n<html lang="tr">\n<head>\n  <meta charset="UTF-8">\n  <title>'+a.baslik+'</title>\n'+lk+a.css+'\n</head>\n'+(/^\s*<body/i.test(g)?g:'<body>\n'+g+'\n</body>')+'\n</html>';
+}
+/* internetsiz örnek görseller */
+function svg(label){
+  const s='<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d4aff"/><stop offset="1" stop-color="#1b1b3a"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><circle cx="380" cy="70" r="32" fill="#ffd166"/><path d="M0 270 L140 160 L240 220 L340 140 L480 270Z" fill="rgba(255,255,255,.2)"/><text x="50%" y="250" text-anchor="middle" font-family="Arial" font-size="22" fill="#fff">'+label+'</text></svg>';
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+}
+function prep(code){
+  code=code.replace(/url\((['"]?)[^)'"]+\.(jpg|jpeg|png|gif)\1\)/g,'url("'+svg('resim')+'")');
+  code=code.replace(/<source[^>]*\.(mp4|mp3)"[^>]*>/g,'');
+  return code.replace(/(src|poster)="([^"]+\.(jpg|jpeg|png))"/g,(m,a,n)=>a+'="'+svg(n.split('/').pop())+'"');
+}
+function doc(code){
+  const full=/<html[\s>]/i.test(code);
+  const base='<style>body{font-family:system-ui,Arial,sans-serif}img,video{max-width:100%}</style>';
+  if(full)return prep(code);
+  return '<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">'+base+'</head><body style="margin:8px">'+prep(code)+'</body></html>';
+}
+/* etiket sözlüğü */
+const TAGS={link:'dış CSS dosyasını sayfaya bağlar; rel="stylesheet" ve href kullanılır',html:'sayfanın kök etiketi; lang burada yazılır',head:'ekranda görünmeyen bilgiler (başlık, karakter kodu, stil)',body:'ekranda görünen her şeyin içinde durduğu kap',style:'CSS kurallarının yazıldığı yer',title:'tarayıcı sekmesinde görünen sayfa başlığı',meta:'sayfa hakkında ekranda görünmeyen bilgi',
+header:'sayfanın veya bölümün üst kısmı (başlık, logo)',nav:'ana gezinme bağlantıları (menü)',main:'sayfanın asıl içeriği; sayfada bir tane olur',section:'konusu olan bir bölüm; genelde başlığı vardır',article:'tek başına anlamlı içerik (haber, duyuru, yazı)',aside:'ana içeriğe yan bilgi (ipucu, reklam, not)',footer:'sayfanın veya bölümün alt kısmı (telif, iletişim)',figure:'resim/şema gibi başlığıyla birlikte duran içerik',figcaption:'figure içeriğinin alt yazısı',div:'anlamsız kutu; içindekileri gruplamak için',span:'satır içinde bir parçayı işaretleyen anlamsız etiket',h1:'sayfanın ana başlığı (sayfada bir tane)',h2:'bölüm başlığı',h3:'alt bölüm başlığı',p:'paragraf',ul:'madde işaretli (sırasız) liste',ol:'numaralı (sıralı) liste',li:'listenin bir maddesi',a:'bağlantı; href ile gidilecek yer yazılır',img:'resim; src, alt, width, height ister',table:'tablo',caption:'tablonun başlığı',tr:'tablonun bir satırı',th:'tablonun başlık hücresi',td:'tablonun veri hücresi',video:'video oynatıcı; controls, poster kullanılır',audio:'ses oynatıcı; controls ile düğmeler gelir',source:'video/ses için dosya kaynağı',details:'açılır-kapanır kutu',summary:'details kutusunun her zaman görünen başlığı',iframe:'sayfanın içine başka bir sayfa/video gömer',strong:'önemli (kalın) metin',em:'vurgulu (italik) metin',form:'bilgi toplayıp action adresine gönderen kutu',label:'form alanının adı; for ile kutuya bağlanır',input:'bilgi kutusu; type türü, name sunucuya giden adı belirler',select:'açılır liste; içinde option seçenekleri olur',option:'select listesinin bir seçeneği; value sunucuya giden değerdir',textarea:'çok satırlı yazı kutusu',button:'düğme; type="submit" formu gönderir',fieldset:'ilgili form alanlarını çerçeveye alan grup',small:'başlık içinde daha küçük ikincil metin',blockquote:'alıntı; Bootstrap biçimi için class="blockquote"',dl:'başlık-açıklama listesi',dt:'dl listesinde başlık',dd:'dl listesinde açıklama',kbd:'klavye tuşu gibi vurgulanan metin',pre:'yazıldığı düzeni (boşluk, satır) koruyan metin',thead:'tablonun başlık bölümü',tbody:'tablonun gövde (veri) bölümü',b:'kalın metin',br:'satır sonu',script:'JavaScript dosyası bağlar',legend:'fieldset grubunun başlığı',ul:'madde işaretli (sırasız) liste'};
+Object.assign(TAGS,{i:'ikon: Font Awesome sınıfı (fa fa-…) ile görünür',nav:'menü çubuğu; Bootstrap\'te navbar sınıfı alır',button:'düğme; Bootstrap\'te btn sınıfı, data-toggle/data-dismiss talimatı alabilir'});
+const GIZLI=new Set(['html','head','style','title','meta','link','script','source']);
+const VOID=new Set('area base br col embed hr img input link meta source track wbr'.split(' '));
+function parse(code){
+  const els=[],st=[],low=code.replace(/İ/g,'I').toLowerCase();
+  const re=/<\!--[\s\S]*?--\>|<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/g;let m;
+  while((m=re.exec(code))){
+    if(m[0].slice(0,4)==='<'+'!--')continue;
+    const nm=m[2].toLowerCase();
+    if(!m[1]){
+      const e={i:els.length,n:nm,s:m.index,oe:m.index+m[0].length,e:m.index+m[0].length,ins:m.index+1+m[2].length};
+      els.push(e);
+      if(VOID.has(nm)||/\/\s*$/.test(m[3]))continue;
+      st.push(e);
+      if(nm==='style'||nm==='script'){const c=low.indexOf('</'+nm,re.lastIndex);if(c>=0)re.lastIndex=c}
+    }else{
+      for(let j=st.length-1;j>=0;j--)if(st[j].n===nm){
+        for(let k=j+1;k<st.length;k++)if(st[k].e===st[k].oe)st[k].e=m.index;
+        st[j].e=m.index+m[0].length;st.length=j;break}
+    }
+  }
+  return els;
+}
+function enIc(els,a,b){let best=null;for(const e of els)if(e.s<=a&&b<=e.e&&(!best||e.e-e.s<=best.e-best.s))best=e;return best}
+function isaretle(code){
+  const els=parse(code);let out=code;
+  for(let k=els.length-1;k>=0;k--)out=out.slice(0,els[k].ins)+' data-i="'+k+'"'+out.slice(els[k].ins);
+  return out;
+}
+const FR_JS='<style>[data-hl]{outline:.2em dashed #f59e0b!important;outline-offset:-.1em;box-shadow:0 0 0 .3em rgba(245,158,11,.4)!important}</style><scr'+'ipt>(function(){var cur=null;'+
+ 'addEventListener("message",function(e){var d=e.data;if(!d||d.t!=="hl")return;if(cur)cur.removeAttribute("data-hl");cur=null;if(d.i>=0){var el=document.querySelector("[data-i=\\""+d.i+"\\"]");if(el){el.setAttribute("data-hl","");cur=el;var r=el.getBoundingClientRect();parent.postMessage({t:"pos",y:r.top+scrollY,h:r.height},"*")}}});'+
+ 'document.addEventListener("click",function(e){var t=e.target.closest?e.target:e.target.parentElement;var a=t.closest("a");if(a)e.preventDefault();var h=t.closest("[data-i]");parent.postMessage({t:"pick",i:h?+h.getAttribute("data-i"):-1},"*")},true);'+
+ 'document.addEventListener("submit",function(e){e.preventDefault()},true);'+
+ 'function hh(){parent.postMessage({t:"h",h:Math.ceil(document.documentElement.getBoundingClientRect().height)},"*")}if(window.ResizeObserver)new ResizeObserver(hh).observe(document.documentElement);addEventListener("load",hh);hh();parent.postMessage({t:"ready"},"*")})()<\/script>';
+const FR_JS2='<scr'+'ipt>(function(){var strip=function(s){return s.split(",").map(function(x){return x.replace(/::?[a-zA-Z-]+(\\([^)]*\\))?/g,"").trim()||"*"})};addEventListener("message",function(e){var d=e.data;if(!d||d.t!=="hs")return;document.querySelectorAll("[data-hl]").forEach(function(x){x.removeAttribute("data-hl")});var n=0,f=null;if(d.q){try{document.querySelectorAll(strip(d.q).join(",")).forEach(function(x){x.setAttribute("data-hl","");n++;if(!f)f=x})}catch(z){}}if(f){var r=f.getBoundingClientRect();parent.postMessage({t:"pos",y:r.top+scrollY,h:r.height},"*")}parent.postMessage({t:"hsn",n:n},"*")});'+
+ 'document.addEventListener("click",function(e){var t=e.target.closest?e.target:e.target.parentElement;var el=t.closest("[data-i]");var out=[];if(el){for(var i=0;i<document.styleSheets.length;i++){var rs;try{rs=document.styleSheets[i].cssRules}catch(z){continue}rs=[].concat.apply([],[].map.call(rs,function(x){return x.cssRules&&!x.selectorText?(x.media&&!matchMedia(x.media.mediaText).matches?[]:[].slice.call(x.cssRules)):[x]}));for(var j=0;j<rs.length;j++){var r=rs[j];if(!r.selectorText)continue;var q=strip(r.selectorText),ok=false;for(var k=0;k<q.length;k++){try{if(el.matches(q[k]))ok=true}catch(z){}}if(ok)out.push(r.selectorText)}}}parent.postMessage({t:"rules",r:out},"*")},true)})()<\/scr'+'ipt>';
+function onizleme(code){
+  const h=doc(isaretle(code));const x=h.replace(/İ/g,'I').toLowerCase().lastIndexOf('</body>');
+  return x<0?h+FR_JS+FR_JS2:h.slice(0,x)+FR_JS+FR_JS2+h.slice(x);
+}
+const LH=21,PAD=10;
+
+const EDS=[];
+window.addEventListener('message',e=>{for(const d of EDS)if(e.source===d.fr.contentWindow){d.msg(e.data);return}});
+
+/* Salt okunur kod + canlı önizleme bloğu */
+function mkEd(root,o){
+  root.innerHTML=
+   '<div class="grid"><div class="pane codepane"><div class="pane-h"><span>Kod (salt okunur)</span><span><button class="btn cs">CSS\'i katla</button> <button class="btn cc">Yalnız CSS\'i kopyala</button> <button class="btn cp">Kopyala</button></span></div>'+
+   '<div class="info">İmleci koda koy ya da sonuçta bir yere tıkla; ilgili etiket işaretlenir.</div>'+
+   '<div class="cw"><div class="ov"></div><textarea spellcheck="false" wrap="off" readonly></textarea></div></div>'+
+   '<div class="pane prev"><div class="pane-h"><span>Sonuç <span class="gw"><button class="btn" data-w="375">📱 375</button><button class="btn" data-w="768">📟 768</button><button class="btn on" data-w="0">💻 otomatik</button><button class="btn" data-w="1280">🖥️ 1280</button></span></span><button class="btn kg">👁 Kodu gizle</button></div><div class="pv"><iframe sandbox="allow-scripts" title="Sonuç" scrolling="no"></iframe></div></div></div>';
+  const q=s=>root.querySelector(s);
+  const ta=q('textarea'),fr=q('iframe'),ov=q('.ov'),info=q('.info'),gr=q('.grid'),pv=q('.pv');
+  ta.value=o.kod;
+  const F={on:false,hidden:'',ph:''};
+  const full=()=>F.on?ta.value.replace(F.ph,()=>F.hidden):ta.value;
+  const pi=()=>F.on?ta.value.indexOf(F.ph):-1;
+  const toView=x=>{const p=pi();if(p<0)return x;const L=F.hidden.length;return x<=p?x:x<p+L?p:x-L+F.ph.length};
+  const lineOf=x=>{const v=ta.value;let n=0;for(let i=v.indexOf('\n');i>=0&&i<x;i=v.indexOf('\n',i+1))n++;return n};
+  let curI=-1,band=null,sc=1,ch=600,VW=0;
+  /* önizleme ölçeği: mantıksal genişlik 1000px (dar ekranda 600px), kutuya sığdırılır */
+  const fit=()=>{
+    const cw=pv.clientWidth||600,W=VW||(cw>=700?1000:600);
+    sc=Math.min(1,cw/W);fr.style.marginLeft=Math.max(0,Math.floor((cw-W*sc)/2))+'px';
+    fr.style.width=W+'px';fr.style.height=ch+'px';
+    fr.style.transform='scale('+sc+')';pv.style.height=Math.ceil(ch*sc)+'px';
+  };
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(pv);
+  addEventListener('resize',fit);
+  const draw=b=>{ov.innerHTML=b?'<div class="bd" style="top:'+(PAD+b[0]*LH)+'px;height:'+((b[1]-b[0]+1)*LH)+'px"></div>':'';ov.style.transform='translateY('+(-ta.scrollTop)+'px)'};
+  const send=()=>{const e=parse(full())[curI];try{fr.contentWindow.postMessage({t:'hl',i:e&&!GIZLI.has(e.n)?curI:-1},'*')}catch(x){}};
+  const vurgu=(i,kaydir)=>{
+    curI=i;const e=parse(full())[i];
+    if(!e){band=null;draw(null);info.textContent='İmleci koda koy ya da sonuçta bir yere tıkla; ilgili etiket işaretlenir.';send();return}
+    const l1=lineOf(toView(e.s)),l2=lineOf(toView(Math.max(e.s,e.e-1)));
+    band=[l1,l2];draw(band);
+    if(kaydir)ta.scrollTop=Math.max(0,PAD+l1*LH-ta.clientHeight/3);
+    info.innerHTML='İmleç: <code>&lt;'+e.n+'&gt;</code> — '+(TAGS[e.n]||'bu etiket için kısa açıklama yok')+(GIZLI.has(e.n)?' (ekranda görünmez)':'')+' <small>· satır '+(l1+1)+(l2>l1?'–'+(l2+1):'')+'</small>';
+    send();
+  };
+  const ruleAt=pos=>{
+    const t=full(),m=/<style[^>]*>([\s\S]*?)<\/style>/i.exec(t);if(!m)return null;
+    const a=m.index+m[0].indexOf('>')+1,b=a+m[1].length;if(pos<a||pos>b)return null;
+    const css=t.slice(a,b),p=pos-a;
+    const ob=css.lastIndexOf('{',Math.max(0,p-1)),cb=css.lastIndexOf('}',Math.max(0,p-1));
+    let o2,end;
+    if(ob>cb){o2=ob;end=css.indexOf('}',ob)}else{o2=css.indexOf('{',p);if(o2<0)return null;end=css.indexOf('}',o2)}
+    if(end<0)return null;
+    const st=Math.max(css.lastIndexOf('}',o2),css.lastIndexOf('{',o2-1))+1;
+    const raw=css.slice(st,o2),sel=raw.replace(/\/\*[\s\S]*?\*\//g,'').trim();
+    if(!sel||sel[0]==='@')return null;
+    const lead=raw.length-raw.trimStart().length;
+    return {sel:sel,s:a+st+lead,e:a+end+1};
+  };
+  const imlec=()=>{
+    const rr=ruleAt(ta.selectionStart);
+    if(rr){
+      const l1=lineOf(toView(rr.s)),l2=lineOf(toView(rr.e-1));
+      curI=-1;band=null;ov.innerHTML='<div class="rb" style="top:'+(PAD+l1*LH)+'px;height:'+((l2-l1+1)*LH)+'px"></div>';
+      info.innerHTML='CSS kuralı: <code>'+rr.sel.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</code> <small>· satır '+(l1+1)+(l2>l1?'–'+(l2+1):'')+'</small> <span class="rn"></span>';
+      try{fr.contentWindow.postMessage({t:'hs',q:rr.sel},'*')}catch(x){}
+      return;
+    }
+    try{fr.contentWindow.postMessage({t:'hs',q:''},'*')}catch(x){}
+    const els=parse(full());const p=pi();
+    const fo=x=>{if(p<0)return x;const L=F.hidden.length,pl=F.ph.length;return x<=p?x:x<p+pl?p:x-pl+L};
+    const e=enIc(els,fo(ta.selectionStart),fo(ta.selectionEnd));
+    vurgu(e?e.i:-1,false);
+  };
+  /* vurgulanan eleman sayfada görünür değilse sayfayı kaydır */
+  const goster=(y,h)=>{
+    const top=fr.getBoundingClientRect().top+y*sc,bot=top+h*sc;
+    if(top<60||bot>innerHeight-20)window.scrollTo({top:Math.max(0,scrollY+top-innerHeight/2+Math.min(h*sc,innerHeight/3)/2),behavior:'smooth'});
+  };
+  EDS.push({fr:fr,msg:d=>{
+    if(!d)return;
+    if(d.t==='ready')send();
+    else if(d.t==='pick'&&d.i>=0)vurgu(d.i,true);
+    else if(d.t==='h'){ch=Math.max(300,d.h);fit()}
+    else if(d.t==='hsn'){const r=q('.rn');if(r)r.textContent='→ sayfada '+d.n+' eleman bu kurala uyuyor (turuncu çerçeve)'}
+    else if(d.t==='rules'){if(d.r&&d.r.length&&curI>=0)info.insertAdjacentHTML('beforeend','<br><small>Bu elemana uyan CSS kuralları: '+d.r.map(x=>'<code>'+x.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</code>').join(' ')+'</small>')}
+    else if(d.t==='pos'&&document.activeElement===ta)goster(d.y,d.h);
+  }});
+  ['keyup','mouseup','focus'].forEach(ev=>ta.addEventListener(ev,imlec));
+  ta.addEventListener('scroll',()=>{ov.style.transform='translateY('+(-ta.scrollTop)+'px)'});
+  let katla=on=>{
+    if(on){const m=/<style[\s\S]*?<\/style>/i.exec(ta.value);if(!m)return;
+      F.hidden=m[0];F.ph='<style>/* '+m[0].split('\n').length+' satır CSS gizli. "CSS\'i göster" ile aç */</style>';
+      ta.value=ta.value.replace(m[0],()=>F.ph);F.on=true;q('.cs').textContent='CSS\'i göster'}
+    else if(F.on){ta.value=full();F.on=false;q('.cs').textContent='CSS\'i katla'}
+    vurgu(curI,false);
+  };
+  const katla0=katla;
+  katla=on=>{
+    if(!F.rdy){F.rdy=true;katla0(on);return}
+    const st=ta.scrollTop,sl=ta.scrollLeft,v0=ta.value;
+    katla0(on);
+    if(ta.value===v0)return;
+    const A=v0.split('\n'),B=ta.value.split('\n');let s=0;while(s<A.length&&s<B.length&&A[s]===B[s])s++;let e=0;while(e<A.length-s&&e<B.length-s&&A[A.length-1-e]===B[B.length-1-e])e++;
+    const add=B.length-s-e,rem=A.length-s-e;
+    /* değişiklik görünür alanın üstündeyse, bakılan satırlar aynı yerde kalsın */
+    let top=st;if(PAD+s*LH<st)top=st+(add-rem)*LH;
+    if(add>rem&&F.sv!=null){top=F.sv;F.sv=null}else if(add<=rem)F.sv=st;
+    ta.scrollTop=Math.max(0,top);ta.scrollLeft=sl;ov.style.transform='translateY('+(-ta.scrollTop)+'px)';
+    if(add>0)ov.insertAdjacentHTML('beforeend','<div class="fl" style="top:'+(PAD+s*LH)+'px;height:'+(add*LH)+'px"></div>');
+    info.textContent=add>rem?'CSS açıldı: '+add+' satır eklendi (satır '+(s+1)+'-'+(s+add)+', yeşil bantla gösterildi)':'CSS katlandı: '+rem+' satır, tek satıra indi (satır '+(s+1)+')';
+  };
+  q('.cs').onclick=()=>katla(!F.on);
+  const kopya=(b,txt,ad)=>{const d=()=>{b.textContent='Kopyalandı';setTimeout(()=>b.textContent=ad,1200)};const fb=()=>{const x=document.createElement('textarea');x.value=txt;document.body.appendChild(x);x.select();try{document.execCommand('copy')}catch(z){}x.remove();d()};if(navigator.clipboard)navigator.clipboard.writeText(txt).then(d,fb);else fb()};
+  q('.cp').onclick=e=>kopya(e.target,full(),'Kopyala');
+  q('.cc').onclick=e=>{const m=/<style[\s\S]*?<\/style>/i.exec(full());kopya(e.target,m?m[0]:'','Yalnız CSS\'i kopyala')};
+  const gizle=g=>{if(g)ta._st=ta.scrollTop;gr.classList.toggle('hc',g);q('.kg').textContent=g?'👁 Kodu göster':'👁 Kodu gizle';try{localStorage.setItem('web-u5s3ek-gizle-v2',g?'1':'0')}catch(e){}setTimeout(fit,0);if(!g)ta.scrollTop=ta._st||0};
+  root.querySelectorAll('.gw .btn').forEach(b=>b.onclick=()=>{VW=+b.dataset.w;root.querySelectorAll('.gw .btn').forEach(x=>x.classList.toggle('on',x===b));info.textContent='Önizleme genişliği: '+(VW?VW+' px (medya sorguları bu genişliğe göre çalışır)':'otomatik');fit()});
+  q('.kg').onclick=()=>gizle(!gr.classList.contains('hc'));
+  let g=false;try{g=localStorage.getItem('web-u5s3ek-gizle-v2')==='1'}catch(e){}
+  gizle(g);
+  katla(false);
+  fr.srcdoc=onizleme(full());
+  fit();
+}
+
+function show(k){
+  const a=APPS[k];EDS.length=0;
+  $('#tabs').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===k));
+  $('#app').innerHTML=
+   '<div class="card"><h2>Nasıl çalışacağız?</h2><ol class="steps"><li>Aşağıdaki <b>bitmiş sayfayı</b> incele: koda imleç koy ya da sonuçta bir yere tıkla; turuncu işaret kod ile sayfayı eşleştirir.</li><li>Bilgisayarında bir klasör aç; VS Code ile içine <code>index.html</code> dosyasını (ve gerekiyorsa <code>.js</code> dosyasını) oluştur.</li><li>Önce HTML ve CSS ile sayfanın görünüşünü kur. JavaScript&#39;in değiştireceği her elemana anlamlı bir <code>id</code> ver.</li><li>Sonra script bloğunda <b>fonksiyonları</b> yaz; en son HTML&#39;deki düğme ve kutulara <b>olay özniteliklerini</b> (<code>onclick</code>, <code>onmouseover</code>, <code>oninput</code> …) ekleyip fonksiyonları çağır. Script bloğu <code>&lt;/body&gt;</code>&#39;den hemen önce durur.</li><li>Düğmeye basınca bir şey olmuyorsa <b>F12 → Console</b> sekmesine bak: <code>is not defined</code> fonksiyonun adının HTML&#39;de ve script&#39;te farklı yazıldığını (büyük-küçük harf dahil) gösterir.</li><li>Aşağıdaki <b>Yapılacaklar</b> listesini sırayla uygula. Kod verilmez; ne yapılacağı yazar.</li><li>Her adımdan sonra dosyayı kaydet, tarayıcıda yenile ve hedefle karşılaştır. <b>Bitti sayılması için</b> kutucuklarını işaretle.</li></ol></div>'+
+   '<div class="card"><h2>'+a.ad+'</h2><p>'+a.ozet+'</p>'+
+   '<div class="weeks">'+a.haftalar.map(h=>'<span>'+h+'</span>').join('')+'</div>'+
+   '<b>Yapılacaklar</b><ol class="steps">'+a.adimlar.map(x=>'<li>'+x+'</li>').join('')+'</ol></div>'+
+   '<div class="cols"><div class="card"><h2>✅ Bitti sayılması için</h2><ul class="chk" id="olc"></ul></div><div class="card hata"><h2>⚠️ Sık yapılan hatalar</h2><ul>'+a.hatalar.map(x=>'<li>'+x+'</li>').join('')+'</ul></div></div>'+
+   (a.ekstra?'<div class="card ek"><h2>⭐ Ekstra görev</h2><p>'+a.ekstra.metin+'</p><p>📘 <a href="'+a.ekstra.link+'" target="_blank" rel="noopener">'+a.ekstra.ad+'</a></p></div>':'')+
+   '<h3 class="hh">🎯 Hedef: bitmiş site</h3>'+(a.sayfalar?'<div class="tabs" id="pgs">'+a.sayfalar.map((p,i)=>'<button data-p="'+i+'"'+(i?'':' class="on"')+'>📄 '+p.ad+'</button>').join('')+'</div>':'')+'<div id="eh"></div>';
+  (function(){const ul=$('#olc'),KEY='web-u5s3ek-olc-v2-'+k;let sv={};try{sv=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+    a.olcut.forEach((x,i)=>{const li=document.createElement('li');li.innerHTML='<label><input type="checkbox"><span>'+x+'</span></label>';const cb=li.querySelector('input');cb.checked=!!sv[i];li.classList.toggle('ok',cb.checked);
+      cb.onchange=()=>{li.classList.toggle('ok',cb.checked);sv[i]=cb.checked;try{localStorage.setItem(KEY,JSON.stringify(sv))}catch(e){}};ul.appendChild(li)})})();
+  mkEd($('#eh'),{kod:iskelet(a,a.sayfalar?0:null)});
+  if(a.sayfalar)$('#pgs').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#pgs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));EDS.length=0;mkEd($('#eh'),{kod:iskelet(a,+b.dataset.p)})});
+  try{localStorage.setItem('web-u5s3ek-son-v2',k)}catch(e){}
+}
+APPS.forEach((a,i)=>{const b=document.createElement('button');b.textContent=a.ad;b.onclick=()=>show(i);$('#tabs').appendChild(b)});
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('web-tema',t)}catch(e){}}
+let th=null;try{th=localStorage.getItem('web-tema')}catch(e){}
+setTheme(th||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+$('#th').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+let st=0;try{st=+localStorage.getItem('web-u5s3ek-son-v2')||0}catch(e){}
+const hm=location.hash.match(/uygulama-(\d)/);if(hm&&APPS[hm[1]-1])st=hm[1]-1;
+show(st);
+</script>
+</body>
+</html>

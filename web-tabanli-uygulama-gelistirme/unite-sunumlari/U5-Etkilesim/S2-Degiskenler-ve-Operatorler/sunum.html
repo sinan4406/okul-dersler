@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U5 S2 · Değişkenler, Veri Tipleri ve Operatörler</title>
+<style>
+:root{
+  --bg:#f4f5ff;--panel:#ffffff;--panel2:#eceefb;--text:#0e1230;--muted:#434a6d;--line:#c9cfea;
+  --accent:#5b36f2;--accent2:#00a3c4;--pink:#e8337f;--ok:#0b8a45;--bad:#d63a3f;--warn:#c76a00;
+  --grad:linear-gradient(135deg,#5b36f2 0%,#9a3cf0 55%,#f0407f 100%);
+  --code-bg:#ffffff;--c-tag:#c2185b;--c-attr:#1550d0;--c-str:#0a7a3e;--c-com:#6b7390;--c-css:#a35a00;--c-text:#0e1230;
+}
+:root[data-theme="dark"]{
+  --bg:#090c1c;--panel:#141935;--panel2:#1d2348;--text:#ffffff;--muted:#c3c9ea;--line:#38417a;
+  --accent:#a592ff;--accent2:#3cd8f5;--pink:#ff7ab0;--ok:#55e08f;--bad:#ff8085;--warn:#ffc04d;
+  --grad:linear-gradient(135deg,#7a5cff 0%,#b05cff 55%,#ff6fae 100%);
+  --code-bg:#0e1229;--c-tag:#ff86bd;--c-attr:#86bcff;--c-str:#7ef0a8;--c-com:#8c96bb;--c-css:#ffbf66;--c-text:#ffffff;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(16px,min(1.6vw,2.9vh),36px)}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:"Inter","Segoe UI Variable","Segoe UI",system-ui,Arial,sans-serif;line-height:1.35}
+button{font:inherit;color:inherit;cursor:pointer}
+code,pre,textarea{font-family:"JetBrains Mono","Cascadia Code",ui-monospace,Consolas,monospace}
+
+#prog{position:fixed;top:0;left:0;height:.6vh;min-height:5px;background:var(--grad);width:0;z-index:50;transition:width .4s}
+#stage{position:fixed;inset:0 0 9vh 0}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;gap:1.3vh;padding:2.4vh 3vw 1vh;opacity:0;visibility:hidden;transform:translateX(5vw);transition:opacity .4s,transform .4s cubic-bezier(.2,.8,.2,1),visibility .4s;overflow:hidden}
+.slide.active{opacity:1;visibility:visible;transform:none}
+.slide.past{transform:translateX(-5vw)}
+@media(max-aspect-ratio:1/1){.slide{overflow-y:auto}}
+.mod{align-self:flex-start;font-size:.55rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);padding:.15em .8em;border-radius:99px}
+.h{font-size:1.75rem;font-weight:800;line-height:1.12;letter-spacing:-.01em;margin:0}
+.say{font-size:1.05rem;margin:0;font-weight:500}
+.bn{font-size:.95rem;margin:0;color:var(--muted)}
+.bn b{color:var(--pink)}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:1.4vh}
+.grad-t{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* kapak / bölüm */
+.slide.hero,.slide.sec{background:var(--grad);color:#fff;justify-content:center;align-items:flex-start;padding:6vh 6vw;gap:2.5vh}
+.slide.hero .h,.slide.sec .h{font-size:2.6rem;color:#fff}
+.slide.hero .say,.slide.sec .say{font-size:1.3rem;color:#ffffffe6}
+.slide.sec .big{font-size:5rem;line-height:1}
+.slide.hero .mod,.slide.sec .mod{background:#ffffff30;color:#fff}
+
+/* kod + sonuç */
+.cr{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+.cr.one{grid-template-columns:1fr}.cr.one .pane pre{font-size:1.1rem}
+@media(max-aspect-ratio:1/1){.cr{grid-template-columns:1fr}.slide{overflow-y:auto}.cr{flex:none}.pane{min-height:35vh}}
+.col{display:flex;flex-direction:column;gap:1vh;min-height:0;min-width:0}
+.pane{display:flex;flex-direction:column;min-height:0;min-width:0;border:2px solid var(--line);border-radius:1rem;overflow:hidden;background:var(--code-bg);flex:1}
+.pane.code{flex:none;max-height:100%}
+.col .pane.code{flex:0 1 auto}
+.pane-h{display:flex;justify-content:space-between;align-items:center;font-size:.5rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);background:var(--panel2);padding:.25em .9em;border-bottom:2px solid var(--line)}
+.pane pre{margin:0;padding:.5em .8em;font-size:.82rem;line-height:1.5;color:var(--c-text);overflow:auto;white-space:pre;flex:1;min-height:0}
+.pane iframe{border:0;width:100%;flex:1;min-height:0;background:#fff}
+.pane textarea{flex:1;min-height:0;border:0;outline:0;resize:none;padding:.5em .8em;font-size:.82rem;line-height:1.5;background:var(--code-bg);color:var(--c-text)}
+.cp{border:2px solid var(--line);background:var(--panel);border-radius:.5em;padding:0 .6em;font-size:.5rem;text-transform:none;letter-spacing:0}
+.cp.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.t-tag{color:var(--c-tag);font-weight:800}.t-attr{color:var(--c-attr);font-weight:600}.t-str{color:var(--c-str);font-weight:600}.t-com{color:var(--c-com);font-style:italic}.t-pun{color:var(--c-com)}.t-cssp{color:var(--c-css)}
+.reg{background:rgba(245,158,11,.22);border-left:.25em solid #f59e0b;margin-left:-.8em;padding-left:.55em}
+.hot{background:#ffd43b;color:#14142b!important;border-radius:.2em;box-shadow:0 0 0 .1em #ffd43b;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 .22em #ffd43b66}}
+.balloon{align-self:flex-start;position:relative;background:#ffd43b;color:#14142b;border-radius:1rem;padding:.3em 1em;font-size:.95rem;font-weight:800;margin-top:.5em}
+.balloon::before{content:"";position:absolute;top:-.4em;left:1.4em;border:.45em solid transparent;border-top:0;border-bottom:.45em solid #ffd43b}
+.lbl{font-size:.8rem;font-weight:800;padding:.1em .8em;border-radius:99px;align-self:flex-start}
+.lbl.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.lbl.neu{background:var(--panel2);color:var(--accent)}
+.lbl.good{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+
+/* kontroller */
+.ctrls{display:flex;flex-wrap:wrap;gap:1vh 1.6vw;align-items:center;font-size:.8rem}
+.ctrls label{display:inline-flex;align-items:center;gap:.4em}
+.ctrls input[type=checkbox]{width:1em;height:1em;accent-color:var(--accent)}
+.ctrls input[type=range]{accent-color:var(--accent);width:10em}
+.ctrls input[type=text],.ctrls select{font-size:.75rem;padding:.1em .5em;border:2px solid var(--line);border-radius:.5em;background:var(--panel);color:var(--text)}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:.8em;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:.2em .9em;border-right:2px solid var(--line);font-size:.8rem}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--grad);color:#fff;font-weight:800}
+.pane-h .seg button{font-size:.55rem;padding:0 .7em;text-transform:none;letter-spacing:0}
+.btn{border:2px solid var(--line);background:var(--panel);border-radius:.8em;padding:.2em .9em;font-size:.8rem}
+.btn.pri{background:var(--grad);color:#fff;border:0;font-weight:800}
+
+/* fikir / liste / seçim kartları */
+.cards{flex:1;min-height:0;display:grid;gap:2vw;grid-template-columns:repeat(var(--n,3),1fr);align-items:stretch}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:1.2rem;padding:1.5vh 1.4vw;display:flex;flex-direction:column;justify-content:center;gap:.6vh;text-align:center}
+.card .em{font-size:5rem;line-height:1}
+.card b{font-size:1.5rem}
+.card span{font-size:1.1rem;color:var(--muted)}
+.card code{font-size:1.5rem;color:var(--c-tag);font-weight:800}
+.list{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2vh}
+.list .it{display:flex;align-items:center;gap:1.2vw;font-size:1.15rem;font-weight:600;background:var(--panel);border:2px solid var(--line);border-radius:1.2rem;padding:1.2vh 1.5vw}
+.list .it .em{font-size:2rem}
+.list.bad .it{border-left:.5rem solid var(--bad)}.list.good .it{border-left:.5rem solid var(--ok)}
+code.i{background:var(--panel2);padding:0 .3em;border-radius:.3em;border:1px solid var(--line);color:var(--c-tag);font-weight:700}
+
+/* sayfa haritası */
+.pmap{flex:1;min-height:0;display:grid;gap:.6vh;grid-template-columns:1fr 14vw;grid-template-rows:auto auto 1fr auto;grid-template-areas:"hd hd" "nv nv" "mn sd" "ft ft";padding:.8vh;background:var(--panel2);border-radius:1rem;border:2px solid var(--line)}
+.pmap .z{border:3px dashed var(--line);border-radius:.8rem;padding:.3em .8em;font-weight:800;font-size:.9rem;opacity:.15;transform:scale(.96);transition:all .5s;display:flex;align-items:center}
+.pmap .z.show{opacity:1;transform:none;border-style:solid}
+.z-hd{grid-area:hd;background:#ffe3d6;color:#7c2d12}.z-nv{grid-area:nv;background:#dbe9ff;color:#1e3a8a}.z-mn{grid-area:mn;background:#d9f5de;color:#14532d;flex-wrap:wrap;gap:.5em}.z-sd{grid-area:sd;background:#fff1bd;color:#713f12}.z-ft{grid-area:ft;background:#e7d8ff;color:#4c1d95}
+.pmap.soup .z{background:var(--panel);color:var(--text);border-color:var(--muted)}
+.pmap .z.hl{outline:4px solid var(--accent)}
+.mn-in{display:flex;gap:.5em;width:100%}
+.mn-in span{flex:1;border:3px dashed #2f855a;border-radius:.6rem;padding:0 .5em;font-size:.8rem;background:#ffffffaa;color:#14532d;opacity:.15;transition:opacity .5s}
+.pmap.soup .mn-in span{background:var(--panel);color:var(--text);border-color:var(--muted)}
+
+.tree{font-family:ui-monospace,Consolas,monospace;font-size:.8rem;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:1vh 1vw;overflow:auto;min-height:0}
+.tree div{padding:.05em .5em;border-radius:.4em;white-space:nowrap}
+.tree .f{cursor:pointer}.tree .f:hover{background:var(--panel2)}
+.tree .from{background:#ffd2bd;color:#7c2d12;font-weight:800}.tree .to{background:#bfeccf;color:#14532d;font-weight:800}
+.pathout{font-size:.9rem;padding:.5em .8em;background:var(--code-bg);border:2px solid var(--line);border-radius:1rem;overflow:auto}
+.bars{display:grid;gap:.8vh;font-size:.7rem}
+.bars .row{display:flex;align-items:center;gap:.6em}
+.bars .lab{width:11em;flex:none}
+.bars .bg{flex:1;height:.9em;background:var(--panel2);border-radius:.5em;overflow:hidden;border:1px solid var(--line)}
+.bars .fill{display:block;height:100%;background:var(--muted)}
+.bars .row.pick .fill{background:var(--ok)}.bars .row.pick .lab{font-weight:800;color:var(--ok)}
+.vp{border:3px solid var(--muted);border-radius:1rem;background:var(--panel2);padding:.4em;text-align:center;font-weight:800;font-size:.75rem;transition:width .15s;max-width:100%}
+.mediabox{flex:1;display:grid;place-items:center;background:var(--panel2);text-align:center;padding:.5em;min-height:0}
+.mediabox video,.mediabox audio{max-width:100%;max-height:100%;border-radius:.6em}
+.hintw{font-size:.6rem;color:var(--warn);font-weight:700}
+
+/* uygulama ara slaytları */
+.slide.app{background:linear-gradient(135deg,#0f766e 0%,#0891b2 55%,#2563eb 100%);color:#fff;border-top:.6vh dashed #fde047}
+.slide.app .h{color:#fff}.slide.app .mod{background:#ffffff30;color:#fff}
+.slide.app .body{flex:1;justify-content:center}
+.appbox{display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+@media(max-aspect-ratio:1/1){.appbox{grid-template-columns:1fr}}
+.appbox .c{background:#ffffff1f;border:2px solid #ffffff66;border-radius:1rem;padding:1.2vh 1.2vw;font-size:.95rem}
+.appbox h3{margin:0 0 .3em;font-size:1rem;color:#fde047}.appbox p{margin:0 0 .6em}.appbox ul{margin:0;padding-left:1.2em}.appbox code{color:#fff;font-weight:800}
+.appbtn{align-self:flex-start;background:#fde047;color:#14142b;font-weight:800;font-size:1.05rem;padding:.4em 1.4em;border-radius:1rem;text-decoration:none}
+/* alt çubuk */
+#bottom{position:fixed;inset:auto 0 0 0;height:9vh;display:flex;align-items:center;justify-content:space-between;gap:1vw;padding:0 2vw;background:var(--panel);border-top:2px solid var(--line);z-index:40}
+.nbtn{background:var(--grad);color:#fff;border:0;border-radius:1rem;padding:.25em 1.6em;font-weight:800;font-size:1rem;min-width:7em;height:75%}
+.nbtn:disabled{opacity:.3}
+.sbtn{border:2px solid var(--line);background:var(--panel2);border-radius:1rem;padding:.25em .8em;font-size:.85rem;height:75%}
+#counter{font-size:.9rem;font-weight:700;color:var(--muted);min-width:5em;text-align:center}
+.mid{display:flex;align-items:center;gap:1vw;flex:1;justify-content:center}
+.drawer{position:fixed;top:0;bottom:9vh;left:0;width:min(30rem,92vw);background:var(--panel);border-right:2px solid var(--line);z-index:60;overflow:auto;padding:1vh 1vw;transform:translateX(-105%);transition:transform .3s}
+.drawer.open{transform:none}
+.mi{display:flex;gap:.6em;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:.25em .3em;font-size:.65rem}
+.mi:hover{background:var(--panel2)}.mi.cur{background:var(--panel2);font-weight:800;color:var(--accent)}
+.mi .n{width:2em;color:var(--muted)}
+.mh{font-size:.55rem;font-weight:800;text-transform:uppercase;color:var(--muted);margin:.8em 0 .1em}
+@media(prefers-reduced-motion:reduce){.slide{transition:none}.hot{animation:none}}
+
+.try{flex:none;background:color-mix(in srgb,var(--warn) 16%,var(--panel));border:2px solid var(--warn);border-radius:1rem;padding:.35em 1em;font-size:.85rem}
+.flow{flex:1;min-height:0;position:relative;display:flex;justify-content:space-between;align-items:stretch;padding:1.5vh 2vw;background:var(--panel2);border:2px solid var(--line);border-radius:1rem}
+.fbox{width:34%;background:var(--panel);border:3px solid var(--line);border-radius:1rem;padding:.5em .8em;transition:border-color .4s,box-shadow .4s;overflow:auto}
+.fbox.act{border-color:var(--accent);box-shadow:0 0 0 .25em color-mix(in srgb,var(--accent) 25%,transparent)}
+.fbox h4{margin:0 0 .3em;font-size:.8rem;color:var(--accent)}
+.fbox .fl,.fbox .fr{font-size:.85rem}
+.fpk{position:absolute;top:50%;left:18%;transform:translate(-50%,-50%);background:#ffd43b;color:#14142b;border-radius:.8rem;padding:.25em .8em;font-weight:800;font-size:.8rem;transition:left 1s ease,opacity .4s;white-space:nowrap;box-shadow:0 3px 10px #0004;z-index:2}
+.fcap{flex:none;font-size:1rem;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em 1em}
+.addr{font-family:ui-monospace,Consolas,monospace;font-size:.85rem;padding:.5em .8em;overflow:auto;word-break:break-all}
+.addr mark{background:#ffd43b;color:#14142b;border-radius:.2em;padding:0 .2em}
+.why{font-size:.85rem;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em .9em}
+.hintbox{flex:none;font-size:.9rem;background:var(--panel);border:2px solid var(--accent);border-radius:1rem;padding:.3em 1em}
+
+/* ek bileşenler */
+:root{--u:.055rem}
+.bxd{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto;padding:1vh;background:var(--panel2)}
+.ly{transition:background .5s,border-color .5s,padding .3s,border-width .3s;box-sizing:content-box}
+.ly-m{background:#f9cc9d}
+.ly-b{background:#fddc69;border-style:solid;border-color:#c79100}
+.ly-p{background:#c1e1a6}
+.ly-c{background:#8ec5f0;color:#0b3a66;display:grid;place-items:center;font-size:.7rem;font-weight:800;text-align:center;transition:width .3s,height .3s,background .5s}
+.ly.off{background:transparent!important;border-color:transparent!important}
+.ly-c.off{color:transparent}
+.legend{font-size:.8rem;display:grid;gap:.3em;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em .9em}
+.legend i{display:inline-block;width:1.1em;height:.8em;border-radius:.2em;vertical-align:middle;border:1px solid #0003}
+.legend .tot{border-top:1px solid var(--line);padding-top:.3em}
+.anat{font-family:ui-monospace,Consolas,monospace;font-size:1.7rem;line-height:1.6;background:var(--code-bg);border:2px solid var(--line);border-radius:1rem;padding:.6em .9em}
+.ap{cursor:pointer;border-radius:.2em;padding:0 .05em;border-bottom:3px dotted var(--muted)}
+.ap:hover{background:var(--panel2)}.ap.on{background:#ffd43b;color:#14142b;border-bottom-color:transparent}
+.sbox{flex:1;min-height:0;overflow:auto;background:#fff;color:#14183a;font-family:system-ui,Arial,sans-serif;font-size:.8rem;padding:.4em .6em}
+.sbox h1{font-size:1.3rem;margin:.2em 0}.sbox nav a{margin-right:.8em}.sbox p,.sbox ul{margin:.3em 0}
+.rules{display:grid;gap:.4em;padding:.6em .8em;background:var(--panel)}
+.ru{display:flex;align-items:center;gap:.5em;padding:.25em .5em;border:2px solid var(--line);border-radius:.7em;font-size:.8rem}
+.ru small{color:var(--muted);margin-left:auto}.ru .win{display:none;background:var(--ok);color:#fff;border-radius:.5em;padding:0 .5em;font-weight:800;font-size:.65rem}
+.ru.w{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--panel))}.ru.w .win{display:inline}
+.bsb{flex:1;display:flex;flex-direction:column;justify-content:center;gap:.5em;padding:.5em .8em;background:var(--panel2);overflow:auto}
+.rul{height:calc(10 * var(--u));background:gray;border-radius:.2em;min-height:6px}
+.bxx{background:lightblue;color:#0b2a4a;font-weight:800;text-align:left}
+.bsr{font-weight:600;text-transform:none;letter-spacing:0}
+.pane textarea{resize:vertical}
+.chgmsg{flex:1;text-align:center;color:#0b8a45;font-weight:800;text-transform:none;letter-spacing:0;font-size:.5rem;padding:0 .5em}
+.chgmsg.rem{color:#d63a3f}
+.chgl{background:rgba(16,185,129,.22);border-left:.25em solid #10b981;margin-left:-.8em;padding-left:.55em;animation:chgfl 1.6s ease-out}
+@keyframes chgfl{0%{background:rgba(16,185,129,.7)}100%{background:rgba(16,185,129,.22)}}
+
+.plus{display:inline-block;font-size:.85em;font-weight:800;background:color-mix(in srgb,var(--accent2) 22%,transparent);border:1px solid var(--accent2);border-radius:99px;padding:0 .6em;margin-right:.3em}
+.rl{display:block;margin-left:-.8em;padding-left:.55em;border-left:.25em solid transparent;white-space:pre;cursor:default}
+.rl.on{background:rgba(245,158,11,.22);border-left-color:#f59e0b}
+.rl.hv{background:rgba(37,99,235,.22);border-left-color:#2563eb}
+.tree .f.tr-sel{background:#bfdbfe;color:#14142b;font-weight:800}
+.tree .f.tr-par{background:#fed7aa;color:#14142b}
+.tree .f.tr-ch{background:#bbf7d0;color:#14142b}
+.tree .f.tr-gc{background:#dcfce7;color:#14142b}
+.tree .f.tr-sib{background:#e9d5ff;color:#14142b}
+.tree .f.tr-m{outline:3px solid #f59e0b;outline-offset:-2px}
+.exl{flex:1;min-height:0;display:grid;gap:1.2vh;overflow:auto;align-content:start}
+.exr{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em 1em;font-size:.85rem}
+.exg{font-weight:800;color:var(--accent)}
+.ext{margin:.2em 0}
+.exr details{margin:.2em 0}.exr summary{cursor:pointer;font-weight:700}
+.exh{padding:.3em .8em;background:var(--panel2);border-radius:.5em}
+.exs{margin:.3em 0;padding:.5em .8em;background:var(--code-bg);border:2px solid var(--line);border-radius:.6em;font-size:.75rem;overflow:auto;color:var(--c-text)}
+.slide.app .appbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.4vw;flex:1;min-height:0;overflow:hidden}
+.slide.app .appbox .c1,.slide.app .appbox .c2{display:flex;flex-direction:column;gap:1vh;min-height:0;min-width:0}
+.slide.app .appbox .c{font-size:.72rem;line-height:1.3;padding:.7vh .9vw;overflow:auto;min-height:0}
+.slide.app .appbox .c1 .c:last-child{flex:1}
+.slide.app .appbox h3{font-size:.8rem}.slide.app .appbox p{margin:0 0 .3em}.slide.app .appbox li{margin:.1em 0}
+.appprev{flex:1;min-height:0;display:flex}
+.appprev .pane{flex:1;color:var(--text)}.appprev .pane-h{color:#14183a}
+.slide.app .h{font-size:1.35rem}
+@media(max-aspect-ratio:1/1){.slide.app .appbox{grid-template-columns:1fr;overflow:visible}.appprev{min-height:40vh}.slide.app .appbox .c{overflow:visible}}
+
+/* C2: gerçek sayfa maketleri */
+.usebar{font-size:.8rem;background:color-mix(in srgb,#f59e0b 16%,transparent);border-left:.3em solid #f59e0b;padding:.25em .8em;border-radius:.5em}
+.infobar{font-size:.75rem;color:var(--muted);min-height:1.4em}
+.infobar b{color:var(--accent)}
+.cr.site{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.cr.site .pane{min-height:0;max-height:100%}
+.mockwrap{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-start;overflow:auto;background:#eef0f7}
+.mockbox{position:relative;flex:none}
+.mockbox iframe{position:absolute;left:0;top:0;transform-origin:0 0;background:#fff;flex:none;border:0}
+.sl{display:block;margin-left:-.8em;padding-left:.55em;border-left:.25em solid transparent;cursor:default}
+.sl.on{background:rgba(245,158,11,.22);border-left-color:#f59e0b}
+.sl.hv{background:rgba(37,99,235,.22);border-left-color:#2563eb}
+.mx{border-collapse:collapse;font-size:.7rem;width:100%}
+.mx th,.mx td{border:1px solid var(--line);padding:.2em .5em;text-align:center}
+.mx th{background:var(--panel2)}.mx td:first-child{text-align:left;font-family:ui-monospace,Consolas,monospace;font-weight:800;color:var(--c-tag)}
+.mx td.y{background:color-mix(in srgb,var(--ok) 22%,transparent);font-weight:800}
+.mx td.z{color:var(--bad);font-weight:800}
+.tblwrap{flex:1;min-height:0;overflow:auto;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:1vh 1vw}
+.fnote{font-size:.7rem;color:var(--muted)}
+@media(max-aspect-ratio:1/1){.cr.site{grid-template-columns:minmax(0,1fr);flex:none}.mockwrap{min-height:45vh}.ctrls .seg{flex-wrap:wrap}.slide .body,.usebar,.infobar{min-width:0;max-width:100%}.ctrls{max-width:100%}}
+@media(min-aspect-ratio:1/1){.cr.site{grid-template-columns:minmax(0,2.3fr) minmax(0,1fr)}.cr.site.vm,.cr.site.vk{grid-template-columns:minmax(0,1fr)}}
+.slide.sitesl{gap:.8vh}.slide.sitesl .h{font-size:1.35rem}.slide.sitesl .say{font-size:.72rem;line-height:1.3}
+.usebar{font-size:.72rem}.infobar{font-size:.68rem}.cr.site .pane pre{font-size:.62rem}.slide.sitesl .ctrls{font-size:.7rem}.slide.sitesl .seg button{font-size:.7rem}
+.pane pre,.pane textarea{font-size:.8rem}
+.cr.one .pane pre{font-size:.9rem}
+.defbox{flex:1;display:flex;flex-direction:column;justify-content:center;gap:3vh}
+.defbig{font-size:1.45rem;font-weight:600;background:var(--panel);border:2px solid var(--line);border-left:.5rem solid var(--accent);border-radius:1rem;padding:.6em 1em}
+.defrow{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5vw}
+.defrow>div{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.5em .8em;font-size:1.05rem;font-weight:700}
+.dk{display:block;font-size:.75rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.defnote{font-size:.95rem;color:var(--muted)}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:.95rem;background:var(--panel);border:2px solid var(--line);border-radius:1rem;overflow:hidden;margin:auto 0}
+.tbl th,.tbl td{padding:.45em .7em;border-bottom:2px solid var(--line);text-align:left;vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl th{background:var(--panel2);color:var(--accent);font-size:1rem}
+.tbl td:first-child{font-weight:800;color:var(--muted);white-space:nowrap}
+.tbl code{color:var(--c-tag);font-weight:700}
+.okb{background:color-mix(in srgb,var(--ok) 25%,var(--panel))!important;border-color:var(--ok)!important}
+.nob{background:color-mix(in srgb,var(--bad) 22%,var(--panel))!important;border-color:var(--bad)!important}
+.qz{flex:1;display:grid;gap:2vh;align-content:center}
+.qc{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.6em 1em;display:flex;flex-direction:column;gap:.6vh}
+.qq{font-size:1.05rem;font-weight:700}
+.qo{display:grid;grid-template-columns:1fr 1fr;gap:.6vh 1vw}
+.qb{text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:.7em;padding:.25em .7em;font-size:.88rem}
+.qb b{color:var(--accent);margin-right:.3em}
+.qa{font-size:.88rem;min-height:1.3em;color:var(--muted)}
+.qz.n1 .qq{font-size:1.25rem}.qz.n1 .qb{font-size:1.05rem;padding:.6em .9em}.qz.n1 .qa{font-size:1rem}
+.ozet{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.5vw;align-items:stretch}
+.oz{background:var(--panel);border:2px solid var(--line);border-top:.5rem solid var(--accent);border-radius:1rem;padding:.7em .9em;display:flex;flex-direction:column;gap:.6em;font-size:.95rem;justify-content:center}
+.oz h4{margin:0;font-size:1.15rem;color:var(--accent)}
+.oz code{color:var(--c-tag);font-weight:800}
+.oz.o2{border-top-color:var(--accent2)}.oz.o3{border-top-color:var(--pink)}
+.sozluk{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vh 1.2vw;align-content:center}
+.sozluk>div{background:var(--panel);border:2px solid var(--line);border-radius:.8rem;padding:.35em .7em;font-size:.82rem;color:var(--muted)}
+.sozluk b{display:block;font-size:.95rem;color:var(--text)}
+.kapanis{flex:1;display:grid;grid-template-columns:1fr 1.3fr;gap:2vw;align-items:center}
+.kc{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.8em 1em;display:flex;flex-direction:column;gap:.6em;font-size:.95rem}
+.kc h4{margin:0;font-size:1.15rem;color:var(--accent)}
+.kc.nx{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
+.kc code{color:var(--c-tag);font-weight:700}
+.slide.app .appbox .c{font-size:.74rem}
+.slide.app .kn{display:flex;flex-wrap:wrap;gap:.4em}
+.slide.app .kn span{background:#ffffff26;border-radius:.5em;padding:.1em .5em}
+.slide.app .appbox .c2 .knw{flex:none}
+.slide.app .appbtn{font-size:.9rem}
+.exr{font-size:.9rem}.exs{font-size:.8rem}
+.list .it{font-size:1.05rem}
+.pane-h,.cp{font-size:.62rem}
+.pane-h .seg button{font-size:.62rem}
+.mockwrap{align-items:center}
+
+.slide.app .appbox .c{font-size:.84rem}.slide.app .appbox h3{font-size:.9rem}
+.defbig code,.defnote code,.defrow code{color:var(--c-tag);font-weight:800}
+.cr .pane pre{font-size:.8rem}
+.duo{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+.duo>.col{min-height:0;gap:.8vh}
+.tri{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:1.4vw}
+.tri .pane pre{font-size:.72rem}
+.adno{font-size:.8rem;font-weight:800;color:var(--muted)}
+.col .pane.code pre{flex:none}
+.pane-h b{color:var(--accent)}
+.cr.gen{grid-template-columns:1.55fr 1fr}
+.hintbox.nb{border-color:var(--line)}
+.hintbox code,.try code{color:var(--c-tag);font-weight:800}
+/* tarayıcı penceresi (ölçekli iframe) */
+.ekr{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--panel2);border:2px solid var(--line);border-radius:1rem;padding:.5vh .5vw .6vh}
+.ekr-bar{flex:none;display:flex;justify-content:space-between;gap:1em;font-size:.65rem;font-weight:800;color:var(--muted);padding:0 .4em .4vh}
+.ekr-bar b{color:var(--accent)}
+.ekr-in{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-start}
+.ekr-box{position:relative;flex:none;background:#fff;border:3px solid #1f2937;border-radius:.5rem;overflow:hidden}
+.ekr-box iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fff}
+.fl1{flex:1;min-height:0}
+.fl1 code.i{align-self:flex-start;font-size:.75rem}
+/* ===== U5 S2 · konuya özel ===== */
+.say code,.defbig code,.defnote code,.hintbox code,.try code,.balloon code,.tbl code,.list code,.card code,.cap code{color:var(--c-tag);font-weight:800}
+.balloon code{color:#7a1040}
+.t-obj{color:var(--c-tag);font-weight:800}.t-sel{color:var(--c-attr);font-weight:800}.t-fld{color:#7b2fd6;font-weight:800}.t-num{color:var(--c-css);font-weight:700}
+.t-kw{color:#0b6bcb;font-weight:800}.t-prop{color:#a35a00;font-weight:700}
+:root[data-theme="dark"] .t-fld{color:#d6b0ff}:root[data-theme="dark"] .t-kw{color:#7cc4ff}:root[data-theme="dark"] .t-prop{color:#ffbf66}
+.adno{font-size:.85rem;font-weight:800;color:var(--muted)}
+/* tip renkleri */
+.ty-number{--ty:#1d6fd8}.ty-string{--ty:#0b8a45}.ty-boolean{--ty:#8b3fd9}.ty-object{--ty:#c26a00}.ty-undefined,.ty-bos,.ty-null{--ty:#6b7390}.ty-hata{--ty:#d63a3f}
+:root[data-theme="dark"] .ty-number{--ty:#6fb0ff}:root[data-theme="dark"] .ty-string{--ty:#55e08f}:root[data-theme="dark"] .ty-boolean{--ty:#c99bff}:root[data-theme="dark"] .ty-object{--ty:#ffb352}:root[data-theme="dark"] .ty-undefined,:root[data-theme="dark"] .ty-bos{--ty:#b5bcda}:root[data-theme="dark"] .ty-hata{--ty:#ff8085}
+.tchip{display:inline-block;font-family:ui-monospace,Consolas,monospace;font-weight:800;border-radius:.4em;padding:0 .45em;color:#fff}
+.tchip.t{background:#0b8a45}.tchip.f{background:#c0362c}
+/* JS kod + canlı sayfa + bellek */
+.jtop{flex:none;display:flex;flex-direction:column}
+.jtop .pane.code pre{font-size:.82rem;flex:none;line-height:1.42}
+.jbot{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.4vw}
+.jpv{flex:1;min-height:0}
+.jside{display:flex;flex-direction:column;gap:1vh;min-height:0;min-width:0}
+.jbtns{display:flex;gap:.8vw;flex-wrap:wrap;align-items:center;flex:none}
+.jbtns .btn{font-size:.9rem;padding:.25em 1em}
+.jside .balloon{font-size:.85rem;margin-top:.3em}
+.jside .try{font-size:.85rem}
+.jst{color:var(--ok);text-transform:none;letter-spacing:0}
+.mem{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--panel2);border:2px solid var(--line);border-radius:1rem;padding:.2em .5em .3em}
+.memh{font-size:.72rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.memb{flex:1;min-height:0;display:flex;flex-wrap:wrap;gap:.35em .4em;align-content:flex-start;padding-top:.15em}
+.memz{font-size:.85rem;color:var(--muted);font-weight:600}
+.memer{font-size:.82rem;color:var(--bad);display:flex;flex-direction:column;gap:.2em}
+.memer code{font-size:.8rem}.memer span{color:var(--text);font-weight:600}
+.mb{display:inline-flex;align-items:center;gap:.4em;background:var(--panel);border:2px solid var(--ty,var(--line));border-left-width:.35em;border-radius:.5em;padding:.05em .45em;transition:box-shadow .3s}
+.mb .mn{font-family:ui-monospace,Consolas,monospace;font-size:.75rem;font-weight:800;color:var(--muted)}
+.mb .mv{font-family:ui-monospace,Consolas,monospace;font-size:.85rem;font-weight:800;color:var(--ty)}
+.mb .mt{font-size:.68rem;font-weight:800;color:#fff;background:var(--ty);border-radius:.35em;padding:0 .35em}
+.mb.chg{box-shadow:0 0 0 .25em #ffd43b;animation:memfl 1s ease-out}
+@keyframes memfl{0%{transform:scale(1.08)}100%{transform:none}}
+.mb.wide{flex-wrap:wrap;width:100%}
+.mb .mo{display:flex;flex-wrap:wrap;gap:0 1em;font-family:ui-monospace,Consolas,monospace;font-size:.75rem;font-weight:700;order:3;width:100%}
+.mb .mo span{color:var(--ty)}.mb .mo i{font-style:normal;color:var(--muted);margin-right:.4em}
+.mem.big .memb{gap:.8em;flex-direction:column;align-items:flex-start}.mem.big .mb{gap:.7em;padding:.25em .8em}.mem.big .mb .mn{font-size:1rem}.mem.big .mb .mv{font-size:1.5rem}.mem.big .mb .mt{font-size:.85rem}.mem.big .mb .mo{font-size:1rem}
+.mem.big .memh{font-size:.8rem}
+/* adım adım izleyici */
+.izl{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2vw}
+.izl .pane.code{flex:none;align-self:start}
+.izl pre{font-size:1.15rem;line-height:1.6}
+.izl mark{background:#ffd43b;color:#14142b;border-radius:.2em}
+.izr{display:flex;flex-direction:column;gap:1.4vh;min-height:0}
+.izr .cap,.ifd .cap{flex:none;font-size:1rem;font-weight:600;background:var(--panel);border:2px solid var(--line);border-left:.4rem solid var(--accent);border-radius:1rem;padding:.5em .9em;min-height:3.4em}
+/* tanım: raf */
+.dgs{flex:1;display:flex;flex-direction:column;justify-content:center;gap:3vh}
+.raf{display:flex;gap:2vw;justify-content:center;align-items:flex-end;flex-wrap:wrap;background:var(--panel2);border:2px solid var(--line);border-radius:1rem;padding:1.4em 1em .6em}
+.kt{display:flex;flex-direction:column;align-items:center;background:#c8955a;border-radius:.5em;width:12em;padding:.3em;box-shadow:0 .3em 0 #8a5d2c}
+.kt .et{background:#fff7d6;color:#3a2a10;font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:.9rem;border-radius:.3em;padding:0 .5em;margin-top:-1em;border:2px solid #8a5d2c}
+.kt .ic{font-family:ui-monospace,Consolas,monospace;font-size:1.5rem;font-weight:800;color:#fff;padding:.3em}
+.rafy{width:100%;text-align:center;font-size:.85rem;font-weight:700;color:var(--muted);border-top:.35em solid #8a5d2c;padding-top:.3em}
+/* dört tip */
+.tip4{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:1.2vw}
+.tip4>div{background:var(--panel);border:2px solid var(--line);border-top:.5em solid var(--ty);border-radius:1rem;padding:.6em .8em;display:flex;flex-direction:column;gap:.8vh;justify-content:center}
+.tip4 b{font-size:1.35rem;color:var(--ty)}.tip4 small{font-size:.85rem;color:var(--muted);font-weight:700}
+.tip4 code{font-size:1.05rem;font-weight:800;background:var(--panel2);border-radius:.4em;padding:.1em .4em}
+.tip4 span{font-size:.95rem;font-weight:700}
+/* nesne */
+.nsn{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:2vw;align-items:center}
+.dag{display:flex;flex-direction:column;gap:.4em}
+.dag code{font-size:.9rem;background:var(--code-bg);border:2px dashed var(--line);border-radius:.5em;padding:.15em .5em}
+.kart1{background:var(--panel);border:3px solid #c26a00;border-radius:1rem;padding:.5em .9em;display:flex;flex-direction:column;gap:.2em;font-family:ui-monospace,Consolas,monospace;font-size:.95rem}
+.kart1 b{font-size:1.1rem;color:#c26a00}.kart1 i{font-style:normal;color:var(--muted);display:inline-block;min-width:8.5em}
+.defbig.sm{font-size:1.1rem}
+.nkr{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:2vw;align-items:center}
+.nk{margin:0;font-size:1.05rem;line-height:1.55;background:var(--code-bg);border:2px solid var(--line);border-radius:1rem;padding:.6em .9em;color:var(--c-text)}
+.nkl{display:flex;flex-direction:column;gap:1.4vh}
+.nkl div{background:var(--panel);border:2px solid var(--line);border-radius:.8rem;padding:.35em .8em;font-size:.95rem}
+.nkl b{display:inline-block;min-width:2.2em;font-family:ui-monospace,Consolas,monospace;font-size:1.2rem;color:var(--pink)}
+/* açılış */
+.acl{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+.acl .col{gap:1.2vh}
+.plan{flex:1;display:flex;flex-direction:column;gap:.5vh;justify-content:center;background:#fff;color:#1c2433;border:2px solid var(--line);border-radius:1rem;padding:.5em .9em}
+.pr{display:flex;gap:.6em;align-items:baseline;font-size:.95rem;border-bottom:1px dashed #c9d3df;padding:.15em 0}
+.pr span{min-width:7.5em;color:#4b5a6b;font-weight:600}.pr b{color:#0b4f6c}
+.pr.kot b{color:#c0362c;text-decoration:underline wavy #c0362c}.pr i{font-style:normal;margin-left:auto}
+.pr.yeni b{background:#c9f5d9;border-radius:.2em}
+.vline{margin:0;font-size:.95rem;background:var(--code-bg);border:2px solid var(--line);border-radius:.7rem;padding:.25em .7em;color:var(--c-text)}
+.acn{font-size:.9rem;font-weight:700;color:var(--bad);min-height:2.6em}
+/* tırnak tuzağı */
+.trn{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+.trn .col{gap:1.4vh;justify-content:center}
+.tsw{display:flex;gap:1vw}
+.tsw button{flex:1;font-family:ui-monospace,Consolas,monospace;font-size:1.4rem;font-weight:800;border:3px solid var(--line);border-radius:.8rem;padding:.3em;background:var(--panel);display:flex;flex-direction:column;align-items:center}
+.tsw button small{font-family:system-ui,sans-serif;font-size:.8rem;color:#fff;border-radius:.3em;padding:0 .4em}
+.tsw button.s{border-color:#0b8a45}.tsw button.s small{background:#0b8a45}
+.tsw button.n{border-color:#1d6fd8}.tsw button.n small{background:#1d6fd8}
+.tcode{margin:0;font-size:1.3rem;line-height:1.55;background:var(--code-bg);border:2px solid var(--line);border-radius:1rem;padding:.5em .9em;color:var(--c-text)}
+.tbx{display:flex;align-items:center;gap:1em;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.4em 1em}
+.tbx small{font-size:.9rem;font-weight:800;color:var(--muted)}
+.tbx .tv{font-family:ui-monospace,Consolas,monospace;font-size:3rem}
+.tt{font-size:.85rem;font-weight:800;color:#fff;background:var(--ty);border-radius:.35em;padding:0 .5em}
+.tstep{display:flex;flex-direction:column;gap:.4em;font-size:1.15rem}
+.tal{font-size:1.1rem;background:#fff;color:#111;border:2px solid #9aa3c0;border-radius:.6em;padding:.25em .8em}
+.tal small{color:#555}
+.tex{font-size:1.1rem;background:color-mix(in srgb,var(--accent) 10%,var(--panel));border-left:.4rem solid var(--accent);border-radius:.7rem;padding:.35em .8em}
+/* tip dedektörü */
+.tpd{flex:1;display:flex;flex-direction:column;gap:2vh;justify-content:center}
+.tpp{display:flex;flex-wrap:wrap;gap:.6em}
+.tpp button{font-family:ui-monospace,Consolas,monospace;font-size:1rem;font-weight:700;background:var(--panel);border:2px solid var(--line);border-radius:.6em;padding:.15em .7em}
+.tpi{font-size:1rem;font-weight:700;display:flex;align-items:center;gap:.6em}
+.tpi input{font-family:ui-monospace,Consolas,monospace;font-size:1.1rem;padding:.15em .6em;border:2px solid var(--line);border-radius:.6em;background:var(--panel);color:var(--text);width:16em}
+.tpo{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.6em 1em;display:flex;flex-direction:column;gap:1vh}
+.tpl{font-size:1.2rem;font-weight:800}
+.tpr{display:flex;align-items:center;gap:1em}
+.tpb{font-size:1.4rem;font-weight:800;color:#fff;background:var(--ty);border-radius:.5em;padding:.05em .7em}
+.tpr code{font-size:1.1rem;color:var(--c-str);font-weight:800}
+.tpx{font-size:1rem;font-weight:600}
+/* adlandırma kuralları */
+.kur{flex:1;display:flex;flex-direction:column;gap:2vh;justify-content:center}
+.kur>div{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.5em 1em;display:flex;flex-wrap:wrap;gap:.4em 1.2em;align-items:center}
+.kur b{width:100%;font-size:1.1rem}
+.kur span{font-size:1rem;font-family:ui-monospace,Consolas,monospace;font-weight:700}
+.kur span.ok{color:var(--ok)}.kur span.no{color:var(--bad)}
+.kur span:not(.ok):not(.no){font-family:inherit;color:var(--muted)}
+/* ad avcısı */
+.adl{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:1.2vh 1.4vw;align-content:center}
+.ad1{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.35em .8em;display:grid;grid-template-columns:1fr auto;gap:.2em .6em;align-items:center}
+.ad1 code{font-size:1.15rem;font-weight:800}
+.ad1 .bt button{font-size:1rem;font-weight:800;width:2.2em;border:2px solid var(--line);border-radius:.5em;background:var(--panel2);margin-left:.3em}
+.ad1 .fb{grid-column:1/-1;font-size:.85rem;font-weight:600}
+.ad1 .fb:empty{display:none}
+/* operatör aileleri */
+.aile{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:1.2vw}
+.aile>div{background:var(--panel);border:2px solid var(--line);border-top:.5em solid var(--accent);border-radius:1rem;padding:.6em .8em;display:flex;flex-direction:column;gap:1vh;justify-content:center}
+.aile .a2{border-top-color:var(--accent2)}.aile .a3{border-top-color:var(--pink)}.aile .a4{border-top-color:var(--ok)}
+.aile b{font-size:1.3rem}.aile code{font-size:1.1rem;font-weight:800;color:var(--c-tag)}
+.aile span{font-size:1rem}.aile i{font-style:normal;font-size:.9rem;font-weight:800;color:var(--muted)}
+/* operatör tabloları */
+.art,.krs{flex:1;min-height:0;display:flex;align-items:center}
+.tbl.op td,.tbl.op th{font-size:1rem;padding:.35em .8em}
+.tbl.op td:first-child{color:var(--text)}
+.tbl.op code{font-size:1.05rem}
+.tbl.op td b{font-family:ui-monospace,Consolas,monospace;font-size:1.1rem;color:var(--accent)}
+.ctrls input[type=range]{width:12em}
+.ctrls b{font-family:ui-monospace,Consolas,monospace;font-size:1.05rem;color:var(--accent)}
+.slide .ctrls{font-size:.95rem}.slide .ctrls .seg button{font-size:.9rem}
+/* mod: odalar */
+.mdw{flex:1;min-height:0;display:grid;grid-template-columns:1.6fr 1fr;gap:2vw}
+.odalar{display:flex;flex-wrap:wrap;gap:.6em;align-content:center;background:var(--panel2);border:2px solid var(--line);border-radius:1rem;padding:.6em}
+.oda{display:flex;flex-wrap:wrap;width:4.6em;gap:.25em;background:var(--panel);border:3px solid #1d6fd8;border-radius:.5em;padding:.3em}
+.oda i{width:1.6em;height:1.6em;border-radius:50%;background:#1d6fd8}
+.oda.yarim{border-color:#e07b00;box-shadow:0 0 0 .25em #e07b0055}.oda.yarim i{background:#e07b00}.oda i.bos{background:transparent;border:2px dashed #e07b00}
+.mdr{display:flex;flex-direction:column;justify-content:center;gap:2vh}
+.mdc{font-size:1.15rem;background:var(--code-bg);border:2px solid var(--line);border-radius:.8rem;padding:.4em .8em}
+.mdc b{color:#e07b00;font-size:1.3rem}
+.mdx{font-size:1.05rem;font-weight:600}
+/* ifade çözümü */
+.ifd{flex:1;display:flex;flex-direction:column;gap:2vh;justify-content:center}
+.ifr{display:grid;grid-template-columns:auto 1fr;gap:.6em 1.2em;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.6em 1em}
+.ifr .src{font-size:1rem}
+.ifx{grid-column:1/-1;font-family:ui-monospace,Consolas,monospace;font-size:1.8rem;font-weight:800;text-align:center}
+.ifx mark{background:#ffd43b;color:#14142b;border-radius:.2em;padding:0 .15em}
+/* atama laboratuvarı */
+.ata{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.2fr;gap:2vw}
+.atb{display:grid;grid-template-columns:1fr 1fr;gap:1vh .8vw;align-content:center}
+.atb .btn{font-size:1.05rem;padding:.3em .5em}.atb .btn code{font-weight:800;color:var(--c-tag)}
+.atb .rs{grid-column:1/-1}
+.atr{display:flex;flex-direction:column;gap:1.4vh;justify-content:center}
+.mb.big1{align-self:flex-start;padding:.2em .8em;gap:.7em}.mb.big1 .mn{font-size:1rem}.mb.big1 .mv{font-size:2.2rem}.mb.big1 .mt{font-size:.85rem}
+.atu{font-size:1.05rem;font-weight:600}
+.ath{margin:0;font-size:.95rem;line-height:1.5;background:var(--code-bg);border:2px solid var(--line);border-radius:1rem;padding:.4em .8em;min-height:9.6em;color:var(--c-text)}
+/* == ve === */
+.es3{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:1.6vh 2vw;align-content:center}
+.es3>div{background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.5em 1em;display:flex;flex-wrap:wrap;align-items:center;gap:.4em 1em}
+.es3 code{font-size:1.4rem;font-weight:800}.es3 .tchip{font-size:1.1rem}
+.es3 small{width:100%;font-size:.95rem;color:var(--muted);font-weight:600}
+.es3 .pl{border-color:var(--accent2);border-style:dashed}
+/* mantıksal lambalar */
+.mnt{flex:1;min-height:0;display:grid;grid-template-columns:1.15fr 1fr;gap:2vw}
+.mnt .col{justify-content:center;gap:1.6vh}
+.sws{display:flex;gap:1vw}
+.sw{flex:1;display:flex;align-items:center;gap:.5em;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.35em .7em;font-size:.95rem}
+.sw span{width:2.4em;height:1.3em;border-radius:1em;background:#c0362c;position:relative;flex:none;transition:background .2s}
+.sw span::after{content:"";position:absolute;top:.15em;left:.15em;width:1em;height:1em;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on span{background:#0b8a45}.sw.on span::after{left:1.25em}
+.sw b{margin-left:auto;font-family:ui-monospace,Consolas,monospace}
+.lmp{display:flex;flex-direction:column;gap:1.2vh}
+.lm{display:flex;align-items:center;gap:.8em;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.35em .8em}
+.lm i{width:1.6em;height:1.6em;border-radius:50%;background:#5c6280;flex:none}
+.lm.on i{background:#ffd43b;box-shadow:0 0 .8em .2em #ffd43b}
+.lm div{flex:1;display:flex;flex-direction:column}.lm code{font-size:1rem;font-weight:800}.lm small{font-size:.85rem;color:var(--muted);font-weight:600}
+.tbl.tt4 td,.tbl.tt4 th{text-align:center;font-family:ui-monospace,Consolas,monospace;font-size:.95rem}
+.tbl.tt4 td:first-child{color:var(--text)}
+.mnt .tbl{margin:0}.tbl.tt4 tr.cur td{background:color-mix(in srgb,#ffd43b 40%,var(--panel))}
+/* karşılaştırma tablosu (cmp) ve diğer */
+.tbl.cmp td{font-size:.95rem}.tbl.cmp td:first-child{white-space:normal}
+.tblw{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2vh}
+.f12{flex:1;min-height:0;display:grid;grid-template-columns:1.2fr 1fr;gap:2vw}
+.dt{background:#202124;color:#e8eaed;border-radius:1rem;overflow:hidden;display:flex;flex-direction:column;font-family:ui-monospace,Consolas,monospace;font-size:.85rem}
+.dt-b{display:flex;gap:1.2em;background:#35363a;padding:.3em .8em;font-family:system-ui,Arial,sans-serif;font-size:.8rem}
+.dt-b .ac{color:#8ab4f8;border-bottom:2px solid #8ab4f8}
+.dt-e{flex:1;display:flex;flex-direction:column;gap:.45em;padding:.7em .9em;justify-content:center}
+.dt-e span{white-space:pre}
+.dt-e .gr{color:#c9ced6}.dt-e .st{color:#a8dab5}
+.f12 .list .it{font-size:.95rem;padding:.8vh 1.2vw}
+.card span{font-size:1.05rem}
+
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<div id="stage"></div>
+<div id="menu" class="drawer"></div>
+<div id="bottom">
+  <button class="sbtn" id="bMenu" title="Slayt listesi (M)">&#9776;</button>
+  <div class="mid">
+    <button class="nbtn" id="prev">&larr; Geri</button>
+    <div id="counter"></div>
+    <button class="nbtn" id="next">İleri &rarr;</button>
+  </div>
+  <button class="sbtn" id="bTheme" title="Tema (T)">&#9680;</button>
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function escA(s){return esc(s).replace(/"/g,'&quot;')}
+const TIMERS=[];
+function clearTimers(){while(TIMERS.length)clearInterval(TIMERS.pop())}
+
+/* ---------- kod renklendirme ---------- */
+function hlCSS(css){
+  return esc(css).replace(/([^{}]+)\{([^{}]*)\}/g,(m,sel,body)=>(sel.match(/^\s*/)[0])+'<span class="t-tag">'+sel.replace(/^\s+/,'').replace(/\s+$/,'')+'</span>'+(sel.match(/\s*$/)[0])+'{'+body.replace(/([a-z-]+)(\s*:\s*)([^;]+)(;?)/g,(x,p,c,v,s)=>'<span class="t-cssp tk" data-k="c:'+p+'">'+p+'</span>'+c+'<span class="t-str">'+v+'</span>'+s)+'}').replace(/(@media)([^{<]*)/g,'<span class="t-tag">$1</span><span class="t-attr">$2</span>');
+}
+function hl2(code){
+  const parts=[];let i=0;
+  const re=/(<!--[\s\S]*?-->)|<(\/?)([a-zA-Z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;let m;
+  while((m=re.exec(code))){
+    parts.push(esc(code.slice(i,m.index)));
+    if(m[1]){parts.push('<span class="t-com">'+esc(m[1])+'</span>');i=re.lastIndex;continue}
+    let a=m[4],self='';
+    if(/\/\s*$/.test(a)){self='/';a=a.replace(/\/\s*$/,'')}
+    const nm=m[3].toLowerCase();
+    const at=a.replace(/([^\s=]+)(?:(=)("[^"]*"|'[^']*'|[^\s]+))?/g,(x,n,e,v)=>'<span class="t-attr tk" data-k="a:'+escA(n)+'">'+esc(n)+'</span>'+(v?'<span class="t-pun">'+esc(e)+'</span><span class="t-str tk" data-k="a:'+escA(n)+'">'+esc(v)+'</span>':''));
+    parts.push('<span class="t-pun">&lt;'+esc(m[2])+'</span><span class="t-tag tk" data-k="t:'+nm+'">'+m[3]+'</span>'+at+'<span class="t-pun">'+self+'&gt;</span>');
+    i=re.lastIndex;
+    if(nm==='style'&&!m[2]){const e=code.indexOf('</style>',i);if(e>-1){parts.push(hlCSS(code.slice(i,e)));i=e;re.lastIndex=e}}
+    if(nm==='script'&&!m[2]&&typeof hlJS==='function'){const e=code.indexOf('</'+'script>',i);if(e>-1){parts.push(hlJS(code.slice(i,e)));i=e;re.lastIndex=e}}
+  }
+  parts.push(esc(code.slice(i)));
+  return parts.join('');
+}
+function copyText(t,btn){
+  const done=()=>{const o=btn.textContent;btn.textContent='Kopyalandı';btn.classList.add('ok');setTimeout(()=>{btn.textContent=o;btn.classList.remove('ok')},1200)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fb);else fb();
+  function fb(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done()}
+}
+
+/* ---------- sonuç penceresi ---------- */
+function pageCss(mode,fs){
+  if(mode==='bare')return '<style>body{font:'+fs+'vw/1.45 system-ui,"Segoe UI",Arial,sans-serif;color:#14183a;background:#fff;margin:.6em}</style>';
+  if(mode==='raw')return '<style>body{font:'+fs+'vw/1.45 system-ui,"Segoe UI",Arial,sans-serif;color:#14183a;background:#fff}img{max-width:100%}</style>';
+  const base=`body{font:${fs}vw/1.4 system-ui,"Segoe UI",Arial,sans-serif;margin:0;color:#14183a;background:#fff;scroll-behavior:smooth}img{max-width:100%}`+
+  `label{display:block;font-weight:700;margin:.35em 0 .1em}input,select,textarea,button{font:inherit;padding:.15em .4em;margin:.1em 0;max-width:100%}input[type=checkbox],input[type=radio]{padding:0;margin:.1em .4em .1em 0}label>input{font-weight:400}`+
+  `button{background:#6d4aff;color:#fff;border:0;border-radius:.4em;padding:.25em .9em;font-weight:700;cursor:pointer}button[type=reset]{background:#6b7390}`+
+  `fieldset{border:1px solid #aab2d6;border-radius:.5em;margin:.4em 0;padding:.2em .7em}legend{font-weight:800;color:#5b36f2;padding:0 .3em}`+
+  `a.dugme,button.dugme{display:inline-block;background:#6d4aff;color:#fff;padding:.25em .9em;border-radius:.5em;border:0;text-decoration:none;font:inherit;font-weight:700}`+
+  `:target{background:#fff3b0!important}.sol{color:#8a90ab;font-weight:400}`;
+  if(mode==='plain')return '<style>'+base+'body{margin:.5em}h2{margin:.15em 0;font-size:1.3em}p{margin:.15em 0}a{color:#5b36f2}</style>';
+  return '<style>'+base+`body{background:#f3f4fb}header,.ust{background:linear-gradient(135deg,#6d4aff,#a14bff);color:#fff;padding:.4em .8em}header h1{margin:0;font-size:1.4em;font-weight:800}header p{margin:0}nav{background:#fff;padding:.3em .8em;border-bottom:1px solid #e2e6f3}nav a{margin-right:.7em}a{color:#6d4aff;font-weight:700}main{display:block;padding:.2em .6em}section,article,details,.kart{background:#fff;border-radius:.5em;padding:.3em .7em;margin:.3em 0;box-shadow:0 1px 5px #0002}h2,h3{margin:.1em 0;font-size:1.15em}p{margin:.1em 0}aside{background:#fff4c9;margin:.3em .6em;padding:.3em .7em;border-radius:.5em}footer{background:#232846;color:#cfd4ef;padding:.4em .8em;font-size:.85em}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:.1em .5em}</style>`;
+}
+const RUN_JS='<script>(function(){'+
+ 'var t;function toast(m){var d=document.getElementById("__t");if(!d){d=document.createElement("div");d.id="__t";d.style.cssText="position:fixed;left:.4em;right:.4em;bottom:.4em;background:#232846;color:#fff;padding:.4em .7em;border-radius:.5em;font:700 12px/1.3 system-ui,Arial;z-index:9;box-shadow:0 2px 8px #0006";document.body.appendChild(d)}d.textContent=m;d.style.display="block";clearTimeout(t);t=setTimeout(function(){d.style.display="none"},3500)}'+
+ 'document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");if(!a)return;var h=a.getAttribute("href");if(h===null){toast("href yok: bu bir bağlantı değil, tıklayınca bir şey olmaz");e.preventDefault();return}if(h.charAt(0)==="#"&&h.length>1)return;e.preventDefault();'+
+ 'var m;if(/^mailto:/.test(h))m="E-posta programı açılırdı: "+h.slice(7);else if(/^tel:/.test(h))m="Telefon araması başlardı: "+h.slice(4);else if(a.hasAttribute("download"))m="Dosya indirilirdi: "+h;else m="Giderdi: "+h+(a.getAttribute("target")==="_blank"?" (YENİ sekmede)":" (aynı sekmede)");toast(m)},true);'+
+ 'document.addEventListener("submit",function(e){e.preventDefault();var f=e.target,d=new FormData(f),s=[];d.forEach(function(v,k){s.push(k+"="+(v&&v.name!==undefined?v.name:v))});var o=document.getElementById("__out");if(!o){o=document.createElement("pre");o.id="__out";o.style.cssText="background:#e8f8ee;color:#064;padding:.4em;border-radius:.4em;font:700 .85em ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:.3em .6em";f.parentNode.insertBefore(o,f.nextSibling)}o.textContent="Sunucuya giden: "+(s.join("&")||"(hiçbir şey: alanlarda name yok ya da hepsi boş)")},true);'+
+ '})()<\/script>';
+function runDoc(code,o){
+  const ol=o.outline?'<style>'+o.outline+'{outline:.2em dashed #f59e0b!important;outline-offset:-.1em;box-shadow:0 0 0 .3em #f59e0b66!important}</style>':'';
+  const sc=o.outline?'<script>try{var e=document.querySelector('+JSON.stringify(o.outline)+');if(e)e.scrollIntoView({block:"center"})}catch(x){}<\/script>':'';
+  return '<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">'+pageCss(o.css||'club',o.fs||3)+ol+'</head><body>'+prepImg(code)+RUN_JS+sc+(o.js?'<script>'+o.js+'<\/script>':'')+'</body></html>'}
+/* "Özellik yok / var" önce-sonra düğmesi */
+function ctl(html){const d=document.createElement('div');d.className='ctrls';d.innerHTML=html;return d}
+function offSeg(host,before,apply){
+  const c=ctl('<div class="seg"><button data-v="0">Özellik yok</button><button data-v="1" class="on">Özellik var</button></div>');
+  host.insertBefore(c,before||null);
+  $$('button',c).forEach(x=>x.onclick=()=>{$$('button',c).forEach(y=>y.classList.remove('on'));x.classList.add('on');apply(x.dataset.v==='1')});
+}
+
+/* ---------- kod/sonuç parçaları ---------- */
+function mkPane(code,o){
+  o=o||{};
+  const p=document.createElement('div');p.className='pane code';
+  p.innerHTML='<div class="pane-h"><span>'+esc(o.name||'Kod')+'</span><span class="chgmsg"></span><button class="cp">Kopyala</button></div>';
+  const pre=document.createElement('pre');p.appendChild(pre);
+  const msg=$('.chgmsg',p);let msgT=null;
+  const ta=document.createElement('textarea');ta.spellcheck=false;ta.style.display='none';p.appendChild(ta);
+  let cur=code,edit=false,onChange=null,first=true;
+  /* o.band: {s:'başlangıç satırı regex', e:'bitiş satırı regex (yoksa tek satır)'} ya da dizi */
+  const bands=()=>{const L=cur.split('\n'),R=[];
+    [].concat(o.band||[]).forEach(b=>{const rs=new RegExp(b.s);const a=L.findIndex(l=>rs.test(l));if(a<0)return;let z=a;
+      if(b.e){const re=new RegExp(b.e);for(let j=a;j<L.length;j++)if(re.test(L[j])){z=j;break}}
+      R.push([a,z])});
+    return R};
+  /* önceki ve yeni kod arasındaki değişen satır aralığı */
+  const diff=(a,b)=>{const A=a.split('\n'),B=b.split('\n');let s=0;while(s<A.length&&s<B.length&&A[s]===B[s])s++;let e=0;while(e<A.length-s&&e<B.length-s&&A[A.length-1-e]===B[B.length-1-e])e++;return {s:s,add:B.length-s-e,rem:A.length-s-e}};
+  const render=(prev)=>{
+    const keep=pre.scrollTop,keepL=pre.scrollLeft;
+    let h=o.lang==='js'?hlJS(cur):(o.lang==='css'&&typeof hlCSS==='function')?hlCSS(cur):hl2(cur);
+    const R=bands();let D=null;
+    if(prev!=null&&prev!==cur){D=diff(prev,cur);if(!D.add&&!D.rem)D=null}
+    const isB=i=>R.some(r=>i>=r[0]&&i<=r[1]),isC=i=>D&&D.add>0&&i>=D.s&&i<D.s+D.add;
+    if(R.length||(D&&D.add>0)){const Ls=h.split('\n');h=Ls.map((l,i)=>{const c=(isB(i)?'reg ':'')+(isC(i)?'chgl':'');return c?'<span class="'+c.trim()+'" style="display:block">'+(l||' ')+'</span>':l+(i<Ls.length-1?'\n':'')}).join('')}
+    pre.innerHTML=h;(o.hl||[]).forEach(k=>$$('.tk[data-k="'+k+'"]',pre).forEach(x=>x.classList.add('hot')));
+    if(first){first=false;const r=$('.reg',pre);if(r)pre.scrollTop=Math.max(0,r.offsetTop-pre.clientHeight/3)}
+    else{pre.scrollTop=keep;pre.scrollLeft=keepL}
+    clearTimeout(msgT);
+    if(D){const t=D.add>0?'+ '+D.add+' satır eklendi (satır '+(D.s+1)+(D.add>1?'-'+(D.s+D.add):'')+', yeşil)':'− '+D.rem+' satır çıkarıldı (satır '+(D.s+1)+' civarı)';msg.textContent=t;msg.classList.toggle('rem',D.add===0);msgT=setTimeout(()=>{msg.textContent=''},7000)}
+    else msg.textContent='';
+  };
+  render();
+  $('.cp',p).onclick=e=>copyText(cur,e.target);
+  if(o.edit){
+    const b=document.createElement('button');b.className='cp';b.textContent='✎ Düzenle';$('.pane-h',p).insertBefore(b,$('.cp',p));
+    b.onclick=()=>{edit=!edit;
+      if(edit){
+        const rem=parseFloat(getComputedStyle(document.documentElement).fontSize)||16;
+        const ph=Math.max(p.getBoundingClientRect().height,13*rem);
+        p.style.minHeight=ph+'px';
+        ta.value=cur;ta.style.display='block';ta.style.flex='1 1 auto';ta.style.minHeight=(ph-2*rem)+'px';
+        const st=pre.scrollTop;pre.style.display='none';ta.scrollTop=st;b.textContent='✓ Bitti'}
+      else{const st=ta.scrollTop;cur=ta.value;ta.style.display='none';p.style.minHeight='';pre.style.display='block';b.textContent='✎ Düzenle';first=false;render();pre.scrollTop=st;onChange&&onChange(cur)}};
+    ta.addEventListener('input',()=>{cur=ta.value;onChange&&onChange(cur)});
+  }
+  return {el:p,set(c,h){const prev=cur;cur=c;if(h)o.hl=h;if(edit){const st=ta.scrollTop;ta.value=c;ta.scrollTop=st}render(prev)},get:()=>cur,onChange(f){onChange=f}};
+}
+function mkRes(code,o){
+  o=o||{};
+  const p=document.createElement('div');p.className='pane';
+  p.innerHTML='<div class="pane-h"><span>Sonuç'+(o.outline?' <small>(turuncu çerçeve = bu parça)</small>':'')+'</span></div>';
+  const fr=document.createElement('iframe');fr.setAttribute('sandbox','allow-scripts');fr.title='Sonuç';p.appendChild(fr);
+  const upd=c=>{fr.srcdoc=runDoc(c,o)};upd(code);
+  return {el:p,set:upd};
+}
+function codeRes(host,code,o){
+  o=o||{};
+  const cr=document.createElement('div');cr.className='cr'+(o.run===false?' one':'');
+  const left=document.createElement('div');left.className='col';
+  const cp=mkPane(code,o);left.appendChild(cp.el);
+  if(o.note){const b=document.createElement('div');b.className='balloon';b.innerHTML=o.note;left.appendChild(b)}
+  cr.appendChild(left);
+  let rs=null;
+  if(o.run!==false){rs=mkRes(code,o);cr.appendChild(rs.el)}
+  host.appendChild(cr);
+  if(o.edit&&rs)cp.onChange(c=>rs.set(c));
+  if(o.off&&rs){let saved=code;offSeg(host,cr,on=>{if(!on){saved=cp.get();const c=saved.replace(new RegExp(o.off,'g'),'');cp.set(c,[]);rs.set(c)}else{cp.set(saved,o.hl);rs.set(saved)}})}
+  return {set(c,h){cp.set(c,h);if(rs)rs.set(c)},cp,rs};
+}
+const IMG_DATA='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d4aff"/><stop offset="1" stop-color="#1b1b3a"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><circle cx="380" cy="70" r="32" fill="#ffd166"/><path d="M0 270 L140 160 L240 220 L340 140 L480 270Z" fill="rgba(255,255,255,.35)"/></svg>');
+function prepImg(c){return c.replace(/(src|poster)="[^"]+\.(jpg|jpeg|png|gif)"/g,'$1="'+IMG_DATA+'"').replace(/url\((['"]?)[^)'"]+\.(jpg|jpeg|png|gif)\1\)/g,'url("'+IMG_DATA+'")')}
+const APPS=[
+{
+ ad:`1. Film Kulübü Kartı`,
+ baslik:`Erguvan Lisesi Film Kulübü · Cuma Sineması`,
+ ozet:`Senaryo: Erguvan Lisesi Film Kulübü her cuma okulun konferans salonunda bir film gösteriyor. Duyuru kartının HTML ve CSS'i hazır, ama her hafta film adı, tür, süre, yaş sınırı ve salon bilgisi değişiyor. Kulüp başkanı bilgileri sayfanın içine tek tek yazmak yerine, kodun başında değişkenlerde toplamak istiyor: gelecek hafta yalnız o satırlar değişecek. Bu haftanın filmi "Sessiz Orman" adlı 96 dakikalık bir belgesel; yaş sınırı 7, Türkçe altyazılı. Gösterim, 1. kattaki Konferans Salonu'nda. Salonun 180 koltuğu var ama sahne kurulduğu için 30 koltuk kaldırıldı. Film adı kartta iki yerde (afişte ve başlıkta) görünmeli.`,
+ haftalar:[`U5 S2: var ile değişken tanımlama`,`U5 S2: sayı, metin, mantıksal tipler`,`U5 S2: nesne ve nokta ile erişim`,`U5 S2: değeri değiştirme`,`U5 S2: adlandırma kuralları`,`U5 S1: getElementById, innerText`,`U4: flex, renk, kenar yuvarlama`],
+ adimlar:[`Sayfanın iskeletini kur: üst bant (kulüp adı, "Cuma Sineması"), solda afiş kutusu, sağda film bilgileri, altta kısa bir not. JavaScript'in yazacağı her yere boş bir yer tutucu ve anlamlı bir <code>id</code> ver.`,`CSS ile koyu sinema temasını ver; afiş kutusu bilgi alanının yanında dursun.`,`Kodun başında filmin bilgilerini değişkenlerde topla. Her bilginin tipine dikkat et: hangisi metin, hangisi sayı, hangisi evet/hayır?`,`Salonun adı, katı ve koltuk sayısını ayrı ayrı değişkenler yerine tek bir nesnede tut.`,`Koltuk sayısının düştüğünü, nesneyi baştan yazmadan tek bir satırla güncelle.`,`Bütün bilgileri sayfadaki yerlerine yazdır. Film adı iki yerde görünmeli ama kodda yalnız bir kez yazılmalı.`],
+ olcut:[`Film adı ve tür tırnak içinde (metin); süre ve yaş sınırı tırnaksız (sayı)`,`Altyazı bilgisi tırnaksız true/false ile tutuluyor`,`Salon bilgileri tek nesnede: en az 3 özellik, özellik: değer, virgülle ayrılmış`,`Salonun bilgileri sayfaya nokta ile (salon.ad gibi) yazılmış`,`Koltuk sayısı nesne yeniden yazılmadan tek satırla 150 yapılmış`,`Film adı sayfada iki yerde, kodda yalnız bir değişkende`,`Bütün değişken adları kurallara uygun ve deve hörgücü yazılmış`],
+ hatalar:[`Sayıyı tırnakla yazmak (<code>var sure = "96";</code>): ekranda aynı görünür ama tipi metindir; ileride toplama yaparken birleştirir.`,`Nesnenin içinde <code>=</code> ya da <code>;</code> kullanmak: <code>{ ad = "Konferans Salonu"; }</code> yanlış; doğrusu <code>{ ad: "Konferans Salonu", … }</code>.`,`<code>innerText = "filmAdi";</code> yazmak: tırnak içindeki ad bir metindir, ekranda değişkenin değeri değil kendi adı görünür.`],
+ ekstra:{metin:`Afiş kutusuna "Sessiz Orman · 96 dk" gibi birleşik bir yazı koy. + ile birleştirmek yerine ters tırnak (\`) ve \${ } ile yaz: şablon metni (template literal).`,link:`https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Template_literals`,ad:`MDN: Template literals`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background: #1b1d2a; color: #f1f1f5; }
+    header { background: #a4161a; padding: 12px 20px; }
+    header h1 { margin: 0; font-size: 26px; }
+    header p { margin: 4px 0 0; color: #ffd6d6; }
+    .afis { display: flex; gap: 24px; padding: 16px 20px; align-items: flex-start; }
+    .poster { width: 170px; height: 230px; flex: none; border-radius: 10px; padding: 12px; box-sizing: border-box;
+      background: linear-gradient(160deg, #2d6a4f, #081c15); display: flex; align-items: flex-end;
+      font-size: 22px; font-weight: bold; }
+    .bilgi h2 { margin: 0 0 8px; font-size: 30px; color: #ffba08; }
+    .bilgi p { margin: 6px 0; font-size: 18px; }
+    .bilgi b { color: #ffba08; }
+    footer { padding: 10px 20px; font-size: 14px; color: #a7a9be; }
+  </style>`,
+ govde:`<header>
+  <h1>Erguvan Lisesi Film Kulübü</h1>
+  <p>Cuma Sineması · Haftanın gösterimi</p>
+</header>
+<div class="afis">
+  <div class="poster" id="poster">—</div>
+  <div class="bilgi">
+    <h2 id="film">—</h2>
+    <p>Tür: <b id="tur">—</b></p>
+    <p>Süre: <b id="sure">—</b> dakika</p>
+    <p>Yaş sınırı: <b id="yas">—</b>+</p>
+    <p>Türkçe altyazı var mı? <b id="altyazi">—</b></p>
+    <p>Salon: <b id="salon">—</b> (<b id="kat">—</b>. kat)</p>
+    <p>Koltuk sayısı: <b id="koltuk">—</b></p>
+  </div>
+</div>
+<footer>Giriş ücretsizdir. Gösterimden sonra kısa bir sohbet yapılacaktır.</footer>
+
+<script>
+var filmAdi = "Sessiz Orman";
+var tur = 'Belgesel';
+var sure = 96;
+var yasSiniri = 7;
+var altyaziVar = true;
+var salon = {
+  ad: "Konferans Salonu",
+  kat: 1,
+  kapasite: 180
+};
+salon.kapasite = 150;   // sahne için 30 koltuk kaldırıldı
+
+document.getElementById("film").innerText = filmAdi;
+document.getElementById("poster").innerText = filmAdi;
+document.getElementById("tur").innerText = tur;
+document.getElementById("sure").innerText = sure;
+document.getElementById("yas").innerText = yasSiniri;
+document.getElementById("altyazi").innerText = altyaziVar;
+document.getElementById("salon").innerText = salon.ad;
+document.getElementById("kat").innerText = salon.kat;
+document.getElementById("koltuk").innerText = salon.kapasite;
+<\/script>`
+},
+{
+ ad:`2. Kermes Satış Tablosu`,
+ baslik:`11-A Bahar Kermesi · Satış Tablosu`,
+ ozet:`Senaryo: 11-A sınıfı bahar kermesinde kurabiye, limonata ve poğaça sattı. Gelirin malzeme masrafı düşüldükten sonra kalan kısmı köy okulunun kütüphanesine bağışlanacak. Sınıf başkanı akşam satış tablosunu hazırlıyor ama her hesabı hesap makinesiyle yapıp sayfaya elle yazmak istemiyor: bir rakam yanlış girilirse bütün tablo bozulur. Satılanlar: 15 ₺'lik kurabiyeden 64 adet, 20 ₺'lik limonatadan 41 bardak, 12 ₺'lik poğaçadan 55 adet. Malzeme masrafı 900 ₺. Sınıf 32 kişi. Kalan kurabiyeler 6'lı paketlere konup ertesi gün satılacak; pakete girmeyen tek kurabiyeler de tabloda görünmeli. Bütün sonuçları bilgisayar hesaplamalı.`,
+ haftalar:[`U5 S2: aritmetik operatörler (* / %)`,`U5 S2: atama operatörleri (+= -=)`,`U5 S2: sayı tipi ve değişkenler`,`U5 S1: getElementById, innerText`,`U3: table, caption, th, td`,`U4: tablo ve kutu biçimlendirme`],
+ adimlar:[`Üst bant (sınıf ve kermes adı, bağışın nereye gideceği), bir satış tablosu (Ürün · Fiyat · Satılan · Gelir) ve altında bir özet kutusu kur. Özet kutusunda toplam gelir, masraf, bağış tutarı, öğrenci başına ortalama ve pakete girmeyen kurabiye sayısı olsun.`,`Fiyatları ve satış adetlerini değişkenlerde tut; tablodaki fiyat ve adet hücreleri de bu değişkenlerden dolsun.`,`Her ürünün gelirini hesaplat.`,`Bir kasa değişkenini sıfırdan başlat; ürün gelirlerini kasaya tek tek ekle. Toplam geliri kaybetmeden masrafı kasadan düş.`,`Öğrenci başına düşen ortalama geliri ve 6'lı paketlere girmeyen kurabiye sayısını hesaplat.`,`Bütün sonuçları sayfadaki yerlerine yazdır. Kodda elle hesaplanmış tek bir sonuç bulunmamalı.`],
+ olcut:[`Fiyat ve adetler tırnaksız sayı değişkenlerinde`,`Ürün gelirleri * ile hesaplanıyor; kodda elle yazılmış gelir yok`,`Kasa 0'dan başlıyor ve gelirler += ile ekleniyor`,`Masraf -= ile düşülüyor; toplam gelir ayrıca görünüyor`,`Ortalama / ile, pakete girmeyen kurabiye % ile hesaplanıyor`,`Tablo caption, th ve td ile kurulmuş`,`Bütün sonuçlar innerText ile sayfaya yazılıyor`],
+ hatalar:[`<code>kasa =+ 960;</code> yazmak: bu "kasaya +960 koy" demektir, eski değer silinir. Eklemek için <code>+=</code> (önce artı, sonra eşittir).`,`<code>%</code> işaretini yüzde sanmak: JavaScript'te bölmeden <b>kalanı</b> verir. <code>64 % 6</code> → 4.`,`Masrafı düştükten sonra toplam geliri kasadan okumaya çalışmak: kasa artık masrafsız değeri tutuyor. Toplamı düşmeden önce ayrı bir değişkene al.`],
+ ekstra:{metin:`Ortalama 76.25 çıkıyor; başka sayılarla 80.13333333 gibi uzun sonuçlar çıkabilir. Sonucu virgülden sonra iki basamakla göster.`,link:`https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/toFixed`,ad:`MDN: Number.prototype.toFixed()`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background: #fff8ec; color: #3b2a14; }
+    header { background: #e76f51; color: white; padding: 12px 20px; }
+    header h1 { margin: 0; font-size: 26px; }
+    header p { margin: 4px 0 0; }
+    main { padding: 12px 20px; display: flex; gap: 20px; align-items: flex-start; }
+    table { border-collapse: collapse; background: white; }
+    caption { font-weight: bold; font-size: 18px; margin-bottom: 6px; text-align: left; }
+    th, td { border: 1px solid #e0c9a6; padding: 6px 14px; text-align: right; }
+    th { background: #f4a261; color: white; }
+    td:first-child { text-align: left; font-weight: bold; }
+    .ozet { background: white; border-left: 6px solid #2a9d8f; border-radius: 8px; padding: 6px 16px; }
+    .ozet p { margin: 6px 0; }
+    .ozet b { color: #2a9d8f; font-size: 20px; }
+  </style>`,
+ govde:`<header>
+  <h1>11-A Bahar Kermesi</h1>
+  <p>Gelir, köy okulu kütüphanesine bağışlanacak</p>
+</header>
+<main>
+  <table>
+    <caption>Satış tablosu</caption>
+    <tr><th>Ürün</th><th>Fiyat (₺)</th><th>Satılan</th><th>Gelir (₺)</th></tr>
+    <tr><td>Kurabiye</td><td id="kFiyat"></td><td id="kAdet"></td><td id="kGelir"></td></tr>
+    <tr><td>Limonata</td><td id="lFiyat"></td><td id="lAdet"></td><td id="lGelir"></td></tr>
+    <tr><td>Poğaça</td><td id="pFiyat"></td><td id="pAdet"></td><td id="pGelir"></td></tr>
+  </table>
+  <section class="ozet">
+    <p>Toplam gelir: <b id="gelir">—</b> ₺</p>
+    <p>Malzeme masrafı: <b id="masraf">—</b> ₺</p>
+    <p>Bağışlanacak tutar: <b id="kasa">—</b> ₺</p>
+    <p>Öğrenci başına ortalama: <b id="ortalama">—</b> ₺</p>
+    <p>Pakete girmeyen kurabiye: <b id="tek">—</b> adet</p>
+  </section>
+</main>
+
+<script>
+var kurabiyeFiyat = 15;
+var kurabiyeAdet = 64;
+var limonataFiyat = 20;
+var limonataAdet = 41;
+var pogacaFiyat = 12;
+var pogacaAdet = 55;
+var masraf = 900;
+var ogrenciSayisi = 32;
+
+var kurabiyeGelir = kurabiyeFiyat * kurabiyeAdet;
+var limonataGelir = limonataFiyat * limonataAdet;
+var pogacaGelir = pogacaFiyat * pogacaAdet;
+
+var kasa = 0;
+kasa += kurabiyeGelir;
+kasa += limonataGelir;
+kasa += pogacaGelir;
+var toplamGelir = kasa;
+kasa -= masraf;
+var ortalama = toplamGelir / ogrenciSayisi;
+var tekKurabiye = kurabiyeAdet % 6;
+
+document.getElementById("kFiyat").innerText = kurabiyeFiyat;
+document.getElementById("kAdet").innerText = kurabiyeAdet;
+document.getElementById("kGelir").innerText = kurabiyeGelir;
+document.getElementById("lFiyat").innerText = limonataFiyat;
+document.getElementById("lAdet").innerText = limonataAdet;
+document.getElementById("lGelir").innerText = limonataGelir;
+document.getElementById("pFiyat").innerText = pogacaFiyat;
+document.getElementById("pAdet").innerText = pogacaAdet;
+document.getElementById("pGelir").innerText = pogacaGelir;
+document.getElementById("gelir").innerText = toplamGelir;
+document.getElementById("masraf").innerText = masraf;
+document.getElementById("kasa").innerText = kasa;
+document.getElementById("ortalama").innerText = ortalama;
+document.getElementById("tek").innerText = tekKurabiye;
+<\/script>`
+},
+{
+ ad:`3. Bilim Kampı Ön Kontrolü`,
+ baslik:`Mavi Gezegen Yaz Bilim Kampı · Başvuru Ön Kontrolü`,
+ ozet:`Senaryo: Mavi Gezegen Yaz Bilim Kampı'na yüzlerce öğrenci başvuruyor. Görevliler her başvuruyu elle kontrol ederken hata yapıyor; bu yüzden başvuru bilgilerini okuyup koşulları otomatik kontrol eden bir sayfa istiyorlar. Koşullar: yaş 14 ile 17 arasında (ikisi dahil), not ortalaması en az 80, 9. ya da 10. sınıf öğrencisi olmak, veli izni ve sağlık raporunun ikisinin de teslim edilmiş olması. Sayfa ayrıca "eksik belgesi var mı?" sorusunu cevaplamalı ve en sonda tek bir cevap vermeli: ön kontrolden geçti mi? İlk başvuran Elif Demir: 16 yaşında, 10. sınıf, ortalaması 84.5, veli izni var ama sağlık raporu henüz gelmedi.`,
+ haftalar:[`U5 S2: nesne ve özelliklere erişim`,`U5 S2: karşılaştırma operatörleri (< > == <= >=)`,`U5 S2: mantıksal operatörler (&& || !)`,`U5 S2: mantıksal veri tipi`,`U5 S1: getElementById, innerText`,`U3: table`],
+ adimlar:[`Üst bant, başvuranın bilgilerinin görüneceği bir kart, beş satırlık bir koşullar tablosu (Koşul · Sonuç) ve en altta büyük yazılı tek bir sonuç satırı kur.`,`Başvuranın bütün bilgilerini tek bir nesnede tut. Hangi bilgi hangi tipte olmalı, düşün.`,`Her koşulu ayrı bir değişkende true/false olarak hesaplat. Yaş aralığı iki karşılaştırmanın birleşimidir.`,`Sınıf koşulu için "biri yeterli", belge koşulu için "ikisi birden" mantığını kullan.`,`Eksik belge sorusunu belge koşulunun tersi olarak hesaplat.`,`Bütün koşulları birleştirerek son cevabı hesaplat ve hepsini sayfaya yazdır.`],
+ olcut:[`Başvuran bilgileri tek nesnede; sayılar tırnaksız, izin bilgileri true/false`,`Nesnenin özelliklerine nokta ile erişiliyor (basvuran.yas)`,`Yaş koşulu >= ve <= ile, && kullanılarak kurulmuş`,`Ortalama koşulu >= ile; sınıf koşulu == ve || ile`,`Belge koşulu &&, eksik belge ! ile hesaplanıyor`,`Son cevap dört koşulun && ile birleşimi`,`Elif Demir için sonuç false çıkıyor; sağlık raporu true yapılınca true oluyor`],
+ hatalar:[`<code>14 &lt;= yas &lt;= 17</code> yazmak: JavaScript önce <code>14 &lt;= yas</code>\'ı hesaplar (true), sonra <code>true &lt;= 17</code>\'yi; yaş 30 olsa bile sonuç true çıkar. İki karşılaştırmayı <code>&amp;&amp;</code> ile bağla.`,`Sınıf kontrolünde <code>basvuran.sinif = 9</code> yazmak: tek <code>=</code> karşılaştırmaz, değeri değiştirir. "Eşit mi?" için <code>==</code>.`,`<code>&amp;&amp;</code> yerine tek <code>&amp;</code> ya da <code>||</code> yerine tek <code>|</code> yazmak: bunlar başka işlemlerdir, sonuç true/false yerine sayı çıkar.`],
+ ekstra:{metin:`Yaşı nesneye elle yazmak yerine sayfadaki bir input kutusundan oku. Dikkat: kutunun value'su metindir; karşılaştırmadan önce sayıya çevir.`,link:`https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/Number`,ad:`MDN: Number()`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background: #eaf4fb; color: #12324a; }
+    header { background: #1d3557; color: white; padding: 12px 20px; }
+    header h1 { margin: 0; font-size: 26px; }
+    header p { margin: 4px 0 0; color: #a8dadc; }
+    main { padding: 12px 20px; display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; }
+    .kart { background: white; border-radius: 10px; padding: 8px 16px; }
+    .kart h2 { margin: 4px 0 8px; font-size: 18px; color: #1d3557; }
+    .kart p { margin: 5px 0; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom: 1px solid #cfe3f0; padding: 6px 8px; text-align: left; }
+    td:last-child { font-weight: bold; font-family: Consolas, monospace; color: #e63946; }
+    .sonuc { grid-column: 1 / -1; background: #fff3cd; border-radius: 10px; padding: 10px 16px; font-size: 22px; margin: 0; }
+  </style>`,
+ govde:`<header>
+  <h1>Mavi Gezegen Yaz Bilim Kampı</h1>
+  <p>Başvuru ön kontrolü · 2027 dönemi</p>
+</header>
+<main>
+  <section class="kart">
+    <h2>Başvuran</h2>
+    <p>Ad Soyad: <b id="ad"></b></p>
+    <p>Yaş: <b id="yas"></b> · Sınıf: <b id="sinif"></b></p>
+    <p>Not ortalaması: <b id="ort"></b></p>
+  </section>
+  <section class="kart">
+    <h2>Koşullar</h2>
+    <table>
+      <tr><th>Koşul</th><th>Sonuç</th></tr>
+      <tr><td>Yaşı 14 ile 17 arasında</td><td id="k1"></td></tr>
+      <tr><td>Ortalaması en az 80</td><td id="k2"></td></tr>
+      <tr><td>9. ya da 10. sınıf</td><td id="k3"></td></tr>
+      <tr><td>Veli izni ve sağlık raporu tamam</td><td id="k4"></td></tr>
+      <tr><td>Eksik belgesi var</td><td id="k5"></td></tr>
+    </table>
+  </section>
+  <p class="sonuc">Ön kontrolden geçti mi? <b id="gecti"></b></p>
+</main>
+
+<script>
+var basvuran = {
+  ad: "Elif Demir",
+  yas: 16,
+  sinif: 10,
+  ortalama: 84.5,
+  veliIzni: true,
+  saglikRaporu: false
+};
+
+var yasUygun = (basvuran.yas >= 14) && (basvuran.yas <= 17);
+var notUygun = basvuran.ortalama >= 80;
+var sinifUygun = (basvuran.sinif == 9) || (basvuran.sinif == 10);
+var belgeTamam = basvuran.veliIzni && basvuran.saglikRaporu;
+var eksikVar = !belgeTamam;
+var gecti = yasUygun && notUygun && sinifUygun && belgeTamam;
+
+document.getElementById("ad").innerText = basvuran.ad;
+document.getElementById("yas").innerText = basvuran.yas;
+document.getElementById("sinif").innerText = basvuran.sinif;
+document.getElementById("ort").innerText = basvuran.ortalama;
+document.getElementById("k1").innerText = yasUygun;
+document.getElementById("k2").innerText = notUygun;
+document.getElementById("k3").innerText = sinifUygun;
+document.getElementById("k4").innerText = belgeTamam;
+document.getElementById("k5").innerText = eksikVar;
+document.getElementById("gecti").innerText = gecti;
+<\/script>`
+},
+{
+ ad:`4. Mini Proje · Gezi Planlayıcısı`,
+ baslik:`11-C Çanakkale Gezisi Planlayıcısı`,
+ ozet:`Senaryo: Sunum boyunca parça parça kurduğumuz gezi planını bitiriyoruz. 11-C sınıfı 34 öğrenci ve 3 öğretmenle Truva Antik Kenti ve Gelibolu'ya iki günlük bir gezi yapacak. Otobüs kişi başı 450 ₺, müze girişi 60 ₺, yemek 250 ₺; Kordon Pansiyon'da gecelik kişi başı 600 ₺ (4 kişilik odalar, kahvaltı dahil). Veliler kişi başı en çok 1500 ₺ ödeyebilir. Otobüs 46 koltuklu. Şu ana kadar 30 öğrenci tam ödeme yaptı; kasadan otobüs firmasına 5000 ₺ kapora verildi. Sayfa; katılım, ücretler, konaklama, kasa ve kontroller olmak üzere beş kart göstermeli. Bütün değerler değişkende olmalı ve bütün sonuçları bilgisayar hesaplamalı: bir öğrenci daha katılınca yalnız tek satır değişmeli.`,
+ haftalar:[`U5 S2: değişken ve dört veri tipi`,`U5 S2: nesne (pansiyon)`,`U5 S2: aritmetik (+ * / %)`,`U5 S2: atama (+= -=)`,`U5 S2: karşılaştırma ve mantıksal operatörler`,`U5 S1: getElementById, innerText`,`U4: grid ile kart düzeni`],
+ adimlar:[`Üst bant ve beş kart kur: Katılım · Ücretler · Konaklama · Kasa · Kontroller. Değerlerin yazılacağı her yere <code>id</code>'li boş bir yer tutucu koy.`,`Sayıları, metinleri (gidilecek yer, buluşma yeri ve saati) ve pansiyon bilgilerini değişkenlerde topla; pansiyon bilgileri bir nesnede olsun.`,`Kişi başı ücreti, sınıfın toplam ücretini ve 4 taksitte aylık tutarı hesaplat.`,`Tam dolu olmayan odada kalacak öğrenci sayısını hesaplat.`,`Kasayı sıfırdan başlat: ödeyenlerin parasını ekle, kaporayı düş. Henüz ödeme yapmayan öğrenci sayısını da göster.`,`Üç kontrolü true/false olarak hesaplat: bütçe yetiyor mu, herkes otobüse sığıyor mu, herkes ödedi mi? Sonra üçünü birleştirip "Gezi hazır mı?" sorusunu cevaplat.`,`Öğrenci sayısını 35 yapıp çalıştır: yalnız tek satır değiştirerek bütün kartların güncellendiğini gör.`],
+ olcut:[`Dört veri tipinin hepsi kullanılmış (sayı, metin, mantıksal, nesne)`,`Pansiyon bilgileri nesnede; ücret ve oda kapasitesi nokta ile okunuyor`,`Kişi başı, toplam ve taksit + * / ile hesaplanıyor`,`Boşta kalan öğrenci % ile hesaplanıyor`,`Kasa 0'dan başlıyor; += ve -= ile güncelleniyor`,`Üç kontrol <= ve == ile, "Gezi hazır mı?" && ile hesaplanıyor`,`Öğrenci sayısı kodda yalnız bir kez yazılı; 35 yapınca her şey güncelleniyor`,`Değişken adları kurallara uygun ve anlamlı`],
+ hatalar:[`Kişi başı ücreti elle hesaplayıp <code>var kisiBasi = 1360;</code> yazmak: otobüs ücreti değişince sonuç eskir. Toplamı her zaman değişkenlerden hesaplat.`,`Koltuk kontrolünde öğretmenleri unutmak ya da <code>ogrenciSayisi + ogretmenSayisi &lt;= 46</code> yerine <code>=&lt;</code> yazmak: doğru yazım <code>&lt;=</code> (önce küçük, sonra eşittir).`,`Pansiyon nesnesinin özelliğini nesne adı olmadan yazmak (<code>geceUcreti</code>): ayrı bir değişken sanılır, "is not defined" hatası verir. Doğrusu <code>pansiyon.geceUcreti</code>.`],
+ ekstra:{metin:`Toplam ücret 46240 olarak görünüyor. Türkçede binlik ayırıcıyla 46.240 yazılır. Sayıyı Türkçe biçimde göster.`,link:`https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/toLocaleString`,ad:`MDN: Number.prototype.toLocaleString()`},
+ css:`  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background: #eef3f7; color: #1c2433; }
+    header { background: linear-gradient(90deg, #0b4f6c, #1b7f8c); color: white; padding: 12px 20px; }
+    header h1 { margin: 0; font-size: 26px; }
+    header p { margin: 4px 0 0; color: #cdeef2; }
+    main { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 12px 20px; }
+    .k { background: white; border-radius: 10px; padding: 8px 14px; box-shadow: 0 1px 4px #0002; }
+    .k h2 { margin: 2px 0 6px; font-size: 18px; color: #0b4f6c; }
+    .k p { margin: 4px 0; }
+    .k b { color: #b4361f; }
+    .kontrol { grid-column: span 2; border-left: 6px solid #f4a261; }
+  </style>`,
+ govde:`<header>
+  <h1>11-C Çanakkale Gezisi</h1>
+  <p id="yer">—</p>
+</header>
+<main>
+  <section class="k">
+    <h2>Katılım</h2>
+    <p>Öğrenci: <b id="ogrenci">—</b></p>
+    <p>Öğretmen: <b id="ogretmen">—</b></p>
+    <p>Buluşma: <b id="bulusma">—</b></p>
+  </section>
+  <section class="k">
+    <h2>Ücretler</h2>
+    <p>Kişi başı: <b id="kisiBasi">—</b> ₺</p>
+    <p>Sınıf toplamı: <b id="toplam">—</b> ₺</p>
+    <p>4 taksitte aylık: <b id="taksit">—</b> ₺</p>
+  </section>
+  <section class="k">
+    <h2>Konaklama</h2>
+    <p><b id="pAd">—</b></p>
+    <p>Kahvaltı dahil: <b id="kahvalti">—</b></p>
+    <p>Tam dolmayan odada: <b id="kalan">—</b> öğrenci</p>
+  </section>
+  <section class="k">
+    <h2>Kasa</h2>
+    <p>Kasadaki para: <b id="kasa">—</b> ₺</p>
+    <p>Ödeme bekleyen: <b id="bekleyen">—</b> öğrenci</p>
+  </section>
+  <section class="k kontrol">
+    <h2>Kontroller</h2>
+    <p>Bütçe yetiyor mu? <b id="butceOk">—</b></p>
+    <p>Herkes otobüse sığıyor mu? <b id="koltukOk">—</b></p>
+    <p>Herkes ödedi mi? <b id="odemeOk">—</b></p>
+    <p>Gezi hazır mı? <b id="hazir">—</b></p>
+  </section>
+</main>
+
+<script>
+var ogrenciSayisi = 34;
+var ogretmenSayisi = 3;
+var gidilecekYer = "Truva Antik Kenti · Gelibolu · 2 gün";
+var bulusma = "Okul bahçesi, 06.30";
+var otobusUcreti = 450;
+var muzeGirisi = 60;
+var yemekUcreti = 250;
+var pansiyon = {
+  ad: "Kordon Pansiyon",
+  odaKapasitesi: 4,
+  geceUcreti: 600,
+  kahvaltiDahil: true
+};
+var butce = 1500;
+var koltuk = 46;
+var odeyenSayisi = 30;
+
+var kisiBasi = otobusUcreti + muzeGirisi + yemekUcreti + pansiyon.geceUcreti;
+var toplamUcret = kisiBasi * ogrenciSayisi;
+var taksit = kisiBasi / 4;
+var kalanOgrenci = ogrenciSayisi % pansiyon.odaKapasitesi;
+
+var kasa = 0;
+kasa += odeyenSayisi * kisiBasi;
+kasa -= 5000;   // otobüs kaporası
+var bekleyen = ogrenciSayisi - odeyenSayisi;
+
+var butceYeter = kisiBasi <= butce;
+var koltukYeter = ogrenciSayisi + ogretmenSayisi <= koltuk;
+var herkesOdedi = odeyenSayisi == ogrenciSayisi;
+var geziHazir = butceYeter && koltukYeter && herkesOdedi;
+
+document.getElementById("yer").innerText = gidilecekYer;
+document.getElementById("ogrenci").innerText = ogrenciSayisi;
+document.getElementById("ogretmen").innerText = ogretmenSayisi;
+document.getElementById("bulusma").innerText = bulusma;
+document.getElementById("kisiBasi").innerText = kisiBasi;
+document.getElementById("toplam").innerText = toplamUcret;
+document.getElementById("taksit").innerText = taksit;
+document.getElementById("pAd").innerText = pansiyon.ad;
+document.getElementById("kahvalti").innerText = pansiyon.kahvaltiDahil;
+document.getElementById("kalan").innerText = kalanOgrenci;
+document.getElementById("kasa").innerText = kasa;
+document.getElementById("bekleyen").innerText = bekleyen;
+document.getElementById("butceOk").innerText = butceYeter;
+document.getElementById("koltukOk").innerText = koltukYeter;
+document.getElementById("odemeOk").innerText = herkesOdedi;
+document.getElementById("hazir").innerText = geziHazir;
+<\/script>`
+}
+];
+
+
+const CKJS=`(function(){var R=[];
+function sz(){parent.postMessage({ck:1,h:Math.max(document.body.scrollHeight,document.documentElement.scrollHeight)},'*')}
+function mark(a,sel){var x=document.querySelectorAll('['+a+']');for(var i=0;i<x.length;i++)x[i].removeAttribute(a);var n=0;if(sel){try{var q=document.querySelectorAll(sel);n=q.length;for(var j=0;j<q.length;j++)q[j].setAttribute(a,'')}catch(e){}}return n}
+addEventListener('message',function(e){var d=e.data||{};if(d.rules)R=d.rules;if('hi' in d)mark('data-hl',d.hi);if('hv' in d){var n=mark('data-hv',d.hv);parent.postMessage({ck:1,n:n,k:d.k},'*')}});
+document.addEventListener('mouseover',function(e){var el=e.target,idx=[];for(var i=0;i<R.length;i++){try{if(el.matches(R[i]))idx.push(i)}catch(x){}}var c=typeof el.className==='string'&&el.className.trim()?'.'+el.className.trim().split(/\\s+/).join('.'):'';parent.postMessage({ck:1,over:idx,el:el.tagName.toLowerCase()+c},'*')});
+document.documentElement.addEventListener('mouseleave',function(){parent.postMessage({ck:1,over:[],el:''},'*')});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(a)e.preventDefault()},true);
+document.addEventListener('submit',function(e){e.preventDefault()},true);
+addEventListener('load',sz);var t=0,iv=setInterval(function(){sz();if(++t>14)clearInterval(iv)},300);
+})();`;
+function ckDoc(style,html){return '<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8">'+style+'<style>[data-hl]{outline:3px dashed #f59e0b!important;outline-offset:-3px}[data-hv]{outline:3px solid #2563eb!important;outline-offset:-3px;background-image:linear-gradient(rgba(37,99,235,.2),rgba(37,99,235,.2))!important}</style></head><body>'+prepImg(html)+'<script>'+CKJS+'<\/script></body></html>'}
+const CKS=[];
+addEventListener('message',e=>{const d=e.data;if(!d||!d.ck)return;const m=CKS.find(x=>x.fr.contentWindow===e.source);if(m)m.onMsg(d)});
+function mkFrame(doc,LW,title,est){
+  const el=document.createElement('div');el.className='pane mock';
+  el.innerHTML='<div class="pane-h"><span>'+title+'</span></div><div class="mockwrap"><div class="mockbox"><iframe sandbox="allow-scripts" title="Sayfa maketi"></iframe></div></div>';
+  const wrap=$('.mockwrap',el),box=$('.mockbox',el),fr=$('iframe',el);let ch=0,got=false;est=est||Math.round(LW*.62);
+  const fit=()=>{const W=wrap.clientWidth,Hh=wrap.clientHeight;if(!W||!Hh)return;const h=ch||est;const sc=Math.min(W/LW,Hh/h,3);box.style.width=LW*sc+'px';box.style.height=h*sc+'px';fr.style.width=LW+'px';fr.style.height=h+'px';fr.style.transform='scale('+sc+')'};
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(wrap);
+  const api={el,fr,fit,send(m){try{fr.contentWindow.postMessage(m,'*')}catch(e){}},onMsg:null,ready:null};
+  api.onMsg=d=>{if(d.h&&d.h!==ch){const first=!got;got=true;ch=d.h;fit();if(first&&api.ready)api.ready()}if(api.extra)api.extra(d)};
+  fr.style.width=LW+'px';fr.style.height=est+'px';fr.style.transform='scale(.25)';box.style.width=LW*.25+'px';box.style.height=est*.25+'px';
+  CKS.push(api);fr.srcdoc=doc;return api;
+}
+
+/* ---------- ağaç yardımcıları ---------- */
+function parseBody(html){const d=new DOMParser().parseFromString('<!DOCTYPE html><html><head></head><body>'+html+'</body></html>','text/html');let n=0;const all=[d.body,...d.body.querySelectorAll('*')];all.forEach(e=>e.setAttribute('data-n',n++));return {doc:d,body:d.body,all}}
+function nodeLab(e){let t='';for(const c of e.childNodes)if(c.nodeType===3)t+=c.nodeValue;t=t.replace(/\s+/g,' ').trim();return t.length>13?t.slice(0,12)+'…':t}
+function treeHTML(root,vis){
+  const rec=e=>{const n=+e.getAttribute('data-n');if(vis&&!vis(n))return '';const kids=[...e.children].map(rec).filter(Boolean);
+    const cl=e.className?'.'+String(e.className).split(' ')[0]:'';
+    return '<li><span class="nd" data-n="'+n+'">'+e.tagName.toLowerCase()+(cl?'<i>'+esc(cl)+'</i>':'')+(nodeLab(e)?'<small>'+esc(nodeLab(e))+'</small>':'')+'</span>'+(kids.length?'<ul>'+kids.join('')+'</ul>':'')+'</li>'};
+  return '<ul>'+rec(root)+'</ul>';
+}
+function miniOf(P){const m=document.createElement('div');m.className='mini';m.innerHTML=P.body.innerHTML;return m}
+function lines(code,on){return code.split('\n').map((l,i)=>'<span class="sl'+(on&&on.includes(i)?' on':'')+'">'+(hl2(l)||' ')+'</span>').join('')}
+
+/* ölçekli tarayıcı penceresi: iframe mantıksal W piksel genişliğinde, kutuya sığdırılır */
+function ekran(host,o){
+  const el=document.createElement('div');el.className='ekr'+(o.cls?' '+o.cls:'');
+  el.innerHTML='<div class="ekr-bar"><span>🔒 '+(o.url||'canakkale-gezisi.okul')+'</span><b class="ekr-w"></b></div><div class="ekr-in"><div class="ekr-box"><iframe sandbox="allow-scripts" title="Önizleme"></iframe></div></div>';
+  host.appendChild(el);
+  const inn=$('.ekr-in',el),box=$('.ekr-box',el),fr=$('iframe',el);
+  let W=o.W||375;
+  const api={el:el,fr:fr,H:o.H||600,sc:1};
+  const fit=()=>{const bw=inn.clientWidth,bh=inn.clientHeight;if(!bw||!bh)return;
+    const ref=o.maxW||W;const sc=Math.min((bw-6)/ref,o.H?(bh-6)/o.H:9,o.maxSc||1.5);
+    const h=o.H||Math.floor((bh-6)/sc);
+    fr.style.width=W+'px';fr.style.height=h+'px';fr.style.transform='scale('+sc+')';
+    box.style.width=Math.floor(W*sc+6)+'px';box.style.height=Math.floor(h*sc+6)+'px';
+    $('.ekr-w',el).textContent=(o.lab?o.lab+' · ':'')+W+(o.H?' × '+o.H:'')+' px';
+    api.H=h;api.sc=sc;if(api.onfit)api.onfit()};
+  api.fit=fit;api.setW=w=>{W=w;fit()};api.setH=h=>{o.H=h;fit()};api.setDoc=d=>{fr.srcdoc=d};api.setLab=l=>{o.lab=l;fit()};
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(inn);
+  fr.srcdoc=o.doc;setTimeout(fit,0);
+  return api;
+}
+/* ---------- U5 S2 · JS kod renklendirme ---------- */
+const JS_SEL=/^(getElementById|getElementsByClassName|getElementsByName|getElementsByTagName|querySelector|querySelectorAll)$/;
+const JS_FLD=/^(style|innerHTML|innerText|value)$/;
+function hlJS(c){
+  return esc(c).replace(/(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|\b(var|let|const|typeof|true|false|undefined|null)\b|\b(document|alert|Number)\b|\.([A-Za-z_$][\w$]*)|\b(\d+(?:\.\d+)?)\b/g,(m,com,str,kw,obj,prop,num)=>{
+    if(com)return '<span class="t-com">'+com+'</span>';
+    if(str)return '<span class="t-str">'+str+'</span>';
+    if(kw)return '<span class="t-kw">'+kw+'</span>';
+    if(obj)return '<span class="t-obj">'+obj+'</span>';
+    if(prop){const c2=JS_SEL.test(prop)?'t-sel':JS_FLD.test(prop)?'t-fld':'t-prop';return '.<span class="'+c2+'">'+prop+'</span>'}
+    if(num)return '<span class="t-num">'+num+'</span>';
+    return m});
+}
+
+/* ---------- U5 S2 · canlı sayfa motoru (iframe içinde çalışan yardımcı) ---------- */
+function RUN_HELPER(){
+ var C=window.__CFG||{},bek=[];
+ function govde(f){if(document.body)f();else bek.push(f)}
+ document.addEventListener('DOMContentLoaded',function(){var b=bek;bek=[];b.forEach(function(f){f()})});
+ window.alert=function(m){govde(function(){var o=document.createElement('div');o.className='__al';o.innerHTML='<div class="__ak"><small>Bu sayfa diyor ki</small><div class="__am"></div><button type="button">Tamam</button></div>';o.querySelector('.__am').textContent=String(m);o.querySelector('button').onclick=function(){o.parentNode.removeChild(o)};document.body.appendChild(o)})};
+ function tr(m){
+  if(/already been declared/.test(m))return 'Bu ad zaten tanımlı: değişken adları benzersiz olmalı.';
+  if(/constant variable/.test(m))return 'const ile tanımlanan değişkenin değeri değiştirilemez.';
+  if(/left-hand side/.test(m))return '= işaretinin solunda bir değişken adı olmalı.';
+  if(/Unexpected token '(var|if|else|for|while|function|return|switch|case|break|new|true|false|null|typeof|let|const|class|do|in)'|reserved word/.test(m))return 'Ayrılmış sözcük (var, if, else …) değişken adı olamaz.';
+  if(/Unexpected (number|identifier)|Invalid or unexpected token|Unexpected string/.test(m))return 'Yazım hatası: ad sayıyla başlıyor, adda boşluk/tire var, ondalıkta virgül kullanılmış ya da tırnak kapanmamış olabilir.';
+  if(/null/.test(m))return 'Eleman bulunamadı (null): id yanlış yazılmış olabilir.';
+  if(/is not defined/.test(m))return 'Tanınmayan bir ad var: değişkeni tanımladın mı? Büyük-küçük harf aynı mı? Metinse tırnak unutulmuş olabilir.';
+  if(/Unexpected|Invalid|missing|Syntax/.test(m))return 'Yazım hatası: tırnak, parantez, virgül ya da iki nokta eksik olabilir.';
+  return ''}
+ function hata(e){var m=String(e&&e.message?e.message:e);try{parent.postMessage({mem:1,err:m,tr:tr(m)},'*')}catch(x){}govde(function(){var b=document.createElement('div');b.className='__er';b.innerHTML='<b>⚠ Konsol:</b> <code></code><div></div>';b.querySelector('code').textContent=m;b.querySelector('div').textContent=tr(m);document.body.appendChild(b)})}
+ window.addEventListener('error',function(ev){hata(ev.error||ev.message)});
+ function fmt(v){var t=typeof v;if(t==='string')return '"'+v+'"';if(t==='number'||t==='boolean')return String(v);if(v===null)return 'null';if(t==='undefined')return 'undefined';if(t==='object')return '{…}';return String(v)}
+ window.__mem=function(L){var out=[];for(var i=0;i<L.length;i++){var n=L[i][0],v=L[i][1],t=v===null?'null':typeof v,o={n:n,t:t,v:fmt(v)};
+   if(t==='object'){o.e=[];for(var k in v)o.e.push([k,typeof v[k],fmt(v[k])])}out.push(o)}
+  try{parent.postMessage({mem:1,v:out},'*')}catch(x){}};
+ function calistir(){if(C.js==null)return;try{(new Function(C.js))()}catch(e){hata(e)}}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',calistir);else calistir();
+}
+const HCSS='.__al{position:fixed;inset:0;background:#0007;display:flex;align-items:flex-start;justify-content:center;padding-top:8%;z-index:99}'+
+ '.__ak{background:#fff;color:#111;border-radius:.5em;padding:.6em 1em;min-width:62%;max-width:90%;box-shadow:0 .4em 1.4em #0009}.__ak small{display:block;color:#555}'+
+ '.__am{margin:.3em 0 .6em;font-weight:700}.__ak button{display:block;margin-left:auto;background:#1a73e8;color:#fff;border:0;border-radius:.4em;padding:.15em 1.1em;font:inherit}'+
+ '.__er{position:fixed;left:0;right:0;bottom:0;background:#fde4e4;color:#8a1010;border-top:.15em solid #d33;padding:.25em .6em;font-size:.85em;line-height:1.3;z-index:98}.__er code{font-family:Consolas,monospace}';
+function jsDoc(body,cfg,css){
+  return '<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><style>'+(css==null?PCSS:css)+HCSS+'</style><script>window.__CFG='+JSON.stringify(cfg||{}).replace(/</g,'\\u003c')+';('+RUN_HELPER.toString()+')();<\/script></head><body>'+body+'</body></html>'}
+/* koddaki değişken adlarını bul, sonuna belleği bildiren satırı ekle */
+function varAdlari(code){const c=code.replace(/\/\/[^\n]*/g,'').replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g,'""');const re=/\b(?:var|let|const)\s+([A-Za-z_$][\w$]*)/g;let m,A=[];while((m=re.exec(c)))if(!A.includes(m[1]))A.push(m[1]);return A}
+function memKod(code){const A=varAdlari(code);return code+'\n;__mem(['+A.map(n=>'["'+n+'",typeof '+n+'==="undefined"?void 0:'+n+']').join(',')+']);'}
+const MEMS=[];
+addEventListener('message',e=>{const d=e.data;if(!d||!d.mem)return;const m=MEMS.find(x=>x.fr.contentWindow===e.source);if(m)m.cb(d)});
+const TIPAD={number:'sayı',string:'metin',boolean:'mantıksal',object:'nesne',undefined:'boş (undefined)',bos:'?'};
+/* bellek kutuları: L = [{n,t,v,e?}] */
+function memHTML(L,hot){
+  if(!L||!L.length)return '<div class="memz">Bellekte değişken yok.</div>';
+  return L.map(o=>'<div class="mb ty-'+o.t+(o.t==='object'?' wide':'')+(hot&&hot===o.n?' chg':'')+'"><span class="mn">'+(o.n?esc(o.n):'&nbsp;')+'</span>'+
+   (o.t==='object'?'<div class="mo">'+o.e.map(x=>'<span class="ty-'+x[1]+'"><i>'+esc(x[0])+'</i>'+esc(x[2])+'</span>').join('')+'</div>':'<span class="mv">'+esc(o.v)+'</span>')+
+   '<span class="mt">'+(TIPAD[o.t]||o.t)+'</span></div>').join('');
+}
+/* adım verisini memHTML biçimine çevir: [ad, değer, tip, (nesne için [[k,t,v]...])] */
+function M(...a){return a.map(x=>({n:x[0],v:x[1],t:x[2],e:x[3]}))}
+
+/* ---------- U5 S2 · koşan örnek: 11-C Çanakkale Gezisi Planlayıcısı ---------- */
+const PCSS=`body{margin:0;font:min(3.1vw,10.5vh)/1.3 system-ui,"Segoe UI",Arial,sans-serif;color:#1c2433;background:#eef3f7}
+header{background:linear-gradient(90deg,#0b4f6c,#1b7f8c);color:#fff;padding:.2em .8em;display:flex;align-items:baseline;gap:.8em;flex-wrap:wrap}
+header h1{margin:0;font-size:1.2em}header p{margin:0;color:#cdeef2;font-size:.95em}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:.4em;padding:.4em .6em}
+.k{background:#fff;border-radius:.45em;padding:.2em .6em;box-shadow:0 1px 3px #0002}
+.k h2{margin:0;font-size:1em;color:#0b4f6c}
+.k p{margin:.05em 0}.k b{color:#b4361f}
+.tam{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:1.2em}.tam h2{grid-column:1/-1}
+input{font:inherit;width:4.5em;padding:0 .3em;border:2px solid #9fb3c4;border-radius:.3em}`;
+const PHEAD='<header><h1>11-C Çanakkale Gezisi</h1><p>Truva Antik Kenti · Gelibolu · 2 gün</p></header>';
+/* kart: başlık + [etiket, id, (son ek)] satırları */
+function KR(h,rows,cls){return '<section class="k'+(cls?' '+cls:'')+'"><h2>'+h+'</h2>'+rows.map(r=>typeof r==='string'?r:'<p>'+r[0]+': <b id="'+r[1]+'">—</b>'+(r[2]||'')+'</p>').join('')+'</section>'}
+function PG(...k){return PHEAD+'<div class="g">'+k.join('')+'</div>'}
+
+/* gerçek site maketi: adım sayar paneli */
+const ADIM_CSS=`body{margin:0;font:min(3vw,10vh)/1.3 system-ui,"Segoe UI",Arial,sans-serif;background:#0f1a2b;color:#e8f0ff}
+.ust{background:#15243b;padding:.3em .8em;display:flex;justify-content:space-between;font-weight:800}.ust span{color:#7dd3fc}
+.hal{display:grid;grid-template-columns:auto 1fr;gap:.8em;align-items:center;padding:.5em .8em}
+.dai{width:4.4em;height:4.4em;border-radius:50%;border:.45em solid #22c55e;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dai b{font-size:1.2em}.dai small{color:#9fb3d1;font-size:.95em}
+.hal p{margin:.12em 0}.hal b{color:#facc15}`;
+const ADIM=`<div class="ust">👟 AdımAdım <span>Bugün</span></div>
+<div class="hal"><div class="dai"><b id="adim">0</b><small>adım</small></div>
+<div><p>Hedef: <b id="hedef">—</b></p><p>Kalan: <b id="kalan">—</b> adım</p><p>Tamamlanan: %<b id="yuzde">—</b></p><p>Hedefe ulaştı mı? <b id="ulasti">—</b></p></div></div>`;
+
+/* ---------- slayt tanımları ---------- */
+const S=[];
+const add=o=>S.push(o);
+const MG='Giriş',MA='A. Değişken',MB='B. Veri tipleri',MC='C. Adlandırma',MD='D. Aritmetik ve atama',ME='E. Karşılaştırma ve mantık',MR='F. Gerçek hayatta',MP='G. Pekiştirme',MK='Kapanış';
+const K=x=>'<code class="i">'+esc(x)+'</code>';
+const PLUS=src=>'<span class="plus">➕ Kitabın ötesinde · '+src+'</span>';
+function js(mod,h,say,o){add(Object.assign({t:'demo',build:'jscr',mod:mod,h:h,say:say},o))}
+
+/* ===== GİRİŞ ===== */
+add({t:'hero',mod:'Web Tabanlı Uygulama Geliştirme · U5 · S2',h:'Veriyi saklamak ve işlemek:<br>değişkenler, veri tipleri, operatörler',say:'Kitap 5.1.2 – 5.1.3 (s. 169–173) · Koşan örnek: 11-C Çanakkale Gezisi Planlayıcısı'});
+add({t:'list',mod:MG,h:'🎯 Bu sunumun sonunda…',items:[
+ ['📦','Bir değeri <b>değişkende</b> saklayıp sayfada kullanacaksın'],
+ ['🧩','<b>Sayı, metin, mantıksal</b> ve <b>nesne</b> tiplerini ayırt edeceksin'],
+ ['🏷️','Kurallara uygun <b>değişken adları</b> seçeceksin'],
+ ['🧮','Dört <b>operatör ailesiyle</b> hesap yaptırıp karşılaştırma yapacaksın']]});
+add({t:'cards',mod:MG,h:'🔗 Ön bilgi: hatırla',n:3,items:[
+ ['🎯','Seçici (S1)','<code>getElementById("toplam")</code> sayfadaki elemanı bulur'],
+ ['✏️','innerText (S1)','<code>.innerText = "…"</code> elemanın yazısını değiştirir'],
+ ['📐','Matematik dersi','<i>x = 5</i> ise <i>x + 3 = 8</i>: harf, bir sayının yerini tutar']]});
+add({t:'demo',mod:MG,h:'❓ Sorun: bir öğrenci daha katılınca plan bozuluyor',say:'11-C\'nin gezi planında 34 sayısı beş yerde yazılı. Defne de katıldı: iki planı da güncelle.',build:'acilis'});
+
+/* ===== A. DEĞİŞKEN ===== */
+add({t:'sec',mod:MA,em:'📦',h:'Değişken: adı olan bir kutu',say:'Değeri bir kez yaz, kodun her yerinde adıyla kullan.'});
+add({t:'html',mod:MA,h:'Değişken nedir?',html:`<div class="dgs">
+<div class="defbig"><b>Değişken</b> (variable, "veriybıl"): kod çalışırken bir veriyi bellekte (RAM) saklayan, <b>adı olan</b> veri tutucu.</div>
+<div class="raf"><div class="kt"><span class="et">ogrenciSayisi</span><span class="ic">34</span></div><div class="kt"><span class="et">gidilecekYer</span><span class="ic">"Truva"</span></div><div class="kt"><span class="et">butce</span><span class="ic">1500</span></div><div class="rafy">RAM: sayfa açıkken dolu, kapanınca boşalır</div></div>
+<div class="defnote">🏷️ Etiket = değişkenin <b>adı</b> · 📦 İçindeki = <b>değeri</b> · Değer değişebilir, etiket aynı kalır.</div></div>`});
+add({t:'demo',mod:MA,build:'izle',h:'Bir değişkeni tanımlamak: parça parça',say:'İleri\'ye bas: satır yazıldıkça bellekte kutu nasıl oluşuyor?',steps:[
+ {code:['var'],l:0,mem:M(['','','bos']),cap:'<code>var</code>: "bir değişken oluştur". Kitap: değişkenler <b>var</b> anahtar kelimesiyle tanımlanır.'},
+ {code:['var ogrenciSayisi'],l:0,mem:M(['ogrenciSayisi','undefined','undefined']),hot:'ogrenciSayisi',cap:'<b>Ad</b>: kutunun etiketi. İçine henüz bir şey konmadı: <code>undefined</code> (tanımsız).'},
+ {code:['var ogrenciSayisi = 34'],l:0,mem:M(['ogrenciSayisi','34','number']),hot:'ogrenciSayisi',cap:'<code>=</code> <b>atama</b>: sağdaki değeri kutuya koy. Matematikteki "eşittir" değildir.'},
+ {code:['var ogrenciSayisi = 34;'],l:0,mem:M(['ogrenciSayisi','34','number']),cap:'<code>;</code> komut bitti. Tipi biz yazmadık: JavaScript <b>34</b>\'e bakıp "sayı" dedi.'}]});
+js(MA,'Değişkeni sayfada kullanmak','Değişkenin adı yazılan her yere, kutudaki değer gelir. Çalıştır, sonra belleğe bak.',
+ {page:PG(KR('Katılım',[['Öğrenci','ogrenci'],['Öğretmen','ogretmen']],'tam')),js:`var ogrenciSayisi = 34;
+var ogretmenSayisi = 3;
+document.getElementById("ogrenci").innerText = ogrenciSayisi;
+document.getElementById("ogretmen").innerText = ogretmenSayisi;`,note:'Değişken adı <b>tırnaksız</b> yazılır.',try:'4. satırda <code>ogretmenSayisi</code>\'nı tırnak içine al: sayfada ne yazdı?'});
+add({t:'demo',mod:MA,build:'izle',h:'Değer değişir, eski değer silinir',say:'Değiştirirken <code>var</code> yeniden yazılmaz. Adım adım izle.',code:['var ogrenciSayisi = 34;','ogrenciSayisi = 35;   // Defne katıldı','ogrenciSayisi = 36;   // Eren katıldı'],steps:[
+ {l:-1,mem:[],cap:'Kod henüz çalışmadı: bellek boş.'},
+ {l:0,mem:M(['ogrenciSayisi','34','number']),hot:'ogrenciSayisi',cap:'1. satır: kutu oluştu, içine <b>34</b> kondu.'},
+ {l:1,mem:M(['ogrenciSayisi','35','number']),hot:'ogrenciSayisi',cap:'2. satır: aynı kutuya <b>35</b> kondu; 34 silindi. Kutu bir anda tek değer tutar.'},
+ {l:2,mem:M(['ogrenciSayisi','36','number']),hot:'ogrenciSayisi',cap:'3. satır: şimdi <b>36</b>. Değişkenin adı buradan gelir: değeri <b>değişebilir</b>.'},
+ {l:-1,mem:[],cap:'Sekme kapandı: değişkenler RAM\'den silindi. Sayfa yeniden açılınca kod baştan çalışır.'}]});
+js(MA,'Açılıştaki sorunun çözümü: tek satır değişir','Öğrenci sayısı üç yerde görünüyor ama kodda yalnız bir kez yazılı.',
+ {page:PG(KR('Katılım',[['Öğrenci','ogrenci']]),KR('Otobüs',[['Öğrenci koltuğu','koltuk']]),KR('Pansiyon',[['Öğrenci yatağı','yatak']],'tam')),js:`var ogrenciSayisi = 34;
+document.getElementById("ogrenci").innerText = ogrenciSayisi;
+document.getElementById("koltuk").innerText = ogrenciSayisi;
+document.getElementById("yatak").innerText = ogrenciSayisi;`,try:'Araya <code>ogrenciSayisi = 35;</code> satırını ekle (2. satır olarak) ve çalıştır: üç yer de değişti mi?'});
+add({t:'html',mod:MA,h:'Eskiden <code>var</code>, bugün <code>let</code> ve <code>const</code>',html:`<div class="tblw"><table class="tbl"><tr><th>Yazım</th><th>Ne zaman?</th><th>Örnek</th></tr>
+<tr><td><code>var</code></td><td>Kitabın ve bu sunumun kullandığı eski yazım; hâlâ çalışır</td><td><code>var butce = 1500;</code></td></tr>
+<tr><td><code>let</code></td><td>Değeri sonradan <b>değişecek</b> değişken</td><td><code>let kasa = 0;</code></td></tr>
+<tr><td><code>const</code></td><td>Değeri <b>hiç değişmeyecek</b> değişken (sabit)</td><td><code>const okul = "11-C";</code></td></tr></table>
+<div class="defnote">${PLUS('MDN · let, const')} Bugün yazılan kodda <code>var</code> yerine bunlar kullanılır. Derste kitaba uyup <code>var</code> yazıyoruz.</div></div>`});
+
+/* ===== B. VERİ TİPLERİ ===== */
+add({t:'sec',mod:MB,em:'🧩',h:'Veri tipleri: kutunun içinde ne var?',say:'Sayı mı, yazı mı, evet/hayır mı, yoksa bir bilgi paketi mi?'});
+add({t:'html',mod:MB,h:'Dört veri tipi: gezi planından örnekler',html:`<div class="tip4">
+<div class="ty-number"><b>Sayı</b><small>number</small><code>34</code><code>318.5</code><span>Tırnaksız</span></div>
+<div class="ty-string"><b>Metin</b><small>string, "sitring"</small><code>"Truva"</code><code>'Selim Bey'</code><span>Tırnak içinde</span></div>
+<div class="ty-boolean"><b>Mantıksal</b><small>boolean, "buliın"</small><code>true</code><code>false</code><span>Yalnız iki değer</span></div>
+<div class="ty-object"><b>Nesne</b><small>object</small><code>{ ad: "Kordon", oda: 4 }</code><span>Bilgi paketi</span></div></div>
+<div class="defnote">Kitap: Tip ayrıca yazılmaz; JavaScript <b>değere bakarak</b> tipi kendisi belirler.</div>`});
+js(MB,'Sayı (number): tam ya da ondalık','Sayılar tırnaksız yazılır. Ondalık ayırıcı virgül değil <b>nokta</b>dır.',
+ {page:PG(KR('Yol ve ücret',[['Otobüs ücreti','otobus',' ₺'],['Müze girişi','muze',' ₺'],['Toplam','toplam',' ₺'],['Yol','km',' km']],'tam')),js:`var otobusUcreti = 450;
+var muzeGirisi = 60;
+var yolKm = 318.5;
+var toplam = otobusUcreti + muzeGirisi;
+document.getElementById("otobus").innerText = otobusUcreti;
+document.getElementById("muze").innerText = muzeGirisi;
+document.getElementById("toplam").innerText = toplam;
+document.getElementById("km").innerText = yolKm;`,note:'Kitapta "float" ayrı yazılmış; JS\'te ikisi de <b>number</b>.',try:'3. satırda <code>318.5</code> yerine <code>318,5</code> yaz ve çalıştır.'});
+js(MB,'Metin (string): tırnak içinde yazılır','Çift (") ya da tek (\') tırnak kullanılabilir; hangisiyle açtıysan onunla kapat.',
+ {page:PG(KR('Program',[['Yer','yer'],['Rehber','rehber'],['Buluşma','bulusma']],'tam')),js:`var gidilecekYer = "Truva Antik Kenti";
+var rehber = 'Selim Bey';
+var bulusma = "Okul bahçesi, 06.30";
+document.getElementById("yer").innerText = gidilecekYer;
+document.getElementById("rehber").innerText = rehber;
+document.getElementById("bulusma").innerText = bulusma;`,try:'1. satırdaki tırnakları sil: hata ne diyor?'});
+add({t:'demo',mod:MB,build:'tirnak',h:'Tırnaklı sayı tuzağı (kitap, 1. Uygulama)',say:'Kitap: Tırnak içindeki değer sayı da olsa <b>metindir</b>. Değerlere tıklayıp tırnağı aç/kapat.'});
+js(MB,'Metin ve sayı yan yana: + soldan sağa çalışır','Metne değen sayı da metne dönüşür. Parantez, önce sayıları topla demektir.',
+ {page:PG(KR('Aynı iki sayı, iki sonuç',[['Parantezsiz','a'],['Parantezli','b']],'tam')),js:`var muzeGirisi = 60;
+var otobusUcreti = 450;
+document.getElementById("a").innerText = "Toplam: " + muzeGirisi + otobusUcreti;
+document.getElementById("b").innerText = "Toplam: " + (muzeGirisi + otobusUcreti);`,note:'"Toplam: " + 60 → "Toplam: 60", sonra + 450 → "Toplam: 60450"',try:'3. satırı <code>muzeGirisi + otobusUcreti + " ₺"</code> yap: ne çıktı, neden?'});
+js(MB,PLUS('MDN · Number()')+' Form kutusundan gelen değer metindir','<code>value</code> her zaman metin verir. <code>Number()</code> metni sayıya çevirir.',
+ {page:PG(KR('Ek ücret',['<p>Kutuya yaz: <input id="ekUcret" value="150"> ₺</p>',['Number() olmadan','yanlis'],['Number() ile','dogru']],'tam')),js:`var otobusUcreti = 450;
+var ekUcret = document.getElementById("ekUcret").value;
+document.getElementById("yanlis").innerText = otobusUcreti + ekUcret;
+document.getElementById("dogru").innerText = otobusUcreti + Number(ekUcret);`,try:'Kutuya 200 yaz ve yeniden çalıştır. Bellekte <code>ekUcret</code>\'in tipine bak.'});
+add({t:'demo',mod:MB,build:'tip',h:PLUS('MDN · typeof')+' Tip dedektörü: bu değer hangi tip?',say:'<code>typeof</code> bir değerin tipini söyler. Hazır değerlere tıkla ya da kutuya kendin yaz.'});
+js(MB,'Mantıksal (boolean): yalnız true ya da false','Evet/hayır sorusunun cevabını tutar. <code>true</code> doğru, <code>false</code> yanlış demektir; tırnaksız yazılır.',
+ {page:PG(KR('Durum',[['Kahvaltı dahil mi?','kahvalti'],['İzin formu geldi mi?','izin']],'tam')),js:`var kahvaltiDahil = true;
+var izinFormuGeldi = false;
+document.getElementById("kahvalti").innerText = kahvaltiDahil;
+document.getElementById("izin").innerText = izinFormuGeldi;`,note:'<code>"true"</code> tırnaklıysa artık metindir.',try:'1. satırda <code>true</code>\'yu tırnak içine al; bellekte tipi ne oldu?'});
+add({t:'html',mod:MB,h:'Nesne (object): neden gerekli?',html:`<div class="nsn">
+<div class="col"><span class="lbl bad">✗ Beş ayrı değişken</span><div class="dag"><code>var pansiyonAdi = "Kordon";</code><code>var pansiyonSehir = "Çanakkale";</code><code>var pansiyonOda = 4;</code><code>var pansiyonUcret = 600;</code><code>var pansiyonKahvalti = true;</code></div></div>
+<div class="col"><span class="lbl good">✓ Tek nesne: bilgi kartı</span><div class="kart1"><b>🏨 pansiyon</b><span><i>ad</i> "Kordon Pansiyon"</span><span><i>sehir</i> "Çanakkale"</span><span><i>odaKapasitesi</i> 4</span><span><i>geceUcreti</i> 600</span><span><i>kahvaltiDahil</i> true</span></div></div></div>
+<div class="defbig sm"><b>Nesne</b>: birçok "özellik : değer" ikilisini tek ad altında toplayan veri tipi. Kitap: <b>veri koleksiyonu</b>.</div>`});
+js(MB,'Nesne tanımlamak ve özelliğine ulaşmak','Özelliğe ulaşmak için nesnenin adından sonra <b>nokta</b> ve özellik adı yazılır: <code>pansiyon.ad</code>',
+ {page:PG(KR('Konaklama',[['Pansiyon','pAd'],['Şehir','pSehir'],['Gecelik','pUcret',' ₺']],'tam')),js:`var pansiyon = {
+  ad: "Kordon Pansiyon",
+  sehir: "Çanakkale",
+  odaKapasitesi: 4,
+  geceUcreti: 600,
+  kahvaltiDahil: true
+};
+document.getElementById("pAd").innerText = pansiyon.ad;
+document.getElementById("pUcret").innerText = pansiyon.geceUcreti;`,try:'<code>pSehir</code> elemanına <code>pansiyon.sehir</code>\'i yazdır.'});
+add({t:'html',mod:MB,h:'Nesne yazım kuralları',html:`<div class="nkr">
+<pre class="nk">${hlJS(`var pansiyon = {
+  ad: "Kordon Pansiyon",
+  odaKapasitesi: 4,
+  geceUcreti: 600
+};
+pansiyon.geceUcreti = 650;`)}</pre>
+<div class="nkl"><div><b>{ }</b> Bütün ikililer süslü parantez içinde</div><div><b>ad:</b> Özellik adı + iki nokta (<code>=</code> değil)</div><div><b>,</b> Her ikilinin arasına virgül</div><div><b>.</b> Okuma da değiştirme de noktayla: <code>pansiyon.geceUcreti = 650;</code></div></div></div>`});
+add({t:'app',mod:MB,n:1,app:0,h:'🛠️ Uygulama 1 · Film Kulübü Gösterim Kartı',goal:'Okul film kulübünün "Cuma Sineması" kartı: bütün bilgiler değişkenlerde, salon bilgileri tek bir nesnede tutulacak.',time:'25–30 dakika',
+ know:[['var','tanımlama'],['"metin"','tırnak'],['96','sayı'],['true','mantıksal'],['salon.ad','nesne'],['innerText','S1']]});
+
+/* ===== C. ADLANDIRMA ===== */
+add({t:'html',mod:MC,h:'Değişken adı kuralları (1/2): hangi karakterler?',html:`<div class="kur">
+<div><b>1. Harf, alt çizgi (_) ya da dolar ($) ile başlar</b><span class="ok">✓ butce · _toplam · $fiyat</span></div>
+<div><b>2. Sayı ile başlayamaz</b><span class="ok">✓ gun2</span><span class="no">✗ 2gun</span></div>
+<div><b>3. _ ve $ dışında özel karakter, boşluk olmaz</b><span class="ok">✓ geceUcreti</span><span class="no">✗ gece-ucreti · gece ucreti · oda%</span></div></div>`});
+add({t:'html',mod:MC,h:'Değişken adı kuralları (2/2): ad ve anlam',html:`<div class="kur">
+<div><b>4. Her ad benzersiz olmalı</b><span>Aynı adla ikinci kez tanımlarsan ilk değer kaybolur.</span></div>
+<div><b>5. Büyük-küçük harfe duyarlıdır</b><span class="ok">Sayi ile sayi <u>iki ayrı</u> değişkendir</span></div>
+<div><b>6. JavaScript\'in kendi sözcükleri ad olamaz</b><span class="no">✗ var · if · else · true</span></div></div>
+<div class="hintbox nb">💡 İyi ad <b>anlatır</b>: <code>x</code> değil <code>ogrenciSayisi</code>. S1\'deki deve hörgücü (camelCase) yazımı burada da kullanıyoruz.</div>`});
+add({t:'demo',mod:MC,build:'adlar',h:'🕵️ Ad avcısı: geçerli mi, geçersiz mi?',say:'Her ad için ✓ ya da ✗ seç; cevap ve hangi kural olduğu açılır.'});
+
+/* ===== D. ARİTMETİK VE ATAMA ===== */
+add({t:'sec',mod:MD,em:'🧮',h:'Operatörler: değerlerle işlem yapmak',say:'Kitap: Operatörler; aritmetik, atama, karşılaştırma ve mantıksal işlemler için kullanılan özel karakterlerdir.'});
+add({t:'html',mod:MD,h:'Dört operatör ailesi',html:`<div class="aile">
+<div class="a1"><b>Aritmetik</b><code>+ - * / % ++ --</code><span>Hesap yapar</span><i>Sonuç: sayı</i></div>
+<div class="a2"><b>Atama</b><code>= += -= *= /= **=</code><span>Kutuya değer koyar</span><i>Sonuç: değişken değişir</i></div>
+<div class="a3"><b>Karşılaştırma</b><code>&lt; &gt; == &lt;= &gt;= !=</code><span>İki değeri kıyaslar</span><i>Sonuç: true / false</i></div>
+<div class="a4"><b>Mantıksal</b><code>&amp;&amp; || !</code><span>Şartları birleştirir</span><i>Sonuç: true / false</i></div></div>
+<div class="defnote">Operatör (operator, "operatör"): işlem yaptıran özel karakter. Önce ilk iki aile.</div>`});
+add({t:'demo',mod:MD,build:'arit',h:'Aritmetik operatörler (Tablo 5.2)',say:'Kaydırıcılarla <b>a</b> ve <b>b</b>\'yi değiştir; beş işlemin sonucu canlı hesaplanır.'});
+js(MD,'Gezi hesabını bilgisayar yapsın','Elle hesap yok: kişi başı ücret ve sınıf toplamı değişkenlerden hesaplanıyor.',
+ {page:PG(KR('Ücretler',[['Kişi başı','kisiBasi',' ₺'],['Sınıf toplamı','toplam',' ₺'],['4 taksitte aylık','taksit',' ₺']],'tam')),js:`var ogrenciSayisi = 34;
+var otobusUcreti = 450;
+var digerUcretler = 910;   // müze 60 + yemek 250 + pansiyon 600
+var kisiBasi = otobusUcreti + digerUcretler;
+var toplamUcret = kisiBasi * ogrenciSayisi;
+var taksit = kisiBasi / 4;
+document.getElementById("kisiBasi").innerText = kisiBasi;
+document.getElementById("toplam").innerText = toplamUcret;
+document.getElementById("taksit").innerText = taksit;`,try:'Otobüs 500 olsun: yalnız 2. satırı değiştir.'});
+add({t:'demo',mod:MD,build:'mod',h:'Mod alma (%): bölmeden kalan',say:'34 öğrenci 4 kişilik odalara yerleşiyor. Kaç öğrenci tam dolmayan odada kalır? Öğrenci sayısını ve oda boyunu değiştir.'});
+add({t:'demo',mod:MD,build:'ifade',h:PLUS('MDN · işlem önceliği')+' Hangi işlem önce yapılır?',say:'Otobüs (450) ve uçak (600) ücretinin ortalaması isteniyor. İki satırı adım adım çöz.',
+ rows:[{lbl:'Parantezsiz',cls:'bad',steps:['450 + <mark>600 / 2</mark>','<mark>450 + 300</mark>','750 ✗']},{lbl:'Parantezli',cls:'good',steps:['<mark>(450 + 600)</mark> / 2','<mark>1050 / 2</mark>','525 ✓']}],
+ caps:['Matematikteki gibi: <b>* / %</b> önce, <b>+ -</b> sonra yapılır.','Parantez varsa önce parantezin içi hesaplanır.','Sonuç: ortalama için parantez şart. Emin değilsen parantez kullan.']});
+add({t:'demo',mod:MD,build:'izle',h:'Artırma (++) ve azaltma (--)',say:'Bir değişkeni 1 artırmanın ve azaltmanın kısa yolu. Adım adım izle.',code:['var katilan = 34;','katilan++;   // Defne katıldı','katilan++;   // Eren katıldı','katilan--;   // Mert vazgeçti'],steps:[
+ {l:0,mem:M(['katilan','34','number']),hot:'katilan',cap:'Başlangıç: 34.'},
+ {l:1,mem:M(['katilan','35','number']),hot:'katilan',cap:'<code>katilan++</code> → 1 artır. Uzun yazımı: <code>katilan = katilan + 1</code>'},
+ {l:2,mem:M(['katilan','36','number']),hot:'katilan',cap:'Yine 1 artı: 36.'},
+ {l:3,mem:M(['katilan','35','number']),hot:'katilan',cap:'<code>katilan--</code> → 1 azalt. Uzun yazımı: <code>katilan = katilan - 1</code>'}]});
+add({t:'demo',mod:MD,build:'izle',h:'Atama (=): önce sağ taraf, sonra kutu',say:'<code>kasa = kasa + 1360</code> matematikte imkânsız; JavaScript\'te ise çok sık. Neden?',code:['var kasa = 0;','kasa = kasa + 1360;   // Ece ödedi'],steps:[
+ {l:0,mem:M(['kasa','0','number']),hot:'kasa',cap:'Kasa boş: 0.'},
+ {l:1,hl:'kasa + 1360',mem:M(['kasa','0','number']),cap:'① Önce <b>sağ taraf</b> hesaplanır: kutudaki değer okunur → <code>0 + 1360</code> = <b>1360</b>'},
+ {l:1,hl:'kasa =',mem:M(['kasa','1360','number']),hot:'kasa',cap:'② Sonuç <b>soldaki kutuya</b> yazılır. <code>=</code> "eşittir" değil, "<b>içine koy</b>" demektir.'}]});
+add({t:'demo',mod:MD,build:'ata',h:'Atama operatörleri (Tablo 5.3)',say:'A = 10 ile başla. Düğmelere bas; her birinin uzun yazımı ve A\'nın yeni değeri görünür.'});
+js(MD,'Gezi kasası: += ve -= ile','Kasa 0\'dan başlar; her ödemede artar, her harcamada azalır.',
+ {page:PG(KR('Kasa',[['Kasadaki para','kasa',' ₺']],'tam')),js:`var kasa = 0;
+kasa += 1360;   // Ece ödedi
+kasa += 1360;   // Can ödedi
+kasa += 340;    // Zeynep: ilk taksit
+kasa -= 500;    // rehber kaporası verildi
+document.getElementById("kasa").innerText = kasa;`,try:'Selin de tam ödeme yaptı: bir satır ekle. Sonra <code>kasa *= 2;</code> deneyip geri al.'});
+add({t:'app',mod:MD,n:2,app:1,h:'🛠️ Uygulama 2 · Bahar Kermesi Satış Tablosu',goal:'Sınıfın kermes standı: ürün gelirleri, toplam, masraf sonrası bağış tutarı, ortalama ve paketlenemeyen kurabiyeler hesaplanacak.',time:'30–35 dakika',
+ know:[['*','gelir'],['+=  -=','kasa'],['/','ortalama'],['%','kalan'],['table','U3']]});
+
+/* ===== E. KARŞILAŞTIRMA VE MANTIK ===== */
+add({t:'sec',mod:ME,em:'⚖️',h:'Karşılaştırma ve mantık: cevap true ya da false',say:'Bütçe yetiyor mu? Öğrenci gezisine katılabilir mi? Bu sorular true/false ile cevaplanır.'});
+add({t:'demo',mod:ME,build:'kars',h:'Karşılaştırma operatörleri (Tablo 5.4)',say:'A ve B\'yi değiştir. Altı sorunun cevabı canlı: <span class="tchip t">true</span> ya da <span class="tchip f">false</span>.'});
+js(ME,'Bütçe yetiyor mu? Otobüs yetiyor mu?','Karşılaştırmanın sonucu da bir değişkene konabilir ya da doğrudan yazdırılabilir.',
+ {page:PG(KR('Kontrol',[['Kişi başı ücret bütçeye sığıyor mu?','yeter'],['Herkes otobüse sığıyor mu?','sigar']],'tam')),js:`var kisiBasi = 1360;
+var butce = 1500;
+var ogrenciSayisi = 34;
+var koltuk = 46;
+var butceYeter = kisiBasi <= butce;
+document.getElementById("yeter").innerText = butceYeter;
+document.getElementById("sigar").innerText = ogrenciSayisi + 3 <= koltuk;`,note:'Son satırdaki 3: öğretmenler.',try:'Bütçeyi 1300, sonra koltuğu 35 yap. Bu cevaplar S4\'te kararlara dönüşecek.'});
+add({t:'html',mod:ME,h:'<code>==</code> tipe bakmaz; bugün <code>===</code> tercih edilir',html:`<div class="es3">
+<div><code>34 == 34</code><span class="tchip t">true</span><small>Değer aynı</small></div>
+<div><code>"34" == 34</code><span class="tchip t">true</span><small>Metin, sayıya çevrilip karşılaştırıldı</small></div>
+<div class="pl"><code>"34" === 34</code><span class="tchip f">false</span><small>Değer de tip de aynı olmalı</small></div>
+<div class="pl"><code>"34" !== 34</code><span class="tchip t">true</span><small>Değer ya da tip farklı</small></div></div>
+<div class="defnote">${PLUS('MDN · Strict equality')} Kitap <code>==</code> ve <code>!=</code> kullanıyor; bugün çoğu ekip tip sürprizi olmasın diye <code>===</code> ve <code>!==</code> yazar.</div>`});
+add({t:'demo',mod:ME,build:'mantik',h:'Mantıksal operatörler (Tablo 5.5)',say:'Defne geziye katılabilir mi? İki anahtarı aç/kapat; üç lambanın nasıl yandığına bak.'});
+js(ME,'Şartları birleştir: katılabilir mi?','<code>&&</code> ikisi de, <code>||</code> en az biri, <code>!</code> tersi. Kitaptaki "Ali veya Hakan" örneği 5. satırda.',
+ {page:PG(KR('Defne',[['Katılabilir mi?','katil'],['Ödeme hatırlatması gerekir mi?','hatirlat'],['Rehber tanıdık mı?','rehberOk']],'tam')),js:`var izinFormu = true;
+var ucretOdendi = false;
+var katilabilir = izinFormu && ucretOdendi;
+var hatirlat = !ucretOdendi;
+var rehber = "Selim";
+var tanidik = (rehber == "Selim") || (rehber == "Ayla");
+document.getElementById("katil").innerText = katilabilir;
+document.getElementById("hatirlat").innerText = hatirlat;
+document.getElementById("rehberOk").innerText = tanidik;`});
+add({t:'html',mod:ME,h:'⚖️ Karıştırma: <code>=</code> mi, <code>==</code> mi?',html:`<div class="tblw"><table class="tbl cmp"><tr><th></th><th><code>ogrenci = 35</code></th><th><code>ogrenci == 35</code></th></tr>
+<tr><td>Adı</td><td>Atama</td><td>Karşılaştırma</td></tr>
+<tr><td>Ne yapar?</td><td>Kutuya 35 <b>koyar</b></td><td>"Kutuda 35 mi var?" diye <b>sorar</b></td></tr>
+<tr><td>Değişken değişir mi?</td><td>Evet</td><td>Hayır</td></tr>
+<tr><td>Sonucu</td><td>Değişkenin yeni değeri</td><td><span class="tchip t">true</span> ya da <span class="tchip f">false</span></td></tr></table>
+<div class="defnote">Okurken: <code>=</code> "olsun", <code>==</code> "eşit mi?"</div></div>`});
+add({t:'app',mod:ME,n:3,app:2,h:'🛠️ Uygulama 3 · Bilim Kampı Ön Kontrolü',goal:'Yaz bilim kampına başvuran öğrencinin bilgileri bir nesnede; beş koşul true/false olarak tabloya yazılacak.',time:'30–35 dakika',
+ know:[['basvuran.yas','nesne'],['>=  <=','karşılaştırma'],['==','eşit mi'],['&&  ||  !','mantıksal'],['innerText','S1']]});
+
+/* ===== F. GERÇEK HAYATTA ===== */
+js(MR,'🌐 Gerçek sitede: adım sayar paneli','Sağlık uygulamaları adım sayısını bir değişkende tutar; kalan, yüzde ve "hedefe ulaştı mı?" hep operatörlerle hesaplanır.',
+ {page:ADIM,css:ADIM_CSS,url:'adimadim.app',edit:true,js:`var adim = 7350;
+var hedef = 10000;
+var kalan = hedef - adim;
+var yuzde = adim * 100 / hedef;
+var ulasti = adim >= hedef;
+document.getElementById("adim").innerText = adim;
+document.getElementById("hedef").innerText = hedef;
+document.getElementById("kalan").innerText = kalan;
+document.getElementById("yuzde").innerText = yuzde;
+document.getElementById("ulasti").innerText = ulasti;`,try:'Akşam yürüyüşüyle adım 10400 oldu: kalan neden eksi çıktı?'});
+add({t:'cards',mod:MR,cls:'sk',h:'🏢 Sektörde nasıl yapılıyor?',n:3,items:[
+ ['🔒','let ve const','Yeni kodda var yazılmaz. Değişmeyecek her değer const ile korunur.'],
+ ['🟰','=== kuralı','Ekipler tip sürprizini önlemek için === ister; kod denetleyici araçlar == görünce uyarır.'],
+ ['🔷','Tipli JavaScript','Büyük projelerde TypeScript ile değişkenin tipi önceden yazılır; yanlış tip daha kod çalışmadan yakalanır.']]});
+add({t:'html',mod:MR,h:'🔧 F12 görevi: Console\'da değişkenlerle oyna',html:`<div class="f12"><div class="dt"><div class="dt-b"><span>Elements</span><span class="ac">Console</span><span>Sources</span></div><div class="dt-e">
+<span class="gr">&gt; var a = "1";  var b = "98";  var c = "8";</span><span class="gr">&gt; a + b + c</span><span class="st">&lt; '1988'</span>
+<span class="gr">&gt; typeof a</span><span class="st">&lt; 'string'</span><span class="gr">&gt; Number(a) + Number(b) + Number(c)</span><span class="st">&lt; 107</span>
+<span class="gr">&gt; "34" === 34</span><span class="st">&lt; false</span></div></div>
+<div class="list"><div class="it"><span class="em">1️⃣</span><span>Herhangi bir sayfada <b>F12</b> → <b>Console</b></span></div><div class="it"><span class="em">2️⃣</span><span>Soldaki satırları tek tek yaz, <b>Enter</b></span></div><div class="it"><span class="em">3️⃣</span><span>Değişkenin adını yazıp Enter: değeri görünür</span></div><div class="it"><span class="em">4️⃣</span><span>Metinler tırnaklı, sayılar tırnaksız görünür</span></div></div></div>`});
+
+/* ===== G. PEKİŞTİRME ===== */
+add({t:'list',mod:MP,cls:'bad',h:'⚠️ Sık hatalar (1): tipler ve tırnak',items:[
+ ['❌','<code>var ucret = "450";</code> sayıyı tırnakla yazmak: toplamada birleşir.'],
+ ['❌','<code>.innerText = "ucret";</code> değişkeni tırnağa almak: ekranda adı görünür.'],
+ ['❌','<code>var yol = 318,5;</code> ondalıkta virgül: doğrusu <code>318.5</code>'],
+ ['❌','<code>{ ad = "Kordon" }</code> nesnede = kullanmak: doğrusu <code>ad: "Kordon"</code>']]});
+add({t:'list',mod:MP,cls:'bad',h:'⚠️ Sık hatalar (2): adlar ve operatörler',items:[
+ ['❌','<code>var oda-sayisi</code>: tire çıkarma işaretidir; <code>odaSayisi</code> yaz.'],
+ ['❌','<code>kasa =+ 500;</code> sıralama ters: kasaya +500 <b>atar</b>; doğrusu <code>+=</code>'],
+ ['❌','<code>Butce</code> tanımlayıp <code>butce</code> kullanmak: "is not defined".'],
+ ['❌','Ortalamada parantez unutmak: <code>(a + b) / 2</code>']]});
+add({t:'ex',mod:MP,h:'✍️ Alıştırma (1): kitabın Sıra Sizde\'si ve tahmin',items:[
+ {g:'1. Sıra Sizde (kitap)',t:'Kurallara uyarak her veri tipinden (sayı, metin, mantıksal, nesne) <b>ikişer</b> değişken tanımla ve değer ata.',h:'Sayı tırnaksız, metin tırnaklı, mantıksal true/false, nesne { özellik: değer, … }.',c:'var yas = 16;            var boy = 1.68;\nvar ad = "Elif";         var il = \'Rize\';\nvar gozluklu = false;    var lisansli = true;\nvar okul = { ad: "Erguvan", sinif: 11 };\nvar kitap = { baslik: "Simyacı", sayfa: 184 };'},
+ {g:'2. Sonuç ne olur?',t:'<code>var x = "5"; var y = 2;</code> → <code>x + y</code> ve <code>x * y</code>',h:'+ metinle karşılaşınca birleştirir; * ise yalnız sayılarla çalışır, metni sayıya çevirmeyi dener.',c:'x + y → "52"  (metin birleştirme)\nx * y → 10    (* metni sayıya çevirdi)'}]});
+add({t:'ex',mod:MP,h:'✍️ Alıştırma (2): hata ayıkla ve yaz',items:[
+ {g:'3. Üç hata bul',t:'<code>var 2ders = 40; var ders sayisi = 2; var if = 3;</code>',h:'Kurallar: sayıyla başlamaz, boşluk yok, ayrılmış sözcük yok.',c:'2ders → sayıyla başlıyor (ders2)\nders sayisi → boşluk var (dersSayisi)\nif → ayrılmış sözcük (kosul)'},
+ {g:'4. Kodu yaz',t:'Bir kitap 184 sayfa. Günde 25 sayfa okunuyor. Kaç tam gün sonra kaç sayfa artar? <code>kalan</code> değişkenine hesaplat.',h:'Bölmeden kalan için % operatörü.',c:'var sayfa = 184;\nvar gunluk = 25;\nvar kalan = sayfa % gunluk;   // 9 (7 tam gün, 9 sayfa kalır)'}]});
+add({t:'quiz',mod:MP,h:'📝 Kendini test et (1/3)',qs:[
+ {q:'<code>var sonuc = "4" + "2";</code> satırından sonra <b>sonuc</b> nedir?',o:['6','"42"','42 (sayı)','Hata verir'],c:1,a:'İki metin + ile uç uca eklenir: metinsel toplama.'},
+ {q:'Hangisi <b>geçerli</b> bir değişken adıdır?',o:['<code>3kat</code>','<code>oda sayisi</code>','<code>_odaSayisi</code>','<code>else</code>'],c:2,a:'Alt çizgiyle başlayabilir; sayıyla başlamaz, boşluk olmaz, ayrılmış sözcük olmaz.'}]});
+add({t:'quiz',mod:MP,h:'📝 Kendini test et (2/3)',qs:[
+ {q:'<code>var a = 10; a += 5; a *= 2;</code> sonunda <b>a</b> kaçtır?',o:['20','25','30','15'],c:2,a:'10 + 5 = 15, sonra 15 × 2 = 30.'},
+ {q:'<code>17 % 5</code> işleminin sonucu nedir?',o:['3,4','2','3','12'],c:1,a:'17 ÷ 5 = 3 tam, kalan 2. % kalanı verir.'}]});
+add({t:'quiz',mod:MP,h:'📝 Kendini test et (3/3)',qs:[
+ {q:'<code>var izin = true; var odendi = false;</code> için <code>izin &amp;&amp; odendi</code> ve <code>izin || odendi</code> sırasıyla nedir?',o:['true, true','false, true','false, false','true, false'],c:1,a:'&& ikisinin de true olmasını ister → false; || birinin true olması yeter → true.'}]});
+add({t:'app',mod:MP,n:4,app:3,h:'🏁 Mini proje · Çanakkale Gezisi Planlayıcısı',goal:'Sunum boyunca kurduğumuz planı bitir: bütün değerler değişkende, bütün tutarlar operatörlerle hesaplanıyor, kontroller true/false.',time:'40 dakika + evde tamamlama',
+ know:[['var + 4 tip','değerler'],['pansiyon{}','nesne'],['* + /','ücretler'],['%','odalar'],['+= -=','kasa'],['<= && ==','kontroller']]});
+
+/* ===== KAPANIŞ ===== */
+add({t:'html',mod:MK,h:'🧭 Özet şeması',html:`<div class="ozet">
+<div class="oz o1"><h4>📦 Değişken</h4><span><code>var ad = değer;</code></span><span>Değiştirirken: <code>ad = yeni;</code></span><span>RAM'de durur, sayfa kapanınca silinir</span><span>Ad: harf/_/$ ile başlar, boşluksuz, benzersiz</span></div>
+<div class="oz o2"><h4>🧩 Veri tipleri</h4><span>Sayı: <code>34</code> · <code>318.5</code></span><span>Metin: <code>"Truva"</code> (<code>"1"+"98"</code> → <code>"198"</code>)</span><span>Mantıksal: <code>true</code> · <code>false</code></span><span>Nesne: <code>{ad: "…"}</code> → <code>nesne.ad</code></span></div>
+<div class="oz o3"><h4>🧮 Operatörler</h4><span>Aritmetik: <code>+ - * / % ++ --</code></span><span>Atama: <code>= += -= *= /= **=</code></span><span>Karşılaştırma: <code>&lt; &gt; == &lt;= &gt;= !=</code></span><span>Mantıksal: <code>&amp;&amp; || !</code> → true/false</span></div></div>`});
+add({t:'html',mod:MK,h:'📖 Sözlük',html:`<div class="sozluk">
+<div><b>variable</b>değişken ("veriybıl")</div>
+<div><b>var · let · const</b>değişken tanımlama sözcükleri</div>
+<div><b>number</b>sayı tipi</div>
+<div><b>string</b>metin tipi ("sitring")</div>
+<div><b>boolean</b>mantıksal tip: true / false</div>
+<div><b>object</b>nesne: özellik–değer paketi</div>
+<div><b>property</b>özellik (nesnenin bir bilgisi)</div>
+<div><b>operator</b>işlem yaptıran özel karakter</div>
+<div><b>assignment</b>atama: kutuya değer koyma</div>
+<div><b>modulus (%)</b>mod alma: bölmeden kalan</div>
+<div><b>typeof</b>değerin tipini söyler</div>
+<div><b>undefined</b>tanımsız: kutuya değer konmamış</div></div>`});
+add({t:'html',mod:MK,h:'📚 Kaynaklar ve gelecek sunum',html:`<div class="kapanis"><div class="kc"><h4>Kaynaklar</h4><span>Ders kitabı: Web Tabanlı Uygulama Geliştirme 11, s. 169–173</span><span>MDN Web Docs: let, const, typeof, Number()</span><span>MDN Web Docs: Operator precedence, Strict equality (===)</span></div>
+<div class="kc nx"><h4>S3: Olaylar ve fonksiyonlar</h4><span>Bugün kodu hep <b>Çalıştır</b> düğmesiyle çalıştırdık. Gelecek sunumda kod, kullanıcı bir düğmeye <b>tıklayınca</b> kendiliğinden çalışacak.</span><span>Kişi başı hesabını bir <b>fonksiyona</b> koyup istediğimiz kadar çağıracağız.</span></div></div>`});
+
+/* ---------- etkileşimli bileşenler ---------- */
+function adimci(b,n,cb,ilk){
+  let i=ilk||0;
+  const c=ctl('<button class="btn" data-a="b">⟲ Baştan</button><button class="btn" data-a="p">&larr; Geri</button><button class="btn pri" data-a="n">İleri &rarr;</button><span class="adno"></span>');b.appendChild(c);
+  const draw=()=>{$('.adno',c).textContent='Adım '+(i+1)+' / '+n;cb(i)};
+  c.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const a=t.dataset.a;i=a==='b'?0:Math.max(0,Math.min(n-1,i+(a==='n'?1:-1)));draw()});
+  return {draw:draw,go:k=>{i=k;draw()}};
+}
+function segc(vals,on,cls){return '<div class="seg '+(cls||'')+'">'+vals.map((v,i)=>'<button data-i="'+i+'"'+(i===on?' class="on"':'')+'>'+v+'</button>').join('')+'</div>'}
+function segBind(c,sel,f){$$(sel+' button',c).forEach(x=>x.onclick=()=>{$$(sel+' button',c).forEach(y=>y.classList.toggle('on',y===x));f(+x.dataset.i)})}
+function cerceve(baslik){const p=document.createElement('div');p.className='pane jpv';p.innerHTML='<div class="pane-h"><span>'+baslik+'</span><span class="jst"></span></div><iframe sandbox="allow-scripts" title="Sayfa"></iframe>';return {el:p,fr:$('iframe',p),st:$('.jst',p)}}
+
+function dv(cls,html){const d=document.createElement('div');d.className=cls;if(html)d.innerHTML=html;return d}
+function vfmt(v){return typeof v==='string'?'"'+v+'"':String(v)}
+function tchip(v){return '<span class="tchip '+(v?'t':'f')+'">'+v+'</span>'}
+
+const DEMOS={
+ /* kod + Çalıştır + sayfa + bellek */
+ jscr(b,s){
+  const top=dv('jtop');b.appendChild(top);
+  const p=mkPane(s.js,{name:'JavaScript',lang:'js',edit:s.edit!==false});top.appendChild(p.el);
+  const bot=dv('jbot');b.appendChild(bot);
+  const pv=cerceve('Sayfa'+(s.url?' · '+s.url:''));bot.appendChild(pv.el);
+  const side=dv('jside','<div class="jbtns"><button class="btn pri jrun">▶ Çalıştır</button><button class="btn jrst">⟲ Sıfırla</button></div><div class="mem"><div class="memh">🧠 Bellek (RAM)</div><div class="memb"></div></div>'+
+   (s.note?'<div class="balloon">'+s.note+'</div>':'')+(s.try?'<div class="try">🧪 <b>Dene:</b> '+s.try+'</div>':''));
+  bot.appendChild(side);
+  const mb=$('.memb',side);
+  MEMS.push({fr:pv.fr,cb:d=>{if(d.err)mb.innerHTML='<div class="memer"><b>⚠ Hata:</b> <code>'+esc(d.err)+'</code><span>'+esc(d.tr||'')+'</span></div>';else mb.innerHTML=memHTML(d.v)}});
+  const reset=()=>{pv.fr.srcdoc=jsDoc(s.page,{},s.css);pv.st.textContent='';mb.innerHTML='<div class="memz">Kod henüz çalışmadı.</div>'};
+  const run=()=>{pv.fr.srcdoc=jsDoc(s.page,{js:memKod(p.get())},s.css);pv.st.textContent='✓ kod çalıştı'};
+  $('.jrun',side).onclick=run;$('.jrst',side).onclick=reset;reset();
+ },
+ /* adım adım: kod satırı + bellek */
+ izle(b,s){
+  const w=dv('izl','<div class="pane code"><div class="pane-h"><span>JavaScript</span></div><pre class="izc"></pre></div><div class="izr"><div class="mem big"><div class="memh">🧠 Bellek (RAM)</div><div class="memb"></div></div><div class="cap"></div></div>');b.appendChild(w);
+  adimci(b,s.steps.length,i=>{const st=s.steps[i],code=st.code||s.code;
+   $('.izc',w).innerHTML=code.map((l,k)=>{let h=hlJS(l);if(k===st.l&&st.hl){const x=l.indexOf(st.hl);if(x>=0)h=hlJS(l.slice(0,x))+'<mark>'+hlJS(st.hl)+'</mark>'+hlJS(l.slice(x+st.hl.length))}
+    return '<span class="sl'+(k===st.l?' on':'')+'">'+(h||' ')+'</span>'}).join('');
+   $('.memb',w).innerHTML=st.mem.length?memHTML(st.mem,st.hot):'<div class="memz">Bellek boş.</div>';$('.cap',w).innerHTML=st.cap}).draw();
+ },
+ /* açılış: elle yazılmış plan / değişkenle kurulmuş plan */
+ acilis(b){
+  const satir=n=>[['Katılan öğrenci',''+n],['Otobüs',n+' öğrenci + 3 öğretmen'],['Pansiyon',n+' kişilik yer'],['Müze bileti',n+' × 60 ₺ = '+(n*60)+' ₺'],['Toplam',n+' × 1360 ₺ = '+(n*1360)+' ₺']];
+  const elle=[['35',0],['35 öğrenci + 3 öğretmen',0],['34 kişilik yer',1],['35 × 60 ₺ = 2040 ₺',1],['34 × 1360 ₺ = 46240 ₺',1]];
+  const plan=(R,bad)=>R.map((r,i)=>'<div class="pr'+(bad&&bad[i]?' kot':'')+'"><span>'+r[0]+'</span><b>'+r[1]+'</b>'+(bad&&bad[i]?'<i>⚠</i>':'')+'</div>').join('');
+  const g=dv('acl');b.appendChild(g);
+  g.innerHTML='<div class="col"><span class="lbl bad">✍️ Sayılar elle yazılmış plan</span><div class="plan pl1"></div><div class="jbtns"><button class="btn pri e1">Defne katıldı: elle düzelt</button><button class="btn e0">⟲</button></div><div class="acn"></div></div>'+
+   '<div class="col"><span class="lbl good">📦 Değişkenle kurulmuş plan</span><pre class="vline"></pre><div class="plan pl2"></div><div class="jbtns"><button class="btn pri e2">Defne katıldı: tek satırı değiştir</button><button class="btn e3">⟲</button></div></div>';
+  const l0=()=>{$('.pl1',g).innerHTML=plan(satir(34));$('.acn',g).innerHTML='Elle düzeltmek için bütün sayfayı taramak gerekir.'};
+  let n=34;const r2=fl=>{$('.vline',g).innerHTML=hlJS('var ogrenciSayisi = '+n+';');$('.pl2',g).innerHTML=plan(satir(n));if(fl)$$('.pl2 .pr',g).forEach(x=>x.classList.add('yeni'))};
+  $('.e1',g).onclick=()=>{$('.pl1',g).innerHTML=plan(elle.map(x=>[0,x[0]]).map((x,i)=>[satir(35)[i][0],x[1]]),elle.map(x=>x[1]));$('.acn',g).innerHTML='❌ 5 yerden 3\'ü unutuldu ya da yanlış hesaplandı: pansiyon, müze tutarı, toplam.'};
+  $('.e0',g).onclick=l0;$('.e2',g).onclick=()=>{if(n<40)n++;r2(true)};$('.e3',g).onclick=()=>{n=34;r2(false)};
+  l0();r2(false);
+ },
+ /* tırnaklı sayı tuzağı */
+ tirnak(b){
+  const V=['1','98','8'],N=['a','b','c'];let q=[true,true,true];
+  const w=dv('trn');b.appendChild(w);
+  w.innerHTML='<div class="col"><div class="tsw"></div><pre class="tcode"></pre></div><div class="col tres"><div class="tbx"><small>Toplam</small><b class="tv"></b><span class="tt"></span></div><div class="tstep"></div><div class="tal"><small>alert(Toplam) →</small> <b class="ta"></b></div><div class="tex"></div></div>';
+  const draw=()=>{const v=i=>q[i]?V[i]:Number(V[i]);
+   $('.tsw',w).innerHTML=N.map((n,i)=>'<button class="'+(q[i]?'s':'n')+'" data-i="'+i+'">'+n+' = '+(q[i]?'"'+V[i]+'"':V[i])+'<small>'+(q[i]?'metin':'sayı')+'</small></button>').join('');
+   $$('.tsw button',w).forEach(x=>x.onclick=()=>{q[+x.dataset.i]=!q[+x.dataset.i];draw()});
+   $('.tcode',w).innerHTML=hlJS(N.map((n,i)=>'var '+n+' = '+(q[i]?'"'+V[i]+'"':V[i])+';').join('\n')+'\nvar Toplam = a + b + c;\nalert(Toplam);');
+   const r1=v(0)+v(1),r2=r1+v(2);
+   $('.tv',w).textContent=vfmt(r2);$('.tt',w).textContent=typeof r2==='string'?'metin':'sayı';$('.tt',w).className='tt ty-'+typeof r2;
+   $('.tstep',w).innerHTML='<span>① a + b → <code>'+esc(vfmt(v(0)))+' + '+esc(vfmt(v(1)))+'</code> = <b>'+esc(vfmt(r1))+'</b></span><span>② '+esc(vfmt(r1))+' + c → <code>'+esc(vfmt(r1))+' + '+esc(vfmt(v(2)))+'</code> = <b>'+esc(vfmt(r2))+'</b></span>';
+   $('.ta',w).textContent=String(r2);
+   const ns=q.filter(x=>x).length;
+   $('.tex',w).innerHTML=ns===3?'<b>Metinsel toplama</b> (kitap): üç metin uç uca eklendi → 1988.':ns===0?'<b>Matematiksel toplama</b>: üçü de sayı → 107.':'<b>Karışık:</b> + soldan sağa çalışır. Bir metinle karşılaştığı andan sonra <b>birleştirir</b>.';
+  };draw();
+ },
+ /* typeof dedektörü */
+ tip(b){
+  const P=['34','318.5','"34"',"'Truva'",'true','"true"','{ ad: "Kordon" }','318,5','Truva'];
+  const w=dv('tpd');b.appendChild(w);
+  w.innerHTML='<div class="tpp">'+P.map(x=>'<button>'+esc(x)+'</button>').join('')+'</div><label class="tpi">Değer: <input type="text" spellcheck="false" value="34"></label><div class="tpo"><code class="tpl"></code><div class="tpr"></div><div class="tpx"></div></div>';
+  const coz=v=>{v=v.trim();
+   if(v==='')return ['?','','Bir değer yaz.'];
+   if(/^-?\d+(\.\d+)?$/.test(v))return ['number','sayı','Tırnaksız rakamlar: sayı. Ondalıkta nokta kullanılır.'];
+   if(/^-?\d+,\d+$/.test(v))return ['hata','yazım hatası','Ondalıkta virgül olmaz: JavaScript <code>318,5</code>\'i iki ayrı parça sanar. Doğrusu <code>318.5</code>'];
+   if(/^"[^"]*"$/.test(v)||/^'[^']*'$/.test(v))return ['string','metin',/^["']-?\d/.test(v)||/^["'](true|false)["']$/.test(v)?'Tırnak içinde olduğu için sayı ya da true gibi görünse de <b>metin</b>.':'Tırnak içindeki her şey metindir.'];
+   if(v==='true'||v==='false')return ['boolean','mantıksal','Tırnaksız true / false: mantıksal değer.'];
+   if(/^\{[\s\S]*\}$/.test(v))return ['object','nesne','Süslü parantez içinde özellik : değer ikilileri.'];
+   if(/^["']/.test(v))return ['hata','yazım hatası','Tırnak kapanmamış.'];
+   return ['hata','hata: is not defined','Tırnaksız yazı <b>değişken adı</b> sanılır. Böyle bir değişken yoksa hata verir. Metinse tırnak içine al.']};
+  const inp=$('input',w);
+  const draw=()=>{const r=coz(inp.value);$('.tpl',w).textContent='typeof '+inp.value.trim();
+   $('.tpr',w).innerHTML=r[0]==='hata'?'<span class="tpb ty-hata">⚠ '+r[1]+'</span>':'<span class="tpb ty-'+r[0]+'">'+r[1]+'</span><code>"'+r[0]+'"</code>';
+   $('.tpx',w).innerHTML=r[2]};
+  inp.oninput=draw;$$('.tpp button',w).forEach(x=>x.onclick=()=>{inp.value=x.textContent;draw()});draw();
+ },
+ /* ad avcısı */
+ adlar(b){
+  const A=[['ogrenciSayisi',1,'Harfle başlıyor, deve hörgücü: kurallara uygun.'],['2gun',0,'Kural 2: sayı ile başlayamaz → gun2'],['_toplam',1,'Kural 1: alt çizgiyle başlayabilir.'],['gece-ucreti',0,'Kural 3: tire özel karakterdir (çıkarma) → geceUcreti'],
+   ['$fiyat',1,'Kural 1: dolar işaretiyle başlayabilir.'],['oda sayisi',0,'Kural 3: boşluk olmaz → odaSayisi'],['var',0,'Kural 6: JavaScript\'in kendi sözcüğü.'],['Butce',1,'Geçerli; ama butce ile aynı değişken değil (Kural 5).']];
+  const w=dv('adl');b.appendChild(w);
+  w.innerHTML=A.map((a,i)=>'<div class="ad1" data-i="'+i+'"><code>'+esc(a[0])+'</code><span class="bt"><button data-v="1">✓</button><button data-v="0">✗</button></span><span class="fb"></span></div>').join('');
+  $$('.ad1',w).forEach(c=>$$('button',c).forEach(x=>x.onclick=()=>{const a=A[+c.dataset.i],ok=+x.dataset.v===a[1];c.classList.remove('okb','nob');c.classList.add(ok?'okb':'nob');$('.fb',c).innerHTML=(ok?'✅ ':'❌ ')+(a[1]?'Geçerli. ':'Geçersiz. ')+a[2]}));
+ },
+ /* aritmetik operatörler tablosu */
+ arit(b){
+  const O=[['Toplama','+',(a,c)=>a+c],['Çıkarma','-',(a,c)=>a-c],['Çarpma','*',(a,c)=>a*c],['Bölme','/',(a,c)=>a/c],['Mod alma','%',(a,c)=>a%c]];
+  let a=34,c=4;
+  const k=ctl('<label>a = <input type="range" min="1" max="60" value="34" class="ra"> <b class="va">34</b></label><label>b = <input type="range" min="1" max="12" value="4" class="rb"> <b class="vb">4</b></label>');b.appendChild(k);
+  const w=dv('art');b.appendChild(w);
+  const draw=()=>{$('.va',k).textContent=a;$('.vb',k).textContent=c;
+   w.innerHTML='<table class="tbl op"><tr><th>Operatör adı</th><th>Sembol</th><th>Kod</th><th>Sonuç</th></tr>'+O.map(o=>'<tr><td>'+o[0]+'</td><td><code>'+o[1]+'</code></td><td><code>'+a+' '+o[1]+' '+c+'</code></td><td><b>'+o[2](a,c)+'</b></td></tr>').join('')+'</table>'};
+  $('.ra',k).oninput=e=>{a=+e.target.value;draw()};$('.rb',k).oninput=e=>{c=+e.target.value;draw()};draw();
+  b.insertAdjacentHTML('beforeend','<div class="hintbox nb">Tablonun son iki satırı (<code>++</code> artırma, <code>--</code> azaltma) birkaç slayt sonra.</div>');
+ },
+ /* mod: odalara yerleşme */
+ mod(b){
+  let n=34,k=4;
+  const c=ctl('<label>Öğrenci: <input type="range" min="10" max="40" value="34" class="rn"> <b class="vn">34</b></label><span>Oda: '+segc(['2 kişilik','3 kişilik','4 kişilik','6 kişilik'],2,'ks')+'</span>');b.appendChild(c);
+  const w=dv('mdw','<div class="odalar"></div><div class="mdr"><code class="mdc"></code><div class="mdx"></div></div>');b.appendChild(w);
+  const draw=()=>{$('.vn',c).textContent=n;const tam=Math.floor(n/k),kal=n%k;let h='';
+   for(let i=0;i<tam;i++)h+='<div class="oda">'+'<i></i>'.repeat(k)+'</div>';
+   if(kal)h+='<div class="oda yarim">'+'<i></i>'.repeat(kal)+'<i class="bos"></i>'.repeat(k-kal)+'</div>';
+   $('.odalar',w).innerHTML=h;
+   $('.mdc',w).innerHTML=hlJS('var kalan = '+n+' % '+k+';')+'  <b>→ '+kal+'</b>';
+   $('.mdx',w).innerHTML=n+' ÷ '+k+' = <b>'+tam+'</b> tam dolu oda, kalan <b>'+kal+'</b> öğrenci'+(kal?' (turuncu oda).':': odalar tam doldu.')};
+  $('.rn',c).oninput=e=>{n=+e.target.value;draw()};segBind(c,'.ks',i=>{k=[2,3,4,6][i];draw()});draw();
+ },
+ /* ifade adım adım çözümü */
+ ifade(b,s){
+  const w=dv('ifd');b.appendChild(w);
+  w.innerHTML=s.rows.map(r=>'<div class="ifr"><span class="lbl '+r.cls+'">'+r.lbl+'</span><code class="src">'+hlJS('var ortalama = '+r.steps[0].replace(/<[^>]+>/g,'')+';')+'</code><div class="ifx"></div></div>').join('')+'<div class="cap"></div>';
+  adimci(b,s.caps.length,i=>{$$('.ifx',w).forEach((x,k)=>x.innerHTML=s.rows[k].steps[i]);$('.cap',w).innerHTML=s.caps[i]}).draw();
+ },
+ /* atama operatörleri */
+ ata(b){
+  const O=[['A = 5 + 2',a=>5+2,'Sayıların toplamını A\'ya koyar'],['A += 5',a=>a+5,'A = A + 5'],['A -= 5',a=>a-5,'A = A - 5'],['A *= 5',a=>a*5,'A = A * 5'],['A /= 5',a=>a/5,'A = A / 5'],['A **= 2',a=>a**2,'A = A ** 2 (karesi)'],['A++',a=>a+1,'A = A + 1'],['A--',a=>a-1,'A = A - 1']];
+  let A=10,H=[];
+  const w=dv('ata','<div class="atb">'+O.map((o,i)=>'<button class="btn" data-i="'+i+'"><code>'+esc(o[0])+'</code></button>').join('')+'<button class="btn rs">⟲ A = 10</button></div><div class="atr"><div class="mb ty-number big1"><span class="mn">A</span><span class="mv"></span><span class="mt">sayı</span></div><div class="atu"></div><pre class="ath"></pre></div>');b.appendChild(w);
+  const draw=(i)=>{$('.mv',w).textContent=A;$('.atu',w).innerHTML=i==null?'Bir düğmeye bas.':'<code>'+esc(O[i][0])+'</code> uzun yazımı: <b>'+esc(O[i][2])+'</b>';
+   $('.ath',w).innerHTML=['var A = 10;'].concat(H).slice(-6).map(x=>hlJS(x)).join('\n');const m=$('.mb',w);m.classList.remove('chg');void m.offsetWidth;if(i!=null)m.classList.add('chg')};
+  $$('.atb button[data-i]',w).forEach(x=>x.onclick=()=>{const i=+x.dataset.i;A=O[i][1](A);H.push(O[i][0]+';   // A = '+A);draw(i)});
+  $('.rs',w).onclick=()=>{A=10;H=[];draw(null)};draw(null);
+  b.insertAdjacentHTML('beforeend','<div class="hintbox nb">Kitaptaki örnek <code>A **= 5</code>: A\'nın 5. kuvvetini alır (10 → 100000).</div>');
+ },
+ /* karşılaştırma */
+ kars(b){
+  const O=[['<','Küçükse',(a,c)=>a<c],['>','Büyükse',(a,c)=>a>c],['==','Eşitse',(a,c)=>a==c],['<=','Küçük veya eşitse',(a,c)=>a<=c],['>=','Büyük veya eşitse',(a,c)=>a>=c],['!=','Eşit değilse',(a,c)=>a!=c]];
+  let a=34,c=40,met=false;
+  const k=ctl('<label>A = <input type="range" min="0" max="60" value="34" class="ra"> <b class="va">34</b></label><label>B = <input type="range" min="0" max="60" value="40" class="rb"> <b class="vb">40</b></label><span>B: '+segc(['sayı','metin "…"'],0,'bt')+'</span>');b.appendChild(k);
+  const w=dv('krs');b.appendChild(w);
+  const draw=()=>{$('.va',k).textContent=a;$('.vb',k).textContent=c;const B=met?String(c):c,bs=met?'"'+c+'"':c;
+   w.innerHTML='<table class="tbl op"><tr><th>Operatör</th><th>Sembol</th><th>Kod</th><th>Sonuç</th></tr>'+O.map(o=>'<tr><td>'+o[1]+'</td><td><code>'+esc(o[0])+'</code></td><td><code>'+a+' '+esc(o[0])+' '+bs+'</code></td><td>'+tchip(o[2](a,B))+'</td></tr>').join('')+'</table>'};
+  $('.ra',k).oninput=e=>{a=+e.target.value;draw()};$('.rb',k).oninput=e=>{c=+e.target.value;draw()};segBind(k,'.bt',i=>{met=!!i;draw()});draw();
+ },
+ /* mantıksal operatörler */
+ mantik(b){
+  let A=true,B=false;
+  const w=dv('mnt');b.appendChild(w);
+  w.innerHTML='<div class="col"><div class="sws"><button class="sw a"><span></span><code>izinFormu</code><b></b></button><button class="sw b"><span></span><code>ucretOdendi</code><b></b></button></div><div class="lmp"></div></div><div class="col"><table class="tbl tt4"></table><div class="defnote">Kitap: <code>!(Cevap=="E")</code> → cevap "E" değilse true.</div></div>';
+  const L=[['izinFormu && ucretOdendi','Ve (&&): ikisi de true mu?',(a,c)=>a&&c],['izinFormu || ucretOdendi','Veya (||): en az biri true mu?',(a,c)=>a||c],['!ucretOdendi','Değil (!): tersi',(a,c)=>!c]];
+  const draw=()=>{[['a',A],['b',B]].forEach(x=>{const e=$('.sw.'+x[0],w);e.classList.toggle('on',x[1]);$('b',e).textContent=x[1]});
+   $('.lmp',w).innerHTML=L.map(l=>{const v=l[2](A,B);return '<div class="lm'+(v?' on':'')+'"><i></i><div><code>'+esc(l[0])+'</code><small>'+esc(l[1])+'</small></div>'+tchip(v)+'</div>'}).join('');
+   $('.tt4',w).innerHTML='<tr><th>izinFormu</th><th>ucretOdendi</th><th>&amp;&amp;</th><th>||</th></tr>'+[[true,true],[true,false],[false,true],[false,false]].map(r=>'<tr'+(r[0]===A&&r[1]===B?' class="cur"':'')+'><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+tchip(r[0]&&r[1])+'</td><td>'+tchip(r[0]||r[1])+'</td></tr>').join('')};
+  $('.sw.a',w).onclick=()=>{A=!A;draw()};$('.sw.b',w).onclick=()=>{B=!B;draw()};draw();
+ }
+};
+
+/* ---------- slaytları oluştur ---------- */
+const stage=$('#stage');
+S.forEach((s,idx)=>{
+  const el=document.createElement('section');el.className='slide '+(s.t==='hero'?'hero':s.t==='sec'?'sec':s.t==='app'?'app':'')+(s.t==='csite'||s.t==='app'?' sitesl':'')+' t-'+s.t;
+  el.dataset.title=(s.h||'').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');el.dataset.mod=s.mod;
+  let h='<span class="mod">'+esc(s.mod)+'</span>';
+  if(s.t==='sec')h+='<div class="big">'+s.em+'</div>';
+  h+='<h2 class="h">'+s.h+'</h2>';
+  if(s.say)h+='<p class="say">'+s.say+'</p>';
+  if(s.bn)h+='<p class="bn">'+s.bn+'</p>';
+  el.innerHTML=h;
+  const body=document.createElement('div');body.className='body';
+  el.appendChild(body);if(s.t==='hero'||s.t==='sec')body.style.display='none';
+  s.el=el;s.body=body;s.built=false;
+  stage.appendChild(el);
+});
+const EKFILE='ek-uygulamalar.html';
+function buildSlide(s){
+  if(s.built)return;s.built=true;const b=s.body;
+  if(s.t==='cards'){b.innerHTML='<div class="cards" style="--n:'+Math.min(s.n,3)+'">'+s.items.map(i=>'<div class="card"><div class="em">'+i[0]+'</div><b>'+i[1]+'</b><span>'+i[2]+'</span></div>').join('')+'</div>'}
+  else if(s.t==='list'){b.innerHTML='<div class="list '+(s.cls||'')+'">'+s.items.map(i=>'<div class="it"><span class="em">'+i[0]+'</span><span>'+i[1]+'</span></div>').join('')+'</div>'}
+  else if(s.t==='html'){b.innerHTML=s.html}
+  else if(s.t==='cr'){
+    codeRes(b,s.code,{hl:s.hl,note:s.note,css:s.css||'raw',run:s.run,fs:s.fs||3,band:s.band,edit:s.edit,off:s.off});
+    if(s.try)b.insertAdjacentHTML('beforeend','<div class="try">🧪 <b>Dene:</b> '+s.try+'</div>');
+  }
+  else if(s.t==='quiz'){
+    b.innerHTML='<div class="qz n'+s.qs.length+'">'+s.qs.map((q,k)=>'<div class="qc" data-q="'+k+'"><div class="qq">'+q.q+'</div><div class="qo">'+q.o.map((o,j)=>'<button class="qb" data-j="'+j+'"><b>'+'ABCD'[j]+'</b> '+(/<code>/.test(o)?o:esc(o))+'</button>').join('')+'</div><div class="qa"></div></div>').join('')+'</div>';
+    b.addEventListener('click',e=>{const t=e.target.closest('.qb');if(!t)return;const c=t.closest('.qc'),q=s.qs[+c.dataset.q];
+      $$('.qb',c).forEach(x=>{x.classList.remove('okb','nob');if(+x.dataset.j===q.c)x.classList.add('okb')});
+      const ok=+t.dataset.j===q.c;if(!ok)t.classList.add('nob');
+      $('.qa',c).innerHTML=(ok?'✅ Doğru. ':'❌ Doğru cevap '+'ABCD'[q.c]+'. ')+q.a});
+  }
+  else if(s.t==='app'){
+    const a=APPS[s.app];
+    b.innerHTML='<div class="appbox"><div class="c1"><div class="c"><h3>🎯 Senaryo</h3><p>'+s.goal+'</p></div><div class="c"><h3>✅ Bitti sayılması için</h3><ul>'+a.olcut.slice(0,3).map(x=>'<li>'+x+'</li>').join('')+'<li>… tamamı ('+a.olcut.length+' madde) ek dosyada</li>'+'</ul></div></div><div class="c2"><div class="c knw"><h3>🧰 Kullanacakların · ⏱️ '+s.time+'</h3><div class="kn">'+s.know.map(k=>'<span><code>'+esc(k[0])+'</code> '+k[1]+'</span>').join('')+'</div></div><div class="appprev"></div></div></div><a class="appbtn" target="_blank" rel="noopener" href="'+EKFILE+'#uygulama-'+s.n+'">Ek uygulamalar dosyasında aç &rarr; '+s.n+'. sekme</a>';
+    const mk=mkFrame(ckDoc(a.css+(a.onizCss||''),a.govde),1000,'Hedef sayfa (küçük önizleme)');
+    mk.ready=()=>{};
+    $('.appprev',b).appendChild(mk.el);mk.fit();
+  }
+  else if(s.t==='ex'){
+    b.innerHTML='<div class="exl">'+s.items.map(x=>'<div class="exr"><span class="exg">'+x.g+'</span><div class="ext">'+x.t+'</div><details><summary>💡 İpucu</summary><div class="exh">'+x.h+'</div></details><details><summary>✅ Çözümü göster</summary><pre class="exs">'+esc(x.c)+'</pre></details></div>').join('')+'</div>';
+  }
+  else if(s.t==='cmp'){
+    const g=document.createElement('div');g.className='cr';b.appendChild(g);
+    [s.a,s.b].forEach(x=>{
+      const col=document.createElement('div');col.className='col';
+      col.innerHTML='<span class="lbl '+x.cls+'">'+(x.cls==='bad'?'✗ ':x.cls==='good'?'✓ ':'')+x.lbl+'</span>';
+      col.appendChild(mkPane(x.code,{name:x.name||'Kod',lang:x.lang}).el);
+      if(s.run!==false){const r=mkRes(x.code,{css:x.css||s.css||'raw',fs:4});col.appendChild(r.el)}
+      g.appendChild(col);
+    });
+  }
+  else if(s.t==='csite')buildCSite(b,s);
+  else if(s.t==='demo'){DEMOS[s.build](b,s)}
+}
+
+/* ---------- gezinme ---------- */
+
+/* ---------- gezinme ---------- */
+let cur=0;
+const KEY='web-u5s2-son-slayt-v1';
+function buildMenu(){
+  const m=$('#menu');m.innerHTML='';let last='';
+  S.forEach((s,i)=>{if(s.mod!==last){last=s.mod;m.insertAdjacentHTML('beforeend','<div class="mh">'+esc(last)+'</div>')}
+    const b=document.createElement('button');b.className='mi'+(i===cur?' cur':'');b.innerHTML='<span class="n">'+(i+1)+'</span><span>'+esc(S[i].el.dataset.title)+'</span>';
+    b.onclick=()=>{go(i);m.classList.remove('open')};m.appendChild(b)});
+}
+function go(i){
+  i=Math.max(0,Math.min(S.length-1,i));
+  clearTimers();
+  S.forEach((s,k)=>{s.el.classList.toggle('active',k===i);s.el.classList.toggle('past',k<i)});
+  cur=i;buildSlide(S[i]);if(S[i+1])setTimeout(()=>buildSlide(S[i+1]),400);
+  $('#counter').textContent=(i+1)+' / '+S.length;
+  $('#prog').style.width=((i+1)/S.length*100)+'%';
+  $('#prev').disabled=i===0;$('#next').disabled=i===S.length-1;
+  document.title='U5 S2 · '+S[i].el.dataset.title;
+  try{localStorage.setItem(KEY,String(i))}catch(e){}
+  $$('.mi').forEach((x,k)=>x.classList.toggle('cur',k===i));
+}
+$('#next').onclick=()=>go(cur+1);$('#prev').onclick=()=>go(cur-1);
+$('#bMenu').onclick=()=>$('#menu').classList.toggle('open');
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea,select'))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ')go(cur+1);
+  else if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(S.length-1);
+  else if(e.key==='m'||e.key==='M')$('#bMenu').click();
+  else if(e.key==='t'||e.key==='T')$('#bTheme').click();
+  else if(e.key==='Escape')$('#menu').classList.remove('open');
+});
+let tx=null;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;
+  if(e.target.closest('textarea,input,iframe,pre,.mediabox,.tree,.drawer,.mockwrap'))return;if(Math.abs(dx)>70)go(cur+(dx<0?1:-1))},{passive:true});
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('web-tema',t)}catch(e){}}
+let th=null;try{th=localStorage.getItem('web-tema')}catch(e){}
+if(!th)th=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+setTheme(th);
+$('#bTheme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+buildMenu();
+let start=0;try{start=parseInt(localStorage.getItem(KEY)||'0',10)||0}catch(e){}
+const HM=location.hash.match(/^#s(\d+)$/);if(HM)start=+HM[1]-1;
+go(start);
+window.__S=S;
+
+</script>
+</body>
