@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kütüphane (3 Form)</title><style>:root{--r:#2f6b2f}*{box-sizing:border-box}body{margin:0;background:#eef1f5;color:#1d2733;font:16px/1.55 "Segoe UI",Arial,sans-serif}
+main{max-width:900px;margin:0 auto;padding:24px 16px}
+header{background:var(--r);color:#fff;border-radius:10px;padding:18px 24px}header h1{margin:0;font-size:26px}header p{margin:4px 0 0}
+.ogr{display:flex;gap:24px;margin:14px 4px;flex-wrap:wrap}.ogr span{flex:1;min-width:180px;border-bottom:1px solid #667;padding-bottom:16px}
+section{background:#fff;border-radius:10px;padding:14px 22px;margin:14px 0}h2{color:var(--r);font-size:19px;margin:4px 0 10px}h3{font-size:16px;margin:14px 0 4px}
+.ekranlar{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:flex-start}figure{margin:0}figcaption{text-align:center;font-size:13px;color:#566;margin-top:6px}
+.win{background:#f0f0f0;border:1px solid #777;box-shadow:0 5px 16px #0003;font:13px "Segoe UI",sans-serif;color:#000;width:var(--w,360px)}
+.bas{background:#fff;display:flex;justify-content:space-between;padding:5px 10px;border-bottom:1px solid #ddd}.ic{padding:12px}
+.sat{display:flex;gap:8px;align-items:center;margin-bottom:9px}.sat>label{white-space:nowrap}
+.kutu{background:#fff;border:1px solid #7a7a7a;padding:2px 6px;min-height:24px;flex:1}.combo:after{content:"⌄";float:right}
+.dugme{background:#e1e1e1;border:1px solid #888;padding:4px 12px;text-align:center;white-space:nowrap}.pasif{color:#999;border-color:#bbb}
+.liste{background:#fff;border:1px solid #7a7a7a;padding:3px 6px;height:var(--h,120px);margin-bottom:9px;white-space:pre;overflow:hidden;font-family:Consolas,monospace}
+.sec{background:#0078d7;color:#fff;display:block}.buyuk{font-size:16px;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid #ccd3dc;padding:6px 9px;text-align:left;vertical-align:top}th{background:#f3f5f8}
+li{margin:3px 0}@media print{body{background:#fff}main{max-width:none;padding:0}section{padding:8px 0}figure,tr{break-inside:avoid}header,.win *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><main>
+<header><h1>Kütüphane (3 Form)</h1><p>Nesne Tabanlı Programlama · C# Windows Forms · Sınav Çalışması</p></header>
+<div class="ogr"><span>Adı Soyadı:</span><span>Sınıf / No:</span><span>Tarih:</span></div>
+<section><h2>Senaryo</h2><p>Form1 kitapların ödünç ve iadesini takip eder, Form2 sınıfların okuma yarışmasını tutar, Form3 kitabın yazarını bulur. Her formun bilgisi kendine aittir, formlar arasında değer taşınmaz. Form kapanınca bilgileri sıfırlanır.</p></section>
+<section><h2>Form görünümü</h2><div class="ekranlar"><figure><div class="win" style="--w:390px"><div class="bas"><span>Form1 · Ödünç / İade</span><span>— ☐ ✕</span></div><div class="ic"><div class="liste" style="--h:92px"></div><div class="sat"><label class="">Kitap no:</label><div class="kutu "></div><label class="">Üye:</label><div class="kutu "></div></div><div class="sat"><div class="dugme ">Ödünç Ver</div><label class="">Gün:</label><div class="kutu "></div><div class="dugme ">İade Al</div></div><div class="sat"><div class="dugme ">Durumu Göster</div><div class="dugme ">Rapor</div><div class="dugme ">Üyenin Kitapları</div></div><div class="sat"><label class="buyuk"></label></div><div class="liste" style="--h:70px"></div><div class="sat"><div class="dugme ">Okuma Yarışması</div><div class="dugme ">Yazar Bul</div></div></div></div><figcaption>Açılış</figcaption></figure><figure><div class="win" style="--w:390px"><div class="bas"><span>Form1 · Ödünç / İade</span><span>— ☐ ✕</span></div><div class="ic"><div class="liste" style="--h:92px">1. Sefiller - Rafta
+2. Simyacı - Can
+3. Kürk Mantolu Madonna - Rafta
+4. Küçük Prens - Ayşe
+5. Fahrenheit 451 - Rafta</div><div class="sat"><label class="">Kitap no:</label><div class="kutu ">2</div><label class="">Üye:</label><div class="kutu ">Can</div></div><div class="sat"><div class="dugme ">Ödünç Ver</div><label class="">Gün:</label><div class="kutu ">20</div><div class="dugme ">İade Al</div></div><div class="sat"><div class="dugme ">Durumu Göster</div><div class="dugme ">Rapor</div><div class="dugme ">Üyenin Kitapları</div></div><div class="sat"><label class="buyuk">Ceza: 25 TL. Kitap Can’a verildi.</label></div><div class="liste" style="--h:70px">Ödünçte: 2 · Rafta: 3
+Toplanan ceza: 25 TL
+En çok: Simyacı (2 kez)</div><div class="sat"><div class="dugme ">Okuma Yarışması</div><div class="dugme ">Yazar Bul</div></div></div></div><figcaption>İade, Durumu Göster ve Rapor’dan sonra</figcaption></figure><figure><div class="win" style="--w:300px"><div class="bas"><span>Form2 · Okuma Yarışması</span><span>— ☐ ✕</span></div><div class="ic"><div class="sat"><label class="">Sınıf no (1-4):</label><div class="kutu ">2</div></div><div class="sat"><label class="">Sayfa:</label><div class="kutu ">150</div><div class="dugme ">Ekle</div></div><div class="sat"><div class="dugme ">Sonuçları Göster</div></div><div class="liste" style="--h:75px">9A: 0
+9B: 150
+10A: 0
+10B: 0</div><div class="sat"><label class="">Toplam: 150 · Birinci: 9B</label></div><div class="sat"><label class="">Ortalama: 37,5</label></div></div></div><figcaption>Form2</figcaption></figure><figure><div class="win" style="--w:300px"><div class="bas"><span>Form3 · Yazar Bul</span><span>— ☐ ✕</span></div><div class="ic"><div class="sat"><label class="">Kitap adı:</label><div class="kutu ">Simyacı</div><div class="dugme ">Bul</div></div><div class="sat"><label class="buyuk">Yazar: Paulo Coelho</label></div></div></div><figcaption>Form3</figcaption></figure></div></section>
+<section><h2>Program nasıl çalışmalı?</h2><h3>Ödünç Ver</h3><ul><li>Üye adı boşsa <b>“Üye adı yazın.”</b> Kitap zaten o üyedeyse <b>“Bu kitap zaten sende.”</b></li><li>Kitap rafta ise verilir. Bir üyede <b>en fazla 2 kitap</b> olabilir: <b>“En fazla 2 kitap alabilirsin.”</b></li><li>Kitap başkasındaysa üye <b>sıraya</b> alınır. Her kitap için en fazla 1 kişi bekler: <b>“Sırada başka biri var.”</b>, kendisi bekliyorsa <b>“Zaten sıradasın.”</b></li></ul><h3>İade Al</h3><ul><li>Kitap rafta ise <b>“Bu kitap ödünçte değil.”</b></li><li>15 günü aşan her gün için 5 TL ceza, en fazla 100 TL.</li><li>Bekleyen varsa ve 2 kitabı yoksa kitap ona verilir; 2 kitabı varsa sıradan çıkar, kitap rafta kalır.</li><li>Gün yazıysa <b>“Lütfen sayı girin.”</b>, negatifse <b>“Gün negatif olamaz.”</b>, olmayan kitap no için <b>“Böyle bir kitap yok.”</b></li></ul><h3>Diğer butonlar (Form1)</h3><ul><li><b>Durumu Göster:</b> kitaplar; rafta veya kimde; bekleyen varsa “(bekleyen: …)”.</li><li><b>Rapor:</b> ödünçte ve rafta sayısı, toplam ceza, en çok ödünç alınan kitap (hiç yoksa “Yok”).</li><li><b>Üyenin Kitapları:</b> üye kutusundaki kişinin kitapları; yoksa “Kitabı yok.”</li></ul><h3>Form2</h3><ul><li><b>Ekle:</b> sınıfın toplamına sayfa eklenir. Sayfa 1’den küçükse <b>“Sayfa en az 1 olmalı.”</b></li><li><b>Sonuçları Göster:</b> dört sınıf, toplam, ortalama ve birinci sınıf (hiç sayfa yoksa “Yok”). Olmayan numara ve yazı için uyarı verilir.</li></ul><h3>Form3</h3><ul><li>Kitabın adı yazılınca yazarı gösterilir. Yoksa <b>“Bu kitap bulunamadı.”</b></li></ul></section>
+<section><h2>Hazır satırlar (aynen kullan)</h2><pre style="background:#f6f8fa;padding:12px;overflow-x:auto;font:13px Consolas,monospace">// Form1 (butonların dışına)
+string[] kitaplar = { "Sefiller", "Simyacı", "Kürk Mantolu Madonna", "Küçük Prens", "Fahrenheit 451" };
+string[] uyeler = { "", "", "", "", "" };
+string[] bekleyen = { "", "", "", "", "" };
+
+// Form2
+string[] siniflar = { "9A", "9B", "10A", "10B" };
+
+// Form3
+string[] kitaplar = { "Sefiller", "Simyacı", "Kürk Mantolu Madonna", "Küçük Prens", "Fahrenheit 451" };
+string[] yazarlar = { "Victor Hugo", "Paulo Coelho", "Sabahattin Ali", "Antoine de Saint-Exupéry", "Ray Bradbury" };
+
+// Form2 açan düğmenin içine
+Form2 f2 = new Form2();
+f2.ShowDialog();
+// Form3 açan düğmenin içine
+Form3 f3 = new Form3();
+f3.ShowDialog();</pre></section>
+<section><h2>İpuçları: neler kullanmalısın?</h2><table><tr><th>Ne yapacaksın?</th><th>Ne kullanmalısın?</th></tr><tr><td>Kitaplar, üyeler, bekleyenler</td><td>Aynı sırada üç <b>dizi</b>. <code>""</code> boş demektir. 1 numaralı kitap 0. elemandır.</td></tr><tr><td>Kaç kez verildi?</td><td>5 elemanlı bir <code>int</code> <b>dizisi</b> daha.</td></tr><tr><td>Üyenin elindeki kitap sayısı</td><td>Üyeler dizisinde <b>for</b> ve sayaç.</td></tr><tr><td>Sıraya alma ve iade</td><td><b>if / else if / else</b></td></tr><tr><td>Toplam ceza</td><td>Butonların dışında tanımlanan değişken.</td></tr><tr><td>En çok ödünç alınan</td><td><b>for</b> ile en büyük değeri bul.</td></tr><tr><td>Form2 ve Form3</td><td><b>Dizi</b>, <b>for</b>, aramada <code>bool</code> değişken ve <code>break</code>.</td></tr><tr><td>Sayı yazılmayan kutu</td><td><b>try-catch</b> (<code>FormatException</code>) ve <code>Convert.ToInt32</code></td></tr><tr><td>Olmayan kitap veya sınıf numarası</td><td><code>IndexOutOfRangeException</code></td></tr></table></section>
+<section><h2>Programını dene</h2><table><tr><th>Sen ne yapıyorsun?</th><th>Program ne yapmalı?</th></tr><tr><td>2 ve 4 numarayı Ayşe’ye ver</td><td>İkisi de Ayşe’de</td></tr><tr><td>1 numarayı Ayşe’ye ver</td><td>“En fazla 2 kitap alabilirsin.”</td></tr><tr><td>2 numarayı Can’a ver</td><td>Can sıraya alınır.</td></tr><tr><td>2 numarayı 20 günle iade al</td><td>Ceza 25 TL, kitap Can’a geçer</td></tr><tr><td>1 numarayı iade al</td><td>“Bu kitap ödünçte değil.”</td></tr><tr><td>Rapor</td><td>Ödünçte 2, rafta 3, en çok: Simyacı (2 kez)</td></tr></table></section>
+</main></body></html>

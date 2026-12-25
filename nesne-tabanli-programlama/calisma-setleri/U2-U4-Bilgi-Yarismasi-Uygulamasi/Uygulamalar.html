@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bilgi Yarışması (4 Form)</title><style>:root{--r:#9c2f55}*{box-sizing:border-box}body{margin:0;background:#eef1f5;color:#1d2733;font:16px/1.55 "Segoe UI",Arial,sans-serif}
+main{max-width:900px;margin:0 auto;padding:24px 16px}
+header{background:var(--r);color:#fff;border-radius:10px;padding:18px 24px}header h1{margin:0;font-size:26px}header p{margin:4px 0 0}
+.ogr{display:flex;gap:24px;margin:14px 4px;flex-wrap:wrap}.ogr span{flex:1;min-width:180px;border-bottom:1px solid #667;padding-bottom:16px}
+section{background:#fff;border-radius:10px;padding:14px 22px;margin:14px 0}h2{color:var(--r);font-size:19px;margin:4px 0 10px}h3{font-size:16px;margin:14px 0 4px}
+.ekranlar{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:flex-start}figure{margin:0}figcaption{text-align:center;font-size:13px;color:#566;margin-top:6px}
+.win{background:#f0f0f0;border:1px solid #777;box-shadow:0 5px 16px #0003;font:13px "Segoe UI",sans-serif;color:#000;width:var(--w,360px)}
+.bas{background:#fff;display:flex;justify-content:space-between;padding:5px 10px;border-bottom:1px solid #ddd}.ic{padding:12px}
+.sat{display:flex;gap:8px;align-items:center;margin-bottom:9px}.sat>label{white-space:nowrap}
+.kutu{background:#fff;border:1px solid #7a7a7a;padding:2px 6px;min-height:24px;flex:1}.combo:after{content:"⌄";float:right}
+.dugme{background:#e1e1e1;border:1px solid #888;padding:4px 12px;text-align:center;white-space:nowrap}.pasif{color:#999;border-color:#bbb}
+.liste{background:#fff;border:1px solid #7a7a7a;padding:3px 6px;height:var(--h,120px);margin-bottom:9px;white-space:pre;overflow:hidden;font-family:Consolas,monospace}
+.sec{background:#0078d7;color:#fff;display:block}.buyuk{font-size:16px;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid #ccd3dc;padding:6px 9px;text-align:left;vertical-align:top}th{background:#f3f5f8}
+li{margin:3px 0}@media print{body{background:#fff}main{max-width:none;padding:0}section{padding:8px 0}figure,tr{break-inside:avoid}header,.win *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><main>
+<header><h1>Bilgi Yarışması (4 Form)</h1><p>Nesne Tabanlı Programlama · C# Windows Forms · Sınav Çalışması</p></header>
+<div class="ogr"><span>Adı Soyadı:</span><span>Sınıf / No:</span><span>Tarih:</span></div>
+<section><h2>Senaryo</h2><p>Form1 menüdür. Form2’de 8 soruluk yarışma, Form3’te puan tablosu, Form4’te çarpım alıştırması vardır. Her formun bilgisi kendine aittir, formlar arasında değer taşınmaz. Form kapanınca bilgileri sıfırlanır.</p></section>
+<section><h2>Form görünümü</h2><div class="ekranlar"><figure><div class="win" style="--w:300px"><div class="bas"><span>Form1 · Menü</span><span>— ☐ ✕</span></div><div class="ic"><div class="sat"><label class="buyuk">Bilgi Yarışması</label></div><div class="sat"><div class="dugme ">Yarışma</div><div class="dugme ">Puan Tablosu</div><div class="dugme ">Çarpım</div></div></div></div><figcaption>Form1</figcaption></figure><figure><div class="win" style="--w:340px"><div class="bas"><span>Form2 · Yarışma</span><span>— ☐ ✕</span></div><div class="ic"><div class="sat"><div class="dugme ">Başla</div><span style="flex:1"></span><label class="">Puan: 35</label></div><div class="sat"><label class="buyuk">4. Döngüden çıkan komut?</label></div><div class="sat"><label class="">A) continue  B) break  C) return  D) stop</label></div><div class="sat"><label class="">Cevabın:</label><div class="kutu ">B</div><div class="dugme ">Cevapla</div><div class="dugme ">Joker</div></div><div class="sat"><label class=""></label></div><div class="liste" style="--h:100px"></div></div></div><figcaption>Yarışma sırasında</figcaption></figure><figure><div class="win" style="--w:320px"><div class="bas"><span>Form3 · Puan Tablosu</span><span>— ☐ ✕</span></div><div class="ic"><div class="sat"><label class="">Ad:</label><div class="kutu ">Elif</div><label class="">Puan:</label><div class="kutu ">60</div></div><div class="sat"><div class="dugme ">Ekle</div><div class="dugme ">Tabloyu Göster</div><div class="dugme ">Ara</div></div><div class="liste" style="--h:80px">Mert - 90
+Elif - 60
+Zehra - 45</div><div class="sat"><label class="">Birinci: Mert</label></div><div class="sat"><label class="">Elif: 2. sırada, 60 puan</label></div></div></div><figcaption>Form3</figcaption></figure><figure><div class="win" style="--w:340px"><div class="bas"><span>Form4 · Çarpım</span><span>— ☐ ✕</span></div><div class="ic"><div class="sat"><label class="">Sayı (1-10):</label><div class="kutu ">7</div><div class="dugme ">Tablo</div><div class="dugme ">Test Başlat</div></div><div class="liste" style="--h:80px">7 x 1 = 7
+7 x 2 = 14
+7 x 3 = 21
+...</div><div class="sat"><label class="buyuk">7 x 3 = ?</label><div class="kutu ">21</div><div class="dugme ">Kontrol</div></div><div class="sat"><label class="">Doğru sayısı: 0</label></div></div></div><figcaption>Form4</figcaption></figure></div></section>
+<section><h2>Program nasıl çalışmalı?</h2><h3>Form2 · Yarışma</h3><ul><li><b>Başla:</b> ilk soru gelir, puan sıfırlanır.</li><li>Kutuya A, B, C, D yazılır; boş bırakılırsa boş geçilir. Başka bir şey yazılırsa <b>“A, B, C, D yaz ya da boş bırak.”</b></li><li>Doğru +10, yanlış −5, boş 0. Puan 0’ın altına düşmez.</li><li>Arka arkaya her 3 doğruda +5 bonus.</li><li><b>Joker</b> bir kez kullanılır ve iki yanlış şıkkı söyler: “Yanlış olanlar: A ve D”.</li><li>8. sorudan sonra doğru, yanlış, boş, puan ve her cevabın dökümü listelenir. 80+ “Harika”, 50–79 “İyi”, altı “Tekrar çalış”.</li></ul><h3>Form3 · Puan Tablosu</h3><ul><li><b>Ekle:</b> en fazla 5 kişi (<b>“Tablo dolu.”</b>). Ad boş olamaz, puan 0–90 arası olmalı. Aynı ad yeniden eklenirse yüksek puan kalır.</li><li><b>Tabloyu Göster:</b> kişiler eklenme sırasıyla listelenir, birinci yazılır.</li><li><b>Ara:</b> adın sırası ve puanı; yoksa <b>“Bu ad listede yok.”</b></li></ul><h3>Form4 · Çarpım</h3><ul><li><b>Tablo:</b> sayının 1’den 10’a çarpım tablosu. 1–10 dışı ve yazı için uyarı.</li><li><b>Test Başlat:</b> hazır çarpanlarla sırayla 5 soru sorulur. <b>Kontrol</b> doğru sayısını artırır; sonunda “Test bitti: … / 5”.</li></ul></section>
+<section><h2>Hazır satırlar (aynen kullan)</h2><pre style="background:#f6f8fa;padding:12px;overflow-x:auto;font:13px Consolas,monospace">// Form2 (butonların dışına)
+string[] sorular = { "Tam sayı tutan tür?", "Metin tutan tür?", "Mod alma operatörü?", "Döngüden çıkan komut?",
+                     "Koşul yapısı hangisidir?", "Dizinin ilk indeksi?", "Hataları yakalayan yapı?", "Dizinin eleman sayısı?" };
+string[] secenekler = { "A) string  B) int  C) bool  D) char", "A) int  B) bool  C) string  D) double",
+                        "A) /  B) *  C) %  D) &amp;", "A) continue  B) break  C) return  D) stop",
+                        "A) if  B) for  C) int  D) new", "A) 1  B) 0  C) -1  D) 10",
+                        "A) if-else  B) for  C) try-catch  D) switch", "A) Count  B) Size  C) Length  D) Total" };
+string[] cevaplar = { "B", "C", "C", "B", "A", "B", "C", "C" };
+string[] jokerler = { "A ve D", "A ve B", "A ve D", "A ve D", "B ve C", "A ve C", "A ve B", "A ve B" };
+
+// Form4
+int[] carpanlar = { 3, 7, 4, 9, 6 };
+
+// Form2 açan düğmenin içine
+Form2 f2 = new Form2();
+f2.ShowDialog();
+// Form3 açan düğmenin içine
+Form3 f3 = new Form3();
+f3.ShowDialog();
+// Form4 açan düğmenin içine
+Form4 f4 = new Form4();
+f4.ShowDialog();</pre></section>
+<section><h2>İpuçları: neler kullanmalısın?</h2><table><tr><th>Ne yapacaksın?</th><th>Ne kullanmalısın?</th></tr><tr><td>Sorular, seçenekler, cevaplar</td><td>Hazır <b>diziler</b>; hepsi aynı sırada.</td></tr><tr><td>Hangi sorudayız?</td><td>Butonların dışında bir <code>int</code> değişken; her cevapta 1 artar.</td></tr><tr><td>Seri bonusu</td><td>Arka arkaya doğruları sayan <b>sayaç</b>; <code>%</code> ile 3’ün katını yakala.</td></tr><tr><td>Cevapların dökümü</td><td>8 elemanlı <code>string</code> <b>dizisi</b> ve <b>for</b>.</td></tr><tr><td>Joker hakkı</td><td>Bir <code>bool</code> değişken.</td></tr><tr><td>Puan tablosu</td><td>Aynı sırada iki <b>dizi</b> (adlar, puanlar) ve kişi sayısını tutan değişken.</td></tr><tr><td>En yüksek puan ve sıra</td><td><b>for</b>: en büyüğü bul; sıra = kendisinden yüksek puanlı kişi sayısı + 1.</td></tr><tr><td>Çarpım tablosu</td><td><b>for</b> döngüsü.</td></tr><tr><td>Sayı yazılmayan kutu</td><td><b>try-catch</b> (<code>FormatException</code>) ve <code>Convert.ToInt32</code></td></tr></table></section>
+<section><h2>Programını dene</h2><table><tr><th>Sen ne yapıyorsun?</th><th>Program ne yapmalı?</th></tr><tr><td>8 soruyu da doğru yanıtla</td><td>Puan 90 (80 + iki bonus)</td></tr><tr><td>İlk soruda yanlış cevap ver</td><td>Puan 0’da kalır.</td></tr><tr><td>Jokere iki kez bas</td><td>İkincisinde “Joker hakkın bitti.”</td></tr><tr><td>Elif’i 60, sonra 40 ile ekle</td><td>Tabloda 60 kalır.</td></tr><tr><td>Sayı 7 yaz, Tablo</td><td>7 x 1 … 7 x 10</td></tr></table></section>
+</main></body></html>

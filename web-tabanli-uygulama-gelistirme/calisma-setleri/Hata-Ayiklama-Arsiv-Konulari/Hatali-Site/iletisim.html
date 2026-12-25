@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>İletişim · Yeşil Adım Doğa Kulübü</title>
+<link rel="stylesheet" href="css/stil.css">
+</head>
+<body>
+<header>
+<img src="img/logo.svg" class="logo" alt="Yeşil Adım logosu">
+<h1>Yeşil Adım Doğa Kulübü</h1>
+<nav>
+<ul>
+<li><a href="index.html">Anasayfa</a></li>
+<li><a href="hakkimizda.html">Hakkımızda</a></li>
+<li><a href="program.html">Program</a></li>
+<li><a href="galeri.html">Galeri</a></li>
+<li><a href="kaynaklar.html">Kaynaklar</a></li>
+<li><a href="iletisim.html" class="aktif">İletişim</a></li>
+</ul>
+</nav>
+</header>
+<main>
+<h2>Bize ulaşın</h2>
+<section class="kart">
+<h3>Kulübe katıl</h3>
+<form action="tesekkur.htm" method="get">
+<fieldset>
+<legend>Katılım formu</legend>
+<p>
+<label for="adi">Ad soyad</label>
+<input type="text" id="ad" name="ad" required>
+</p>
+<p>
+<label for="eposta">E-posta</label>
+<input type="text" id="eposta" required>
+</p>
+<p>
+<label for="sinif">Sınıf</label>
+<select id="sinif" name="sinif">
+<option value="9">9. sınıf</option>
+<option value="10">10. sınıf</option>
+<option value="11">11. sınıf</option>
+<option value="12">12. sınıf</option>
+</select>
+</p>
+<p>Tercih ettiğin etkinlik:</p>
+<p>
+<input type="radio" id="r-kus" name="etkinlik" value="kus">
+<label for="r-kus">Kuş gözlemi</label>
+<input type="radio" id="r-kus" name="etkinlik2" value="fidan">
+<label for="r-fidan">Fidan dikimi</label>
+</p>
+<p>
+<input type="checkbox" id="izin" name="izin" value="evet">
+<label for="izin">Veli iznim var</label>
+</p>
+<p>
+<label for="not">Eklemek istediklerin</label>
+<textarea id="not" name="not" rows="4" cols="40"/>
+</p>
+<button type="button">Gönder</button>
+</fieldset>
+</form>
+</section>
+<section class="kart">
+<h3>Doğrudan ulaşın</h3>
+<ul>
+<li>Adres: Atatürk Mah. Okul Sk. No:1</li>
+<li>Telefon: <a href="tel:+905550001122">0555 000 11 22</a></li>
+<li>E-posta: <a href="mailto:info@yesiladim.example">info@yesiladim.example</a></li>
+</ul>
+</section>
+</main>
+<footer>
+<p>&copy; 2026 Yeşil Adım Doğa Kulübü · <a href="mailto:info@yesiladim.example">info@yesiladim.example</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hatalı Siteyi Düzelt · Görev Kâğıdı</title>
+<style>
+body { font-family: Arial, sans-serif; max-width: 1000px; margin: 20px auto; padding: 0 16px; line-height: 1.5; color: #222; }
+h1 { color: #1f4e79; } h2 { color: #1f4e79; border-bottom: 2px solid #aed6f1; padding-bottom: 4px; margin-top: 34px; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+th, td { border: 1px solid #888; padding: 6px 8px; text-align: left; vertical-align: top; }
+th { background-color: #1f4e79; color: white; }
+code { background-color: #eef1f4; padding: 1px 4px; font-size: 13px; white-space: pre-wrap; }
+.kutu { background-color: #fff8e1; border-left: 5px solid #e0a800; padding: 10px 14px; margin: 12px 0; }
+.rozet { display: inline-block; background-color: #1f4e79; color: white; border-radius: 12px; padding: 2px 10px; font-size: 14px; }
+.bos td { height: 34px; }
+.sn { display: inline-block; min-width: 26px; color: #888; font-size: 12px; }
+.gizli { background-color: #fdecea; border-left: 5px solid #c0392b; padding: 8px 14px; margin: 12px 0; }
+.sayfa-kart { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.sayfa-kart img { width: 300px; border: 1px solid #888; }
+@media print { h2 { page-break-before: always; } }
+</style>
+</head>
+<body>
+<h1>Hatalı Siteyi Düzelt</h1>
+<p><strong>Yeşil Adım Doğa Kulübü</strong> için hazırlanan çok sayfalı bir site var, ama sayfalara <strong>HTML hataları</strong> girmiş. Görevin: hataları bulup düzeltmek ve her birinin neden yanlış olduğunu açıklamak. Sitede <strong>7 sayfa</strong> ve toplam <strong>49 hata</strong> var. CSS dosyası (<code>css/stil.css</code>) ve görseller doğrudur; hata aramana gerek yok.</p>
+<div class="kutu"><strong>Elindekiler</strong><ul><li><code>Hatali-Site\</code> — hatalarla dolu, çalışan site. <code>index.html</code> dosyasından aç; sayfalar bağlantılarla birbirine bağlı.</li><li><code>Dogru-Gorunum\</code> — her sayfanın <em>olması gereken</em> görünümü (PNG). Dosya adı sayfa adıyla aynıdır (<code>index.png</code> ↔ <code>index.html</code>). Doğru sitenin kodu sende yoktur.</li><li>Bu kâğıt: sayfa başına hata sayısı, kategoriler ve cevap tabloları.</li></ul></div>
+<h2>Nasıl çalışacaksın?</h2>
+<ol><li><strong>Karşılaştır:</strong> hatalı sayfayı tarayıcıda aç, <code>Dogru-Gorunum</code> içindeki resimle yan yana koy. Farkı bul (yazı, liste işareti, tablo, görsel, yerleşim, bağlantı rengi…).</li><li><strong>İncele:</strong> sayfanın kodunu kod düzenleyicide aç. Farkı gördüğün yerin kodunu oku; resimde görünmeyen hatalar için kodu baştan sona oku, F12 (Geliştirici Araçları) &gt; Ağ/Konsol sekmesine bak.</li><li><strong>Dene:</strong> bağlantılara tıkla, etiketlere (label) tıkla, formu gönder, sekme başlığına bak. Çalışmayan her şey bir ipucudur.</li><li><strong>Düzelt ve yaz:</strong> hatayı düzelt, kaydet, sayfayı yenile. Cevap tablosuna <em>satır no · hatalı kod · doğrusu · kategori · neden yanlış</em> yaz.</li></ol>
+<div class="kutu"><strong>Görüntüden anlaşılmayan hatalar:</strong> Her sayfanın başlığında kaç hatanın <em>yalnız kodda</em> görüldüğü yazılıdır (ör. <code>lang</code>, <code>title</code>, <code>alt</code>, <code>label for</code>, <code>name</code>, bağlantı adresleri). Bunlar resimle karşılaştırmada çıkmaz; kodu satır satır okuyarak ve sayfayı kullanarak bulmalısın. Sayıyı bulduğunda dur: <strong>her sayfanın hata sayısı yazılıdır.</strong> Sayfalar kolaydan zora doğru sıralıdır; sırayla ilerlemeni öneririz.</div>
+<h2>Hata kategorileri</h2>
+<table><tr><th>No</th><th>Kategori</th><th>Örnek</th></tr>
+<tr><td><strong>1</strong></td><td>İskelet / meta / lang</td><td>DOCTYPE, meta, lang, title</td></tr>
+<tr><td><strong>2</strong></td><td>Başlık</td><td>h1–h6 sırası ve seçimi</td></tr>
+<tr><td><strong>3</strong></td><td>Metin biçimlendirme</td><td>strong, em, sub/sup, blockquote, br</td></tr>
+<tr><td><strong>4</strong></td><td>Liste</td><td>ul / ol / li, iç içe liste</td></tr>
+<tr><td><strong>5</strong></td><td>Bağlantı</td><td>href, mailto:, tel:, sayfa içi (#), göreli yol, link rel</td></tr>
+<tr><td><strong>6</strong></td><td>Görsel</td><td>src, alt, genişlik/yükseklik, görsel bağlantısı</td></tr>
+<tr><td><strong>7</strong></td><td>Semantik yapı</td><td>header, nav, main, section, aside, figure, footer</td></tr>
+<tr><td><strong>8</strong></td><td>Tablo</td><td>caption, th/td, scope, colspan, rowspan, thead/tbody</td></tr>
+<tr><td><strong>9</strong></td><td>Form</td><td>form, label, input type, name, required, select, textarea, button</td></tr>
+<tr><td><strong>10</strong></td><td>class / id / for eşleşmesi</td><td>class, id, for, href=&quot;#…&quot; eşleşmesi</td></tr>
+<tr><td><strong>11</strong></td><td>Kapanış / iç içe geçme</td><td>kapanmayan ya da yanlış sırada kapanan etiket</td></tr>
+</table>
+<p>Her hata bu kategorilerden birine girer; tabloya kategori numarasını yaz.</p>
+<h2>Sayfa 1 · Anasayfa (<code>index.html</code>) <span class="rozet">Kolay</span></h2>
+<div class="sayfa-kart"><a href="Dogru-Gorunum/index.png"><img src="Dogru-Gorunum/index.png" alt="Anasayfa sayfasının olması gereken görünümü"></a>
+<div><p>Kulübün tanıtım sayfası.</p><p><strong>Bu sayfada 7 hata var.</strong> Bunlardan <strong>5</strong> tanesi görüntüden anlaşılmaz, yalnız kodda görünür.</p><p>Resmi büyütmek için üzerine tıkla.</p></div></div>
+<table><tr><th style="width:34px">#</th><th style="width:70px">Dosya · satır</th><th>Hatalı kod</th><th>Doğrusu</th><th style="width:60px">Kat. no</th><th>Neden yanlış / ne işe yarar</th></tr>
+<tr class="bos"><td>1</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>2</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>3</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>4</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>5</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>6</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>7</td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+<h2>Sayfa 2 · Hakkımızda (<code>hakkimizda.html</code>) <span class="rozet">Kolay</span></h2>
+<div class="sayfa-kart"><a href="Dogru-Gorunum/hakkimizda.png"><img src="Dogru-Gorunum/hakkimizda.png" alt="Hakkımızda sayfasının olması gereken görünümü"></a>
+<div><p>Metin, alıntı, liste ve görsel.</p><p><strong>Bu sayfada 8 hata var.</strong> Bunlardan <strong>3</strong> tanesi görüntüden anlaşılmaz, yalnız kodda görünür.</p><p>Resmi büyütmek için üzerine tıkla.</p></div></div>
+<table><tr><th style="width:34px">#</th><th style="width:70px">Dosya · satır</th><th>Hatalı kod</th><th>Doğrusu</th><th style="width:60px">Kat. no</th><th>Neden yanlış / ne işe yarar</th></tr>
+<tr class="bos"><td>1</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>2</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>3</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>4</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>5</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>6</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>7</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>8</td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+<h2>Sayfa 3 · Program (<code>program.html</code>) <span class="rozet">Orta</span></h2>
+<div class="sayfa-kart"><a href="Dogru-Gorunum/program.png"><img src="Dogru-Gorunum/program.png" alt="Program sayfasının olması gereken görünümü"></a>
+<div><p>Takvim ve sorumlular tabloları.</p><p><strong>Bu sayfada 7 hata var.</strong> Bunlardan <strong>2</strong> tanesi görüntüden anlaşılmaz, yalnız kodda görünür.</p><p>Resmi büyütmek için üzerine tıkla.</p></div></div>
+<table><tr><th style="width:34px">#</th><th style="width:70px">Dosya · satır</th><th>Hatalı kod</th><th>Doğrusu</th><th style="width:60px">Kat. no</th><th>Neden yanlış / ne işe yarar</th></tr>
+<tr class="bos"><td>1</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>2</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>3</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>4</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>5</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>6</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>7</td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+<h2>Sayfa 4 · Galeri (<code>galeri.html</code>) <span class="rozet">Orta</span></h2>
+<div class="sayfa-kart"><a href="Dogru-Gorunum/galeri.png"><img src="Dogru-Gorunum/galeri.png" alt="Galeri sayfasının olması gereken görünümü"></a>
+<div><p>Fotoğraflar ve sayfa yapısı.</p><p><strong>Bu sayfada 7 hata var.</strong> Bunlardan <strong>2</strong> tanesi görüntüden anlaşılmaz, yalnız kodda görünür.</p><p>Resmi büyütmek için üzerine tıkla.</p></div></div>
+<table><tr><th style="width:34px">#</th><th style="width:70px">Dosya · satır</th><th>Hatalı kod</th><th>Doğrusu</th><th style="width:60px">Kat. no</th><th>Neden yanlış / ne işe yarar</th></tr>
+<tr class="bos"><td>1</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>2</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>3</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>4</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>5</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>6</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>7</td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+<h2>Sayfa 5 · Kaynaklar (<code>kaynaklar.html</code>) <span class="rozet">Orta-Zor</span></h2>
+<div class="sayfa-kart"><a href="Dogru-Gorunum/kaynaklar.png"><img src="Dogru-Gorunum/kaynaklar.png" alt="Kaynaklar sayfasının olması gereken görünümü"></a>
+<div><p>Dış, iç ve sayfalar arası bağlantılar.</p><p><strong>Bu sayfada 8 hata var.</strong> Bunlardan <strong>7</strong> tanesi görüntüden anlaşılmaz, yalnız kodda görünür.</p><p>Resmi büyütmek için üzerine tıkla.</p></div></div>
+<table><tr><th style="width:34px">#</th><th style="width:70px">Dosya · satır</th><th>Hatalı kod</th><th>Doğrusu</th><th style="width:60px">Kat. no</th><th>Neden yanlış / ne işe yarar</th></tr>
+<tr class="bos"><td>1</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>2</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>3</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>4</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>5</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>6</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>7</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>8</td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+<h2>Sayfa 6 · İletişim (<code>iletisim.html</code>) <span class="rozet">Zor</span></h2>
+<div class="sayfa-kart"><a href="Dogru-Gorunum/iletisim.png"><img src="Dogru-Gorunum/iletisim.png" alt="İletişim sayfasının olması gereken görünümü"></a>
+<div><p>Katılım formu ve iletişim bilgileri.</p><p><strong>Bu sayfada 9 hata var.</strong> Bunlardan <strong>7</strong> tanesi görüntüden anlaşılmaz, yalnız kodda görünür.</p><p>Resmi büyütmek için üzerine tıkla.</p></div></div>
+<table><tr><th style="width:34px">#</th><th style="width:70px">Dosya · satır</th><th>Hatalı kod</th><th>Doğrusu</th><th style="width:60px">Kat. no</th><th>Neden yanlış / ne işe yarar</th></tr>
+<tr class="bos"><td>1</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>2</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>3</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>4</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>5</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>6</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>7</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>8</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>9</td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+<h2>Sayfa 7 · Teşekkür (<code>tesekkur.html</code>) <span class="rozet">Kolay</span></h2>
+<div class="sayfa-kart"><a href="Dogru-Gorunum/tesekkur.png"><img src="Dogru-Gorunum/tesekkur.png" alt="Teşekkür sayfasının olması gereken görünümü"></a>
+<div><p>Formun gönderildiği sayfa.</p><p><strong>Bu sayfada 3 hata var.</strong> Bunlardan <strong>2</strong> tanesi görüntüden anlaşılmaz, yalnız kodda görünür.</p><p>Resmi büyütmek için üzerine tıkla.</p></div></div>
+<table><tr><th style="width:34px">#</th><th style="width:70px">Dosya · satır</th><th>Hatalı kod</th><th>Doğrusu</th><th style="width:60px">Kat. no</th><th>Neden yanlış / ne işe yarar</th></tr>
+<tr class="bos"><td>1</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>2</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="bos"><td>3</td><td></td><td></td><td></td><td></td><td></td></tr>
+</table>
+<h2>Bitirince kendini kontrol et</h2>
+<ul><li>Her sayfada hata sayısı kadar satır doldurdun mu?</li><li>Bütün sayfaları <code>Dogru-Gorunum</code> ile karşılaştırdın mı?</li><li>Menüdeki bütün bağlantılar çalışıyor, form <code>tesekkur.html</code> sayfasına gidiyor mu?</li><li>Her sayfanın sekme başlığı dolu ve sayfa dili tanımlı mı?</li></ul>
+</body>
+</html>

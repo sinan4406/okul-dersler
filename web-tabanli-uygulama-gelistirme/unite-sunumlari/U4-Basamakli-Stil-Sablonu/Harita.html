@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U4 · CSS Konu Haritası</title>
+<style>
+  :root{--bg:#0f172a;--card:#1e293b;--tx:#e2e8f0;--mut:#94a3b8}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--tx);padding:24px}
+  h1{margin:0 0 4px;font-size:28px}
+  .alt{color:var(--mut);margin-bottom:24px}
+  .kok{background:#334155;border-radius:14px;padding:14px 20px;display:inline-block;font-size:20px;font-weight:700;margin-bottom:20px}
+  .dal{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+  .grup{background:var(--card);border-radius:14px;padding:16px;border-top:6px solid var(--r)}
+  .grup h2{margin:0 0 2px;font-size:18px;color:var(--r)}
+  .kitap{color:var(--mut);font-size:12px;margin-bottom:10px}
+  .s{background:#0f172a;border-left:4px solid var(--r);border-radius:8px;padding:10px 12px;margin:8px 0}
+  .s b{display:block;font-size:14px}
+  .s span{font-size:12px;color:var(--mut)}
+  ul{margin:6px 0 0;padding-left:18px;font-size:13px}
+  li{margin:2px 0}
+  code{background:#334155;padding:1px 5px;border-radius:4px;font-size:12px}
+  .ok{text-align:center;font-size:22px;color:var(--mut);margin:14px 0 0}
+  .alt2{margin-top:24px;background:var(--card);border-radius:14px;padding:16px}
+  .alt2 h2{margin:0 0 8px;font-size:16px}
+  .hafta{display:flex;flex-wrap:wrap;gap:8px}
+  .hafta div{background:#0f172a;border-radius:8px;padding:8px 12px;font-size:13px}
+</style>
+</head>
+<body>
+<h1>U4 · Basamaklı Stil Şablonu (CSS) — Konu Haritası</h1>
+<div class="alt">8 sunum · kitap s. 103–164 · soldan sağa ve yukarıdan aşağıya öğrenme sırası</div>
+
+<div class="kok">CSS: Web sayfasının görünümü</div>
+
+<div class="dal">
+
+  <div class="grup" style="--r:#38bdf8">
+    <h2>A · CSS Yazmak: Temeller</h2>
+    <div class="kitap">4.1 · s. 104–124</div>
+    <div class="s"><b>S1 · Ekleme Yöntemleri ve Temel Seçiciler</b>
+      <ul>
+        <li>Kural anatomisi: seçici · özellik · değer</li>
+        <li>Satır içi · sayfa içi · sayfa dışı (<code>&lt;link&gt;</code>)</li>
+        <li>Etiket · <code>#id</code> · <code>.sınıf</code> · çoklu seçici</li>
+      </ul></div>
+    <div class="s"><b>S2 · İlişki ve Durum Seçicileri</b>
+      <ul>
+        <li>HTML ağacı: kapsayan, çocuk, torun, kardeş</li>
+        <li><code>A&gt;B</code> ile <code>A B</code> farkı</li>
+        <li>Sözde sınıf <code>:hover</code> … · sözde eleman <code>::before</code> …</li>
+      </ul></div>
+  </div>
+
+  <div class="grup" style="--r:#a78bfa">
+    <h2>B · Kutu ve Yerleşim</h2>
+    <div class="kitap">4.2 · s. 124–137</div>
+    <div class="s"><b>S3 · Kutu Modeli ve Görünüm</b>
+      <ul>
+        <li>content · padding · border · margin</li>
+        <li>px · % · em · vw/vh</li>
+        <li><code>display</code>: none, inline, block, inline-block</li>
+      </ul></div>
+    <div class="s"><b>S4 · Yerleşim ve Konumlandırma</b>
+      <ul>
+        <li><code>float</code> ve <code>clear</code></li>
+        <li><code>position</code>: static, relative, absolute, fixed</li>
+        <li><code>z-index</code> · kart tasarımı</li>
+      </ul></div>
+  </div>
+
+  <div class="grup" style="--r:#f472b6">
+    <h2>C · Renk ve Yazı</h2>
+    <div class="kitap">4.3 · s. 137–142</div>
+    <div class="s"><b>S5 · Renk ve Tipografi</b>
+      <ul>
+        <li>Renk adı · <code>rgb()</code> · <code>rgba()</code> · <code>#hex</code></li>
+        <li><code>linear-gradient</code> · arka plan resmi</li>
+        <li><code>font-*</code>, <code>text-*</code> · <code>transition</code></li>
+      </ul></div>
+  </div>
+
+  <div class="grup" style="--r:#34d399">
+    <h2>D · Duyarlı Tasarım</h2>
+    <div class="kitap">4.4 · s. 142–145</div>
+    <div class="s"><b>S6 · Duyarlılık ve Medya Sorguları</b>
+      <ul>
+        <li>Aynı sayfa, farklı ekranlar</li>
+        <li><code>@media</code> · min-width / max-width</li>
+        <li>Framework kavramı → S7'ye köprü</li>
+      </ul></div>
+  </div>
+
+  <div class="grup" style="--r:#fbbf24">
+    <h2>E · Hazır Kütüphane: Bootstrap</h2>
+    <div class="kitap">4.4.3 · s. 145–163</div>
+    <div class="s"><b>S7 · Bağlantı, Konteyner ve Grid</b>
+      <ul>
+        <li><code>container</code> · 5 ekran boyutu</li>
+        <li><code>row</code> + 12 sütun, <code>col-*</code></li>
+        <li>Renk, tipografi, tablo, kenarlık sınıfları</li>
+      </ul></div>
+    <div class="s"><b>S8 · Bootstrap Bileşenleri</b>
+      <ul>
+        <li>jumbotron · card · alert · badge · btn</li>
+        <li>nav · dropdown · navbar</li>
+        <li>collapse · modal · carousel · form · ikon</li>
+      </ul></div>
+  </div>
+
+</div>
+
+<div class="ok">S1 → S2 → S3 → S4 → S5 → S6 → S7 → S8</div>
+
+<div class="alt2">
+  <h2>Yıllık plan (haftada 9 saat)</h2>
+  <div class="hafta">
+    <div><b>H9</b> · S1, S2, S3 girişi</div>
+    <div><b>H11</b> · S3, S4, S5 girişi</div>
+    <div><b>H12</b> · S5</div>
+    <div><b>H13</b> · S6, S7</div>
+    <div><b>H14</b> · S7, S8</div>
+  </div>
+</div>
+</body>
+</html>
