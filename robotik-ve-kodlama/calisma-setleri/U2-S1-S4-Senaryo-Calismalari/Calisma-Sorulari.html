@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Senaryo Çalışmaları — Gerçek Hayattan 5 Proje</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef2f6;color:#1d2733;font:16px/1.55 "Segoe UI",Arial,sans-serif}
+header{background:#14365c;color:#fff;padding:22px 16px}
+header div,main{max-width:900px;margin:0 auto}
+h1{margin:0;font-size:25px}header p{margin:6px 0 0;opacity:.9}
+main{padding:14px}
+nav a{display:inline-block;margin:0 6px 6px 0;padding:6px 12px;background:#fff;border:1px solid #c9d4e0;border-radius:20px;color:#14365c;text-decoration:none;font-size:14px}
+section{background:#fff;border:1px solid #d5dde7;border-radius:12px;padding:18px;margin:0 0 18px}
+h2{margin:0 0 4px;font-size:20px;color:#14365c}h3{margin:16px 0 6px;font-size:15px;color:#14365c}
+.tag{display:inline-block;font-size:13px;background:#e3edf8;border-radius:12px;padding:2px 10px;margin-right:6px}
+ul,ol{margin:4px 0;padding-left:22px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border:1px solid #d5dde7;padding:5px 9px;text-align:left;vertical-align:top}th{background:#f0f4f9}
+.sim{background:#16202c;color:#e8eef5;border-radius:12px;padding:14px}
+.sim h4{margin:0 0 10px;font-size:13px;letter-spacing:.05em;color:#9fb3c8}
+.scene{background:#22303f;border-radius:10px;padding:12px;text-align:center;min-height:170px}
+.scene svg{width:100%;max-width:460px;height:auto}
+.board{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:12px 0}
+.part{text-align:center;font-size:12px;min-width:62px}
+.led{width:30px;height:30px;margin:0 auto 4px;border-radius:50%;background:#3b4754;position:relative;border:2px solid #5d6b7a}
+.led i{position:absolute;inset:0;border-radius:50%;background:var(--c);opacity:0;box-shadow:0 0 16px 6px var(--c)}
+.ctrl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center}
+.btn{font:600 15px "Segoe UI",Arial;padding:12px 20px;border-radius:10px;border:0;background:#2f80ed;color:#fff;cursor:pointer;box-shadow:0 4px 0 #1b56a5}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1b56a5}
+.pot{display:flex;gap:8px;align-items:center;font-size:14px}.pot input{width:220px;max-width:55vw}
+.rst{background:none;border:1px solid #6b7c8f;color:#cfd9e4;border-radius:8px;padding:6px 12px;cursor:pointer}
+pre{background:#0b1118;color:#8ef0a4;border-radius:8px;padding:8px 10px;height:96px;overflow:auto;font-size:13px;margin:12px 0 0}
+.note{background:#fff6dc;border-left:4px solid #e0a800;padding:8px 12px;border-radius:6px;font-size:14px}
+.id{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}.id span{border-bottom:1px solid #fff;min-width:190px;padding-bottom:14px}
+code{background:#eef2f6;border-radius:4px;padding:0 4px}
+.code{white-space:pre;overflow:auto;height:auto;color:#dce7f3;font-size:13px}
+@media print{.sim,nav{display:none}body{background:#fff}section{break-inside:avoid;border-color:#999}header{background:#fff;color:#000}.id span{border-color:#000}}
+</style></head><body>
+<header><div><h1>Senaryo Çalışmaları — Gerçek Hayattan 5 Proje</h1><p>Robotik ve Kodlama · U2 · Buton, potansiyometre, PWM, LED, for, if-else</p></div></header>
+<main><nav><a href="#s1">1. Apartman Merdiven Otomatiği</a><a href="#s2">2. Ütü Kumaş Ayarı Göstergesi</a><a href="#s3">3. Su Sebili Filtre Ömrü</a><a href="#s4">4. Mikrodalga Fırın Zamanlayıcısı</a><a href="#s5">5. Otomatik Araç Yıkama İstasyonu</a></nav><section><b>Nasıl çalışacaksın?</b><ol><li>Senaryoyu oku.</li><li>Simülasyonda her düğmeyi dene; "ne zaman, ne oluyor?" sorusuna cevap ver.</li><li>Devreyi Tinkercad'de ya da gerçek kartta kur.</li><li>Programı kendin yaz, simülasyonla karşılaştır.</li></ol><p class="note">Güvenlik: her LED'e 220 Ω direnç bağla. Kabloları değiştirirken USB kablosunu çıkar.</p></section><section id="s1"><h2>1. Apartman Merdiven Otomatiği</h2><p><span class="tag">Kolay</span><span class="tag">buton · potansiyometre · PWM · for · if</span></p><p>Apartmana girdin, merdivenler karanlık. Duvardaki düğmeye bir kez basıyorsun; lamba yanıyor, sen çıkarken bir süre açık kalıyor, sonra birden değil yavaş yavaş sönüyor.</p><div class="sim" id="q1"><h4>SİMÜLASYON — dene, izle, sonra Arduino'da yap</h4><div class="scene"><svg viewBox="0 0 400 170"><rect width="400" height="170" fill="#0e151e"/>
+<path d="M20 165h60v-25h60v-25h60v-25h60v-25h60V40h60v125z" fill="#56616e"/>
+<circle cx="200" cy="30" r="14" fill="#444"/><g data-pin="D9" style="opacity:0"><rect width="400" height="170" fill="#ffd96a" opacity=".3"/><circle cx="200" cy="30" r="16" fill="#ffe27a"/></g>
+<text x="200" y="12" fill="#cfd9e4" font-size="11" text-anchor="middle">Merdiven lambası</text></svg></div><div class="board"><div class="part"><div class="led" style="--c:#ffd60a"><i data-pin="D9"></i></div>Lamba<br><b>D9</b></div></div><div class="ctrl"><label class="pot">Parlaklık ayarı <input type="range" min="0" max="1023" value="1023"> <span class="pv">1023</span> <small>(A0)</small></label><button type="button" class="btn" data-btn="D2">Merdiven düğmesi <small>(D2)</small></button><button type="button" class="rst">Baştan başlat</button></div><pre aria-label="Seri port ekranı"></pre></div><h3>Devre bağlantısı</h3><table><tr><th>Eleman</th><th>Bağlantı</th></tr><tr><td>Potansiyometre</td><td>Yan bacaklar 5V ve GND, orta bacak A0</td></tr><tr><td>Düğme (buton)</td><td>Bir ucu 5V, diğer ucu D2; D2 ucundan 10 kΩ ile GND</td></tr><tr><td>Lamba (sarı LED)</td><td>D9 – 220 Ω – LED – GND</td></tr></table><h3>Sistem nasıl davranmalı?</h3><ul><li>Başlangıçta lamba sönüktür.</li><li>Yönetici, ayar düğmesiyle lambanın parlaklığını belirler: potansiyometre <code>map</code> ile 0–255 arasına çevrilir.</li><li>Butona basılınca lamba ayarlanan parlaklıkta yanar ve seri port ekranına <code>Isik acildi</code> yazılır.</li><li>Lamba 4 saniye bu parlaklıkta kalır.</li><li>Sonra yumuşakça söner: parlaklık 5'er 5'er azalır, her adımda 40 ms beklenir. Sonunda tamamen söner ve <code>Isik sondu</code> yazılır.</li><li>Lamba yanarken ve sönerken butona basmak bir şeyi değiştirmez.</li></ul><h3>Görevin</h3><p>Devreyi kur ve lambayı simülasyondaki gibi çalıştıran programı yaz.</p><p><b>Bitirdiysen:</b> Yanma süresini 10 saniye yapıp deneyebilirsin.</p></section><section id="s2"><h2>2. Ütü Kumaş Ayarı Göstergesi</h2><p><span class="tag">Kolay – Orta</span><span class="tag">potansiyometre · PWM (RGB LED) · if-else</span></p><p>Ütünün üzerindeki ayar çarkını çevirdikçe küçük gösterge ışığı renk değiştirir; böylece hangi kumaş için ayarlandığını bir bakışta anlarsın.</p><div class="sim" id="q2"><h4>SİMÜLASYON — dene, izle, sonra Arduino'da yap</h4><div class="scene"><svg viewBox="0 0 400 170"><path d="M70 135q10-75 110-80h90q55 10 70 80z" fill="#c9d3de"/>
+<path d="M140 57q5-35 45-35h60q28 3 28 35" fill="none" stroke="#c9d3de" stroke-width="14"/>
+<rect x="60" y="135" width="290" height="14" rx="5" fill="#8793a0"/>
+<circle cx="220" cy="103" r="17" fill="#3b4754"/><g data-rgb style="opacity:0"><circle cx="220" cy="103" r="17" style="fill:var(--c)"/></g>
+<text class="ad" x="200" y="166" fill="#e8eef5" font-size="14" text-anchor="middle">KAPALI</text></svg></div><div class="board"><div class="part"><div class="led"><i data-rgb></i></div>RGB LED<br><b>11 · 10 · 9</b></div></div><div class="ctrl"><label class="pot">Ayar çarkı <input type="range" min="0" max="1023" value="0"> <span class="pv">0</span> <small>(A0)</small></label><button type="button" class="rst">Baştan başlat</button></div><pre aria-label="Seri port ekranı"></pre></div><h3>Devre bağlantısı</h3><table><tr><th>Eleman</th><th>Bağlantı</th></tr><tr><td>Potansiyometre</td><td>Yan bacaklar 5V ve GND, orta bacak A0</td></tr><tr><td>RGB LED (ortak katot)</td><td>Kırmızı D11, yeşil D10, mavi D9 (her birine ayrı 220 Ω); ortak bacak GND</td></tr></table><h3>Sistem nasıl davranmalı?</h3><ul><li>Potansiyometre değeri <code>map</code> ile 0–100 arasına çevrilir.</li><li>0–9: RGB LED sönük, <code>KAPALI</code></li><li>10–39: mavi, <code>SENTETIK</code></li><li>40–69: yeşil, <code>YUN</code></li><li>70–100: kırmızı, <code>PAMUK</code></li><li>Seri port ekranına yarım saniyede bir ayar ve kumaş adı yazılır; örnek: <code>Ayar: 55 - YUN</code></li></ul><h3>Görevin</h3><p>Devreyi kur ve göstergeyi çalıştıran programı yaz.</p><p><b>Bitirdiysen:</b> Bir kumaş daha ekle: kendi seçtiğin aralıkta, kırmızı + yeşil + mavi karışımıyla yeni bir renk.</p></section><section id="s3"><h2>3. Su Sebili Filtre Ömrü</h2><p><span class="tag">Orta</span><span class="tag">iki buton · sayaç · for · if-else</span></p><p>Okuldaki su sebilinin filtresi belli sayıda bardaktan sonra değişmeli. Cihaz kalan hakkı ışıklarla gösteriyor; hak bitince uyarı veriyor. Görevli filtreyi değiştirince yenileme düğmesine basıyor. (Deneme için filtre 5 bardaklık.)</p><div class="sim" id="q3"><h4>SİMÜLASYON — dene, izle, sonra Arduino'da yap</h4><div class="scene"><svg viewBox="0 0 400 170"><rect x="130" y="8" width="140" height="156" rx="12" fill="#dfe6ee"/>
+<rect x="155" y="20" width="90" height="38" rx="6" fill="#7cc4f5"/><rect x="190" y="66" width="20" height="18" fill="#8793a0"/>
+<rect class="su" x="197" y="84" width="6" height="34" fill="#3b8bff" style="opacity:0"/>
+<path d="M178 108h44l-5 40h-34z" fill="none" stroke="#56616e" stroke-width="3"/>
+<text class="kalan" x="200" y="47" font-size="16" fill="#0e2a47" text-anchor="middle">Kalan: 5</text></svg></div><div class="board"><div class="part"><div class="led" style="--c:#3b8bff"><i data-pin="D4"></i></div>Hak 1<br><b>D4</b></div><div class="part"><div class="led" style="--c:#3b8bff"><i data-pin="D5"></i></div>Hak 2<br><b>D5</b></div><div class="part"><div class="led" style="--c:#3b8bff"><i data-pin="D6"></i></div>Hak 3<br><b>D6</b></div><div class="part"><div class="led" style="--c:#3b8bff"><i data-pin="D7"></i></div>Hak 4<br><b>D7</b></div><div class="part"><div class="led" style="--c:#3b8bff"><i data-pin="D8"></i></div>Hak 5<br><b>D8</b></div><div class="part"><div class="led" style="--c:#ff3b30"><i data-pin="D12"></i></div>Uyarı<br><b>D12</b></div></div><div class="ctrl"><button type="button" class="btn" data-btn="D2">Bardak doldur <small>(D2)</small></button><button type="button" class="btn" data-btn="D3">Filtre yenilendi <small>(D3)</small></button><button type="button" class="rst">Baştan başlat</button></div><pre aria-label="Seri port ekranı"></pre></div><h3>Devre bağlantısı</h3><table><tr><th>Eleman</th><th>Bağlantı</th></tr><tr><td>Bardak butonu</td><td>Bir ucu 5V, diğer ucu D2; D2 ucundan 10 kΩ ile GND</td></tr><tr><td>Yenileme butonu</td><td>Bir ucu 5V, diğer ucu D3; D3 ucundan 10 kΩ ile GND</td></tr><tr><td>5 mavi LED</td><td>D4, D5, D6, D7, D8 – her biri 220 Ω ile GND</td></tr><tr><td>Kırmızı uyarı LED'i</td><td>D12 – 220 Ω – LED – GND</td></tr></table><h3>Sistem nasıl davranmalı?</h3><ul><li>Başlangıçta 5 mavi LED de yanar (kalan hak 5).</li><li>Bardak butonuna her basışta hak 1 azalır, sağdan bir mavi LED söner; seri porta <code>Kalan: 4</code> gibi yazılır. Butona kısa bas: bir basış bir bardak sayılmalı.</li><li>Hak 0 olunca <code>FILTREYI DEGISTIR</code> yazılır ve kırmızı LED yanıp sönmeye başlar.</li><li>Hak 0 iken bardak butonu çalışmaz; sayı eksiye inmez.</li><li>Yenileme butonu hakkı tekrar 5 yapar, kırmızı LED söner.</li></ul><h3>Görevin</h3><p>Devreyi kur ve sebilin programını yaz. LED'leri <code>for</code> döngüsüyle yak/söndür.</p><p><b>Bitirdiysen:</b> Hak 1 kaldığında son mavi LED'i yanıp söndür.</p></section><section id="s4"><h2>4. Mikrodalga Fırın Zamanlayıcısı</h2><p><span class="tag">Orta – Zor</span><span class="tag">potansiyometre · map · buton · for · LED</span></p><p>Mikrodalgada önce süre düğmesini çevirip süreyi ayarlarsın, sonra Başlat'a basarsın. İç lamba yanar, fırın geri sayar, bitince seni uyarır.</p><div class="sim" id="q4"><h4>SİMÜLASYON — dene, izle, sonra Arduino'da yap</h4><div class="scene"><svg viewBox="0 0 400 170"><rect x="40" y="12" width="320" height="146" rx="12" fill="#c9d3de"/>
+<rect x="56" y="28" width="220" height="114" rx="8" fill="#1a222c"/><g data-pin="D9" style="opacity:0"><rect x="56" y="28" width="220" height="114" rx="8" fill="#ffd96a" opacity=".75"/></g>
+<ellipse cx="166" cy="122" rx="70" ry="10" fill="#8793a0"/><path d="M130 118q2-38 36-38t36 38z" fill="#c66a3a"/>
+<rect x="288" y="30" width="60" height="34" rx="5" fill="#0b1118"/><text class="sure" x="318" y="53" fill="#8ef0a4" font-size="18" text-anchor="middle">6</text></svg></div><div class="board"><div class="part"><div class="led" style="--c:#ffd60a"><i data-pin="D9"></i></div>İç lamba<br><b>D9</b></div><div class="part"><div class="led" style="--c:#ff3b30"><i data-pin="D8"></i></div>Pişiriyor<br><b>D8</b></div><div class="part"><div class="led" style="--c:#2ee66b"><i data-pin="D7"></i></div>Hazır<br><b>D7</b></div></div><div class="ctrl"><label class="pot">Süre düğmesi <input type="range" min="0" max="1023" value="500"> <span class="pv">500</span> <small>(A0)</small></label><button type="button" class="btn" data-btn="D2">Başlat <small>(D2)</small></button><button type="button" class="rst">Baştan başlat</button></div><pre aria-label="Seri port ekranı"></pre></div><h3>Devre bağlantısı</h3><table><tr><th>Eleman</th><th>Bağlantı</th></tr><tr><td>Potansiyometre</td><td>Yan bacaklar 5V ve GND, orta bacak A0</td></tr><tr><td>Başlat butonu</td><td>Bir ucu 5V, diğer ucu D2; D2 ucundan 10 kΩ ile GND</td></tr><tr><td>İç lamba (sarı)</td><td>D9 – 220 Ω – LED – GND</td></tr><tr><td>Pişiriyor (kırmızı)</td><td>D8 – 220 Ω – LED – GND</td></tr><tr><td>Hazır (yeşil)</td><td>D7 – 220 Ω – LED – GND</td></tr></table><h3>Sistem nasıl davranmalı?</h3><ul><li>Potansiyometre <code>map</code> ile 3–10 saniyeye çevrilir. Bekleme sırasında süre değiştikçe seri porta <code>Sure: 6</code> gibi yazılır.</li><li>Başlat'a basılınca iç lamba yanar.</li><li>Geri sayım yapılır: her saniye kalan süre yazılır (6, 5, 4 …) ve kırmızı LED o saniyede bir kez yanıp söner (yarım saniye yanık, yarım saniye sönük).</li><li>Süre bitince iç lamba söner, <code>AFIYET OLSUN</code> yazılır, yeşil LED 3 kez yanıp söner.</li><li>Pişirme sırasında düğmeyi çevirmek ya da butona basmak süreyi değiştirmez.</li></ul><h3>Görevin</h3><p>Devreyi kur ve fırının programını yaz.</p><p><b>Bitirdiysen:</b> Son 3 saniyede kırmızı LED daha hızlı yanıp sönsün (her saniyede 2 kez).</p></section><section id="s5"><h2>5. Otomatik Araç Yıkama İstasyonu</h2><p><span class="tag">Zor</span><span class="tag">potansiyometre · buton · for · if-else · PWM · RGB LED</span></p><p>Akaryakıt istasyonundaki yıkama tünelinde müşteri programı çarktan seçip Başlat'a basar. Tünel; su, köpük ve kurutma aşamalarını sırayla yapar. Tabela ışığı o anki aşamayı gösterir.</p><div class="sim" id="q5"><h4>SİMÜLASYON — dene, izle, sonra Arduino'da yap</h4><div class="scene"><svg viewBox="0 0 400 170"><rect width="400" height="170" fill="#1a2735"/><rect x="40" y="10" width="320" height="14" fill="#8793a0"/><rect x="40" y="10" width="12" height="150" fill="#8793a0"/><rect x="348" y="10" width="12" height="150" fill="#8793a0"/>
+<path d="M95 135v-28l40-8 30-32h75l35 32 32 8v28z" fill="#e2574c"/><circle cx="140" cy="138" r="18" fill="#111"/><circle cx="262" cy="138" r="18" fill="#111"/>
+<g class="su" style="opacity:0" stroke="#5aa9ff" stroke-width="4" stroke-dasharray="8 8"><path d="M90 28v70M140 28v45M190 28v35M240 28v35M290 28v60"/></g>
+<g class="kopuk" style="opacity:0" fill="#fff"><circle cx="150" cy="82" r="16"/><circle cx="178" cy="68" r="19"/><circle cx="212" cy="66" r="15"/><circle cx="244" cy="82" r="18"/><circle cx="115" cy="103" r="12"/><circle cx="290" cy="103" r="13"/></g>
+<g class="fan" style="opacity:0" stroke="#ffd60a" stroke-width="5" fill="none"><path d="M60 60q20-10 40 0t40 0M60 82q15-9 30 0t30 0M270 50q20-10 40 0t30 0"/></g>
+<circle cx="380" cy="40" r="14" fill="#3b4754"/><g data-rgb style="opacity:0"><circle cx="380" cy="40" r="14" style="fill:var(--c)"/></g>
+<text class="durum" x="200" y="166" fill="#e8eef5" font-size="14" text-anchor="middle">GİRİŞ SERBEST</text></svg></div><div class="board"><div class="part"><div class="led"><i data-rgb></i></div>RGB LED<br><b>11 · 10 · 9</b></div><div class="part"><div class="led" style="--c:#ffd60a"><i data-pin="D6"></i></div>Kurutma fanı<br><b>D6</b></div></div><div class="ctrl"><label class="pot">Program çarkı <input type="range" min="0" max="1023" value="200"> <span class="pv">200</span> <small>(A0)</small></label><button type="button" class="btn" data-btn="D2">Başlat <small>(D2)</small></button><button type="button" class="rst">Baştan başlat</button></div><pre aria-label="Seri port ekranı"></pre></div><h3>Devre bağlantısı</h3><table><tr><th>Eleman</th><th>Bağlantı</th></tr><tr><td>Potansiyometre</td><td>Yan bacaklar 5V ve GND, orta bacak A0</td></tr><tr><td>Başlat butonu</td><td>Bir ucu 5V, diğer ucu D2; D2 ucundan 10 kΩ ile GND</td></tr><tr><td>RGB LED (ortak katot)</td><td>Kırmızı D11, yeşil D10, mavi D9 (her birine ayrı 220 Ω); ortak bacak GND</td></tr><tr><td>Kurutma fanı (LED ile temsil)</td><td>D6 – 220 Ω – LED – GND</td></tr></table><h3>Sistem nasıl davranmalı?</h3><ul><li>Beklerken tabela <b>yeşil</b> yanar (giriş serbest).</li><li>Potansiyometre <code>map</code> ile 0–100'e çevrilir: 0–33 → 1 tur, 34–66 → 2 tur, 67–100 → 3 tur.</li><li>Başlat'a basılınca <code>Program: 2 tur</code> gibi yazılır. Her turda önce <code>Tur: 1</code> gibi tur numarası yazılır, sonra: <b>su</b> (mavi, 2 saniye) → <b>köpük</b> (beyaz, 4 kez yanıp söner; yarım saniyede bir).</li><li>Bütün turlar bitince bir kez <b>kurutma</b>: tabela sarı; fan LED'i yavaşça 0'dan 255'e çıkar, sonra 255'ten 0'a iner.</li><li>Sonunda <code>IYI YOLCULUKLAR</code> yazılır, yeşil 3 kez yanıp söner ve yeşil yanık kalır.</li><li>Yıkama sürerken çarkı çevirmek ya da butona basmak bir şeyi değiştirmez.</li></ul><h3>Görevin</h3><p>Devreyi kur ve istasyonun programını yaz. Önce tek turu çalıştır, sonra tur sayısını ekle.</p><p><b>Bitirdiysen:</b> İstasyon açıldığından beri kaç araç yıkandığını sayıp her yıkamanın sonunda yazdır.</p></section></main>
+<script>
+function Sim(id, program){
+  const root=document.getElementById(id), $=s=>root.querySelector(s), $$=s=>root.querySelectorAll(s);
+  let gen=0; const clicked={}, held={};
+  root.querySelectorAll('[data-btn]').forEach(b=>{
+    const k=b.dataset.btn;
+    b.addEventListener('pointerdown',()=>{held[k]=true;clicked[k]=true});
+    ['pointerup','pointerleave','pointercancel'].forEach(e=>b.addEventListener(e,()=>held[k]=false));
+    b.addEventListener('keydown',e=>{if(!e.repeat&&(e.key==='Enter'||e.key===' '))clicked[k]=true});
+  });
+  const pot=$('input[type=range]'), pv=$('.pv');
+  if(pot) pot.addEventListener('input',()=>pv.textContent=pot.value);
+  const log=$('pre');
+  function start(){
+    const me=++gen; const alive=()=>{if(me!==gen)throw 'stop'};
+    for(const k in clicked)clicked[k]=false;
+    log.textContent='';
+    const io={
+      sleep:ms=>new Promise((ok,no)=>setTimeout(()=>me===gen?ok():no('stop'),ms)),
+      out(pin,v){alive(); if(v===true)v=255; if(v===false)v=0;
+        $$('[data-pin="'+pin+'"]').forEach(e=>{e.style.opacity=v/255;e.dataset.v=v})},
+      rgb(r,g,b){alive(); const on=r||g||b, c='rgb('+r+','+g+','+b+')';
+        $$('[data-rgb]').forEach(e=>{e.style.setProperty('--c',c);e.style.opacity=on?1:0;e.dataset.v=r+','+g+','+b})},
+      pot(){alive(); return +pot.value},
+      pressed(k){alive(); const p=!!clicked[k]; clicked[k]=false; return p},
+      forget(){for(const k in clicked)clicked[k]=false},
+      print(s){alive(); log.textContent+=s+'\n'; log.scrollTop=log.scrollHeight},
+      text(sel,s){alive(); $$(sel).forEach(e=>e.textContent=s)},
+      show(sel,on){alive(); $$(sel).forEach(e=>e.style.opacity=on?1:0)}
+    };
+    $$('[data-pin],[data-rgb]').forEach(e=>{e.style.opacity=0;e.dataset.v=0});
+    program(io).catch(e=>{if(e!=='stop')throw e});
+  }
+  $('.rst').addEventListener('click',start);
+  start();
+}
+const map=(x,a,b,c,d)=>Math.trunc((x-a)*(d-c)/(b-a))+c;
+
+Sim('q1', async io=>{
+  for(;;){
+    if(io.pressed('D2')){
+      const p=map(io.pot(),0,1023,0,255);
+      io.out('D9',p); io.print('Isik acildi'); await io.sleep(4000);
+      for(let i=p;i>=0;i-=5){io.out('D9',i); await io.sleep(40)}
+      io.out('D9',0); io.print('Isik sondu'); io.forget();
+    }
+    await io.sleep(20);
+  }
+});
+Sim('q2', async io=>{
+  for(;;){
+    const a=map(io.pot(),0,1023,0,100); let ad,c;
+    if(a<10){ad='KAPALI';c=[0,0,0]} else if(a<40){ad='SENTETIK';c=[0,0,255]}
+    else if(a<70){ad='YUN';c=[0,255,0]} else {ad='PAMUK';c=[255,0,0]}
+    io.rgb(...c); io.text('.ad',ad); io.print('Ayar: '+a+' - '+ad); await io.sleep(500);
+  }
+});
+Sim('q3', async io=>{
+  let kalan=5, t=0, yan=false;
+  const goster=()=>{for(let i=1;i<=5;i++)io.out('D'+(i+3), i<=kalan); io.text('.kalan','Kalan: '+kalan)};
+  goster();
+  for(;;){
+    if(io.pressed('D2') && kalan>0){
+      kalan--; goster(); io.print('Kalan: '+kalan);
+      if(kalan===0)io.print('FILTREYI DEGISTIR');
+      io.show('.su',true); await io.sleep(300); io.show('.su',false);
+    }
+    if(io.pressed('D3')){kalan=5; goster(); io.out('D12',0); io.print('Kalan: 5')}
+    if(kalan===0){t+=50; if(t>=250){t=0; yan=!yan; io.out('D12',yan)}}
+    await io.sleep(50);
+  }
+});
+Sim('q4', async io=>{
+  let onceki=-1;
+  for(;;){
+    const s=map(io.pot(),0,1023,3,10);
+    if(s!==onceki){onceki=s; io.text('.sure',s); io.print('Sure: '+s)}
+    if(io.pressed('D2')){
+      io.out('D9',1*255);
+      for(let i=s;i>0;i--){io.text('.sure',i); io.print(i); io.out('D8',true); await io.sleep(500); io.out('D8',false); await io.sleep(500)}
+      io.out('D9',0); io.text('.sure',0); io.print('AFIYET OLSUN');
+      for(let k=0;k<3;k++){io.out('D7',true); await io.sleep(300); io.out('D7',false); await io.sleep(300)}
+      io.forget(); onceki=-1;
+    }
+    await io.sleep(50);
+  }
+});
+Sim('q5', async io=>{
+  const d=s=>io.text('.durum',s);
+  for(const s of ['.su','.kopuk','.fan'])io.show(s,false);
+  for(;;){
+    io.rgb(0,255,0); d('GİRİŞ SERBEST');
+    while(!io.pressed('D2'))await io.sleep(50);
+    const a=map(io.pot(),0,1023,0,100), tur=a<34?1:a<67?2:3;
+    io.print('Program: '+tur+' tur');
+    for(let t=1;t<=tur;t++){
+      io.print('Tur: '+t);
+      d('SU · tur '+t); io.rgb(0,0,255); io.show('.su',true); await io.sleep(2000); io.show('.su',false);
+      d('KÖPÜK · tur '+t);
+      for(let k=0;k<4;k++){io.rgb(255,255,255); io.show('.kopuk',true); await io.sleep(500); io.rgb(0,0,0); io.show('.kopuk',false); await io.sleep(500)}
+    }
+    d('KURUTMA'); io.rgb(255,255,0); io.show('.fan',true);
+    for(let i=0;i<=255;i+=5){io.out('D6',i); await io.sleep(30)}
+    for(let i=255;i>=0;i-=5){io.out('D6',i); await io.sleep(30)}
+    io.show('.fan',false); io.print('IYI YOLCULUKLAR'); d('İYİ YOLCULUKLAR');
+    for(let k=0;k<3;k++){io.rgb(0,0,0); await io.sleep(300); io.rgb(0,255,0); await io.sleep(300)}
+    io.forget();
+  }
+});</script>
+</body></html>
